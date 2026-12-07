@@ -6,7 +6,7 @@ writes the real Vendors root, tracker, matrix, or people seed.
     build_profile_sources(root, today)  creates, under root:
         Vendors/Voxmere, Vendors/Lowmoor, Vendors/Mossgate (Talmere)   (fake vendor folders)
         sources/Renewals_Tracker_TEST.xlsx  (tracker, sheet Renewals)
-        sources/Contract_Matrix_TEST.xlsx                     (sheets Deadlines, Contacts)
+        sources/Contract_Matrix_TEST.xlsx   (sheets Deadlines, Contacts)
         sources/People_File_TEST.md                     (section 4 people table)
 """
 from __future__ import annotations
@@ -135,7 +135,7 @@ def make_tracker(path: Path, rows: Iterable[Dict], headers: Optional[List[str]] 
     wb.active["A1"] = "Dashboard (ignored)"
     ws = wb.create_sheet("Renewals")
     for _ in range(header_row - 1):
-        ws.append(["Working Renewals"])
+        ws.append(["Renewals tracker"])
     ws.append(headers)
     for row in rows:
         ws.append([row.get(h) for h in headers])

@@ -24,7 +24,7 @@ from tests import builders
 
 RUNWAY_DIR = config.APP_DIR.parent / "renewal-runway"
 RUNWAY_GENERATOR = RUNWAY_DIR / "tools" / "demo" / "make_demo.py"
-RUNWAY_FILE = "FY27 Renewals Tracker_11.3.26.xlsx"
+RUNWAY_FILE = "Renewals Tracker FY27_2026-11-03.xlsx"
 
 # Runway's header row, columns A to R; each stands for the tracker column at the same place
 RUNWAY_HEADERS = [
@@ -151,16 +151,17 @@ def test_runway_headers_are_read_in_full(ctx, tmp_path):
 
 
 def test_a_runway_file_name_is_a_tracker_file_in_a_folder(ctx, tmp_path):
-    """The configured file is missing: a Runway working sheet beside it is offered like a Daybook one."""
+    """The configured file is missing: a Runway tracker beside it is offered like a Daybook one."""
     folder = tmp_path / "trackers"
     runway = builders.make_tracker(folder / RUNWAY_FILE, runway_rows(), headers=RUNWAY_HEADERS)
     own = builders.make_tracker(folder / "Renewals_Tracker_10.1.26.xlsx", builders.default_tracker_rows(dates.today()))
-    archived = folder / "FY27 Renewals Tracker_10.1.26.xlsx"        # Runway keeps these under Archive
+    archived = folder / "Archive" / "Renewals Tracker FY27_2026-10-01.xlsx"   # Runway keeps these under Archive
+    archived.parent.mkdir()
     archived.write_bytes(b"never opened")
     (folder / "Budget FY27.xlsx").write_bytes(b"not a tracker")
     os.utime(own, (1_790_000_000, 1_790_000_000))
     os.utime(runway, (1_800_000_000, 1_800_000_000))
-    configured = folder / "FY27 Renewals Tracker_10.20.26.xlsx"
+    configured = folder / "Renewals Tracker FY27_2026-10-20.xlsx"
     res = use_tracker(ctx, configured)
     assert res["tracker"]["ok"] is False
     assert f"A newer file is in the same folder: {RUNWAY_FILE}." in " ".join(res["warnings"])

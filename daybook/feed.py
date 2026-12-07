@@ -45,7 +45,7 @@ log = logging.getLogger("daybook.feed")
 TRACKER_SHEET = "Renewals"
 MATRIX_SHEET = "Deadlines"
 TRACKER_GLOB = "Renewals_Tracker*.xlsx"                         # SAM Daybook's own file name
-RUNWAY_TRACKER_GLOB = "CURRENT*Renewals*Tracker*.xlsx"    # SAM Runway's working sheet
+RUNWAY_TRACKER_GLOB = "Renewals*Tracker*FY*.xlsx"               # SAM Runway's tracker
 TRACKER_GLOBS = (TRACKER_GLOB, RUNWAY_TRACKER_GLOB)             # either one is a tracker file in a folder
 
 TRACKER_COLUMNS = [
