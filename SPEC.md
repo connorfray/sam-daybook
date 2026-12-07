@@ -79,7 +79,7 @@ SQLite is the source of truth. Adjust as needed but keep these semantics:
 
 | Type | What the user types | Renders as |
 |---|---|---|
-| Category tag | `@` opens autocomplete over categories and aliases; inserts `@Quillstream`, or `@[Cloud suite rollout]` for multi-word names | colored chip |
+| Category tag | `@` opens autocomplete over categories and aliases; inserts `@Voxmere`, or `@[Cloud suite rollout]` for multi-word names | colored chip |
 | Task | `[ ] ` at the start of a block, or Ctrl+Enter. `[x] ` is done, `[-] ` is dropped | checkbox |
 | Due date | `due:` opens a date picker; also accepts `due:11/16`, `due:fri`, `due:tomorrow`, `due:+3`; normalized to `due:2026-11-16` on blur | chip "Mon, Nov 16" |
 | Waiting on | `wait:` opens people autocomplete; inserts `wait:[Priya Raman]`; unknown names can be created inline | chip "Waiting on Priya Raman" |
@@ -100,16 +100,16 @@ SQLite is the source of truth. Adjust as needed but keep these semantics:
 +------------+------------------------------------------------+-------------------------------+
 | SAM        | Tue, Nov 3, 2026   FY27 Q2      <  Today  >    | Radar        14 open  3 late  |
 | Daybook    | 14 open, 3 overdue, 5 waiting                  | [By date] [By category]       |
-|            | Coming up: Kestrelware notice-by Nov 20 | ...       | + Add a task...               |
+|            | Coming up: Lowmoor notice-by Nov 20 | ...  | + Add a task...               |
 | Today      |------------------------------------------------|                               |
-| History    | ## @Driftline call with Procurement              | Overdue (3)                   |
-| Library    |   - AI data addendum: InfoSec wants one more pass  | [ ] Send revised form   Val   |
-| People     |     - [ ] Send Joon-ho v3 comments due:fri       |     due Oct 30   4d late      |
-| Recap      | - @Kestrelware population basis still open          | Today (1)                     |
-|            |   - [ ] Pull Finance counts wait:[Bram de Vries]   | Next 7 days (4)               |
-| Pinned     | - @Aldertree billing: compliance hold released      | Waiting on (5)                |
+| History    | ## @Driftline call with Procurement            | Overdue (3)                   |
+| Library    |   - Data addendum: Security wants another pass | [ ] Send revised form   Qui   |
+| People     |     - [ ] Send Joon-ho v3 comments due:fri     |     due Oct 30   4d late      |
+| Recap      | - @Lowmoor user count still open           | Today (1)                     |
+|            |   - [ ] Pull the counts wait:[Bram de Vries]   | Next 7 days (4)               |
+| Pinned     | - @Aldertree billing: invoice hold released    | Waiting on (5)                |
 |  Aldertree |                                                |   Priya Raman (2)             |
-|  Driftline   |                                                |   AP (1)                      |
+|  Driftline |                                                |   AP (1)                      |
 | Settings   |                                                |   ...                         |
 +------------+------------------------------------------------+-------------------------------+
 ```
@@ -135,7 +135,7 @@ SQLite is the source of truth. Adjust as needed but keep these semantics:
 - Library: Vendors and Topics tabs; search; sort by last activity, name, or next date. Each row: name, open tasks, last note date, next date from the feed, sync status dot. Pin to sidebar, hide.
 - Record page header: name, kind, aliases, folder path with **Open folder** and **Open notes file** buttons, sync status, sync on or off.
 - Record sections: Key dates (matched feed rows, read-only, with source and as-of); Open tasks; Timeline (every tagged block with its children, grouped by day, newest first; read-only, each entry with Jump to day); Closed tasks (collapsed); People linked to this vendor.
-- A composer at the top, "Add a note to Quillstream", appends a tagged top-level bullet to today's note so the daily log stays complete.
+- A composer at the top, "Add a note to Voxmere", appends a tagged top-level bullet to today's note so the daily log stays complete.
 
 ### 7.4 History
 Month calendar with activity dots, plus a day list with first lines. Selecting a day opens the Day view with the radar as of that day. Each day shows counts: notes, tasks opened, tasks closed.
@@ -156,21 +156,21 @@ Ctrl+K palette, Ctrl+J radar, Alt+Left and Alt+Right previous and next day, Alt+
 ## 8. Categories and vendor folder sync
 
 ### 8.1 Categories
-- On startup and on Rescan, each immediate subfolder of the Vendors root becomes a vendor category if not already mapped. Display name is the folder name with a trailing parenthetical removed and kept as an alias (`Lumenfold (Fennick Software Supply)` becomes `Lumenfold`); dash-joined names stay whole (`Emberwick - Hosting`).
+- On startup and on Rescan, each immediate subfolder of the Vendors root becomes a vendor category if not already mapped. Display name is the folder name with a trailing parenthetical removed and kept as an alias (`Lumenfold (Corvane)` becomes `Lumenfold`); dash-joined names stay whole (`Emberwick - Hosting`).
 - Skip folders starting with `_` or `.`. Settings can hide any others. A mapped folder that disappears shows "Folder missing" with a Remap action.
 - A profile may seed topics with no folder. The real profile seeds none; the acceptance profile seeds six (`config.ACCEPTANCE_SEED_TOPICS`).
 - Alias seeds: a profile may carry alias groups (another spelling, a former name, a product). For each group, if exactly one category matches a name in the group, add the other names as its aliases; otherwise skip the group. The real profile has none; the acceptance profile's are made-up examples (`config.ACCEPTANCE_ALIAS_GROUPS`).
 - Any seed that would collide with an existing name or alias is skipped; a vendor folder always wins over a seeded topic.
 
 ### 8.2 Automatic sync, with hard safety rules
-- **What:** one file per vendor category whose folder is mapped and exists: `<VendorSlug>_Notes.md` at the root of that vendor folder. Slug is the normalized name with non-alphanumerics replaced by `_` (`Quillstream_Notes.md`, `Emberwick_Hosting_Notes.md`). Sync is on by default for vendor categories. The file name is fixed at first write and stored; renaming the category later never renames the file. Turning sync off never deletes the file.
+- **What:** one file per vendor category whose folder is mapped and exists: `<VendorSlug>_Notes.md` at the root of that vendor folder. Slug is the normalized name with non-alphanumerics replaced by `_` (`Voxmere_Notes.md`, `Emberwick_Hosting_Notes.md`). Sync is on by default for vendor categories. The file name is fixed at first write and stored; renaming the category later never renames the file. Turning sync off never deletes the file.
 - **Only when there is something to say:** a vendor's file is created only once it has at least one non-private tagged block or task. Never write an empty file.
 - **When:** 10 seconds after the last change that affects that vendor, coalesced. On startup, reconcile all vendors. Never rewrite a file whose content would be identical.
 - **Dry run first:** the real profile starts in Dry run and shows Planned writes (path, size, reason). One click on "Turn on live sync" switches to Live, and it stays Live. Changing the Vendors root path switches back to Dry run. The acceptance profile runs Live against its fake Vendors root.
 - **Content** (private material excluded; children of tagged blocks included with indentation; update blocks shown as "Update on: task text"):
 
 ```
-# Quillstream notes
+# Voxmere notes
 
 As of Nov 3, 2026, 3:42 PM. Generated by SAM Daybook from Pat Lee's daily notes; edit in the app, not here. Working notes, Candidate status, not executed paper.
 
@@ -225,7 +225,7 @@ As of Nov 3, 2026, 3:42 PM. Generated by SAM Daybook from Pat Lee's daily notes;
 
 - Recap page; default range Monday of this week to today; any range selectable.
 - Sections in order, each with a count: Closed (by category); Overdue; Due in the next 7 days; Waiting on others (by person, days waiting); Coming up in the next 14 days (feed); Notes logged (count by category, top 10).
-- Voice: short lines, the fact or number first, absolute dates, no warm-up or sign-off. Example line: `Kestrelware: send Finance population counts, due Nov 6, 2026; waiting on Bram de Vries, 6 days.`
+- Voice: short lines, the fact or number first, absolute dates, no warm-up or sign-off. Example line: `Lowmoor: send Finance population counts, due Nov 6, 2026; waiting on Bram de Vries, 6 days.`
 - Buttons: Copy plain text (for Outlook and Teams), Copy Markdown, Save to `Daybook\Recaps\Recap_YYYY-MM-DD.md`.
 - Private items are excluded unless the user ticks "Include private".
 
@@ -280,16 +280,16 @@ Write a readable mirror under the folder set in Settings. The app writes it and 
 - Search with `PO-1234`, `due:fri`, and quotes in the input does not error.
 - Recap output, and a lint test that fails on U+2014 or a spaced U+2013 in UI strings, templates, and generated files, including when seeded note text contains em dashes.
 
-**Acceptance (all ten under the acceptance profile, with a fake Vendors root of 3 vendors, one named Quillstream):**
+**Acceptance (all ten under the acceptance profile, with a fake Vendors root of 3 vendors, one named Voxmere):**
 1. The desktop shortcut opens Today in under 2 seconds; a second click does not start a second server.
-2. Under a heading tagged `@Quillstream` the user types three indented bullets: all three show on the Quillstream record, and within about 10 seconds `Vendors\Quillstream\Quillstream_Notes.md` holds them. A before-and-after listing of that folder (names, sizes, modified times) shows no other change, and the other two fake vendors have no notes file.
+2. Under a heading tagged `@Voxmere` the user types three indented bullets: all three show on the Voxmere record, and within about 10 seconds `Vendors\Voxmere\Voxmere_Notes.md` holds them. A before-and-after listing of that folder (names, sizes, modified times) shows no other change, and the other two fake vendors have no notes file.
 3. Indented under the same heading, `[ ] send revised form due:fri wait:[Caleb Nwosu]` appears under Waiting on with the right Friday. Checking it in the panel checks it in the note and moves it to Closed in the record and the notes file.
 4. A private bullet tagged to a vendor shows in the app and the mirror, not in the vendor folder file.
 5. Yesterday's view shows its notes and what was on the radar at the end of that day.
 6. Search finds a word from last week in under 200 ms.
 7. The Coming up strip shows tracker notice-by and end dates from a test copy of the tracker; that file's hash and modified time are unchanged after a refresh.
 8. The weekly recap copies as plain text with no em dashes.
-9. Hand-editing `Quillstream_Notes.md` pauses that vendor with a clear banner; Overwrite restores the app version.
+9. Hand-editing `Voxmere_Notes.md` pauses that vendor with a clear banner; Overwrite restores the app version.
 10. Quit from the menu and relaunch: everything persists, and a dated backup exists in the profile's `_backups` folder.
 
 The real profile starts with an empty database and vendor sync in Dry run; turning on live sync is the user's own click.
@@ -321,7 +321,7 @@ The real profile starts with an empty database and vendor sync in Dry run; turni
 - Accessibility is held to WCAG 2.2 AA, target size included. Text fields and selects have a 1 px edge of at least 3:1 contrast and the selected tab a 2 px accent bar, a departure from "no heavy borders"; under 760 px the sidebar shows icons only, and that is never saved; after a sidebar link focus moves to the new page's heading (a day page puts it in the note and reads out the date), and any other page change is read out; in Windows contrast themes selected items and switches stay visible. The note as an outline for screen readers (part 5) is deferred (section 13).
 - The interface says overdue, not late: the Radar header reads "14 open 3 overdue" where the sketch in section 7 has "3 late", an overdue due chip starts with an alert icon and its tooltip says how many days overdue, and the Recap says "N days overdue" (sections 7, 7.2 and 11).
 - Typing `@NewName` with no match offers "Create topic NewName" and "Create vendor NewName" (a vendor needs no folder), and a tag that names no vendor or topic yet shows as a dashed chip whose menu offers the same. The Library's Vendors tab has Add vendor, and Settings, Categories can make a topic a vendor, or a vendor with no folder a topic again (sections 6, 7.3 and 7.7).
-- Screens and files call source A the renewals tracker, not the renewals tracker; like every source path, it is blank until set in Settings, Paths (section 9).
+- Screens and files call source A the renewals tracker; like every source path, it is blank until set in Settings, Paths (section 9).
 - A disk under the data folder that is full, read only, gone or damaged makes a request answer 503 with a message that names the folder and the cause. A file that Windows or the app refuses for another reason (a PermissionError) stays a 403 with its own message, and any other database or file error is a 500, with its traceback in `app.log` (section 4).
 - A folder Claude reads that cannot be reached is tried less often and logged less (rules 6 and 7 of section 8.2, as section 12 applies them). A file there that fails 3 rounds of tries in a row (a round is 3 tries over 30 seconds; rounds come with the next change or 10 minutes apart) is then tried every hour, and the backup copy there is tried every hour after 3 failed copies in a row, while the backup on this PC never waits for it. Each try still writes its own line in the sync log; in place of a give-up line per file each round, it gets one line when the folder cannot be reached and one when it is back. A month's sync log moves to `sync_YYYY-MM.log.1` past 5 MB (sections 8.2 and 12).
 - A wrong clock is much less likely to purge early or roll back. The purge of lines deleted more than 30 days ago is skipped, and logged, while the clock reads earlier than the last purge or more than 30 days after the newest change to any line; when the date goes back, the server's midnight rollover stores the new date and waits for the next real date change. The guard has a gap: a line saved while the clock is ahead becomes the newest change, so the next purge runs and removes lines deleted less than 30 real days ago. The daily backups, the newest 30, still hold them; (sections 5 and 12).
@@ -331,3 +331,5 @@ The real profile starts with an empty database and vendor sync in Dry run; turni
 - A .zip from a download link works like the drive. `scripts\build_usb.py --zip` writes the drive folder to a .zip after the build and checks it the way a colleague gets it (extracted into a deep folder, marked as downloaded, then set up from there), and `--check-zip` checks a copy against the SHA-256 the build printed. Set up's and Start here's words no longer assume a drive: Set up ends with "The files you ran Set up from are no longer needed.", its two "ask the person who gave you" sentences name SAM Daybook, and Start here starts with Extract All for a .zip.
 - SAM Daybook assumes no organization: a new install has no ServiceNow address, so its ID chips only copy; its fiscal year starts in the month chosen in Settings (January by default) and is named for the year it ends in; People shows the internal side under the organization named in Settings (Internal until one is set); README.md in the folder Claude reads names no organization; and no message sends a stranger to the person who gave them the app, while Start here says the app is not signed and how to update it. (sections 6, 7.1, 7.7, 10 and 12).
 - Looks: Settings, Appearance and notes has a Look row with 6 choices, and Theme picks the day or night version of the chosen one. Section 13 describes Classic, the default, which stays as it was. The other 5 may depart from section 13's "no heavy borders, no gradients" and its single type stack: Paper (warm paper, near-black ink, a calm blue; colors only), Vivid (rounder corners, soft shadows under cards, a faint color wash behind the page), Editorial (serif headings, 2 px corners, hairline rules in its ink), Blueprint (square corners, a faint grid on the nav and the Radar) and Pixel (square corners, 2 px outlines, hard offset shadows, no transitions; no pixel font). Blueprint and Pixel set headings, buttons and small labels in the monospace font, in capitals where the words are the app's own or a date; a name someone typed (a vendor, a topic, a person, a task) keeps its case; their check boxes are square, in the look's colors. In every look the note text keeps its font, 15 px and its line height, the contrast, field edges, target sizes and Windows contrast themes hold as the accessibility item above says, and no font or image file is added. A look is one stored setting and changes no file the app writes (sections 7.7 and 13).
+- Alias groups and seed topics are profile data (section 8.1): the real profile has none, and a user adds aliases on a vendor's page or in Settings, Categories.
+- A demo profile (`--profile demo`) keeps a made-up company's notes under `_demo` in the app folder; `scripts\seed_demo.py` builds it with dates counted from the day it runs. It shares no file with the real profile.

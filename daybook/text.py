@@ -78,7 +78,7 @@ _PAREN = re.compile(r"^(.*?)\s*\(([^()]*)\)\s*$")
 
 
 def split_folder_name(folder_name: str) -> Tuple[str, Optional[str]]:
-    """'Lumenfold (Fennick Software Supply)' -> ('Lumenfold', 'Fennick Software Supply'). No parenthetical -> (name, None)."""
+    """'Lumenfold (Corvane)' -> ('Lumenfold', 'Corvane'). No parenthetical -> (name, None)."""
     name = (folder_name or "").strip()
     m = _PAREN.match(name)
     if m and m.group(1).strip():

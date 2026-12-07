@@ -416,7 +416,7 @@ def _stranded_owner(conn, folder: str, display: str, present: Set[str], moved: S
 
     by_name False: the vendor whose folder had this same name (the Vendors root moved).
     by_name True: the display name or the whole folder name as the vendor's name or alias
-    (the folder was renamed, for example Quillstream to Quillstream (Osprey)). An alias that is
+    (the folder was renamed, for example Voxmere to Voxmere (Osprey)). An alias that is
     the parenthetical of the vendor's own folder name never claims a folder: a folder named
     exactly that ("Meridian" while Graniteview's folder is "Graniteview (Meridian)") is another
     vendor, and the takeover rule in _map_new_folder gives it the name. Seeded and typed
@@ -503,7 +503,7 @@ def _map_new_folder(conn, folder: str, path: str, result: Dict[str, Any], ids: S
         ids.add(owner["id"])
         return
     if owner is not None:
-        # the display name is taken: use the whole folder name when that is free (Lumenfold (Fennick Software Supply))
+        # the display name is taken: use the whole folder name when that is free (Lumenfold (Corvane))
         full = _clean(folder)
         if name_key(full) == name_key(display) or not parse.valid_name(full) or _owner(conn, full) is not None:
             reason = f"Name already used by {scrub_dashes(owner['name'])}"

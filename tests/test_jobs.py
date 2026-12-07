@@ -154,7 +154,7 @@ def test_status_shape(jobs):
 # ---------------------------------------------------------------------------
 
 def test_change_schedules_sync_for_vendor_categories_only(ctx, jobs, calls):
-    vendor = add_category(ctx, "Quillstream", "vendor")
+    vendor = add_category(ctx, "Voxmere", "vendor")
     topic = add_category(ctx, "Cloud suite rollout", "topic")
     ctx.events.publish(Change(category_ids={vendor, topic}))
     keys = pending(jobs)
@@ -192,7 +192,7 @@ def test_people_change_alone_schedules_nothing(jobs):
 
 
 def test_burst_of_changes_is_one_write(ctx, jobs, calls):
-    vendor = add_category(ctx, "Kestrelware", "vendor")
+    vendor = add_category(ctx, "Lowmoor", "vendor")
     for _ in range(5):
         ctx.events.publish(Change(days={"2026-11-03"}, category_ids={vendor}, tasks=True))
     jobs.flush()
@@ -214,7 +214,7 @@ def test_coming_up_is_rewritten_after_a_feed_refresh(ctx, jobs, calls):
 def test_library_files_follow_their_key_dates(ctx, jobs, calls):
     """Change.feed_categories (a feed refresh, or a link on a record page) queues those library
     files, and no vendor notes file: it has no key dates."""
-    vendor = add_category(ctx, "Quillstream", "vendor")
+    vendor = add_category(ctx, "Voxmere", "vendor")
     jobs.on_change(Change(feed_categories={vendor}))
     assert set(pending(jobs)) == {f"mirror:cat:{vendor}"} and 9 <= pending(jobs)[f"mirror:cat:{vendor}"] <= 10
     jobs.on_change(Change(feed=True, feed_categories={vendor}))
@@ -249,7 +249,7 @@ def test_a_feed_refresh_publishes_a_feed_change(ctx):
 # ---------------------------------------------------------------------------
 
 def test_sync_retries_at_10_and_20_seconds_then_marks_error(ctx, jobs, calls):
-    vendor = add_category(ctx, "Quillstream", "vendor")
+    vendor = add_category(ctx, "Voxmere", "vendor")
     ctx.sync = Recorder(calls, "sync", {"sync_one": lambda cat_id: dict(LOCKED)})
     jobs.on_change(Change(category_ids={vendor}))
     key = f"sync:{vendor}"
@@ -270,7 +270,7 @@ def test_sync_retries_at_10_and_20_seconds_then_marks_error(ctx, jobs, calls):
 
 
 def test_sync_retry_ends_when_a_try_succeeds(ctx, jobs, calls):
-    vendor = add_category(ctx, "Quillstream", "vendor")
+    vendor = add_category(ctx, "Voxmere", "vendor")
     results = [dict(LOCKED), dict(OK)]
     ctx.sync = Recorder(calls, "sync", {"sync_one": lambda cat_id: results.pop(0)})
     jobs.on_change(Change(category_ids={vendor}))
@@ -282,7 +282,7 @@ def test_sync_retry_ends_when_a_try_succeeds(ctx, jobs, calls):
 
 
 def test_new_change_restarts_the_tries(ctx, jobs, calls):
-    vendor = add_category(ctx, "Quillstream", "vendor")
+    vendor = add_category(ctx, "Voxmere", "vendor")
     ctx.sync = Recorder(calls, "sync", {"sync_one": lambda cat_id: dict(LOCKED)})
     jobs.on_change(Change(category_ids={vendor}))
     jobs.flush()
@@ -297,7 +297,7 @@ def test_new_change_restarts_the_tries(ctx, jobs, calls):
 
 
 def test_sync_exception_counts_as_a_failed_try(ctx, jobs, calls):
-    vendor = add_category(ctx, "Quillstream", "vendor")
+    vendor = add_category(ctx, "Voxmere", "vendor")
     ctx.sync = Recorder(calls, "sync", {"sync_one": raiser(OSError("share offline"))})
     jobs.on_change(Change(category_ids={vendor}))
     for _ in range(3):
@@ -310,7 +310,7 @@ def test_sync_exception_counts_as_a_failed_try(ctx, jobs, calls):
 def test_an_unreachable_folder_is_named_when_the_tries_run_out(ctx, jobs, calls):
     """The detail is for a locked file; a folder that cannot be reached says that instead, and both say
     when the app tries again."""
-    vendor = add_category(ctx, "Quillstream", "vendor")
+    vendor = add_category(ctx, "Voxmere", "vendor")
     unreachable = {"result": "unreachable", "status": "pending", "retry": True}
     ctx.sync = Recorder(calls, "sync", {"sync_one": lambda cat_id: dict(unreachable)})
     jobs.on_change(Change(category_ids={vendor}))

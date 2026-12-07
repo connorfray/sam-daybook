@@ -119,7 +119,7 @@ Flags: `--profile real|demo|acceptance` (else the `SAM_DAYBOOK_PROFILE` environm
 .venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-About 1,190 tests run against temp folders with a pinned clock and never touch the real profile. The tests of `scripts\build_usb.py` need a git checkout with at least one commit. Front-end checks drive the real pages in headless Edge through Playwright (no browser download):
+About 1,200 tests run against temp folders with a pinned clock and never touch the real profile. The tests of `scripts\build_usb.py` need a git checkout with at least one commit. Front-end checks drive the real pages in headless Edge through Playwright (no browser download):
 
 ```
 .venv\Scripts\python.exe -B scripts\fe_harness.py selftest

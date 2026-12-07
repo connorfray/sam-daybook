@@ -5,7 +5,7 @@ Run from the project root once the backend modules are in place:
     .venv\\Scripts\\python.exe -B scripts\\fe_real_smoke.py --keep       keep the temp profile folder to look at
     .venv\\Scripts\\python.exe -B scripts\\fe_real_smoke.py --port 8796 --headed
 
-What it does: builds a temp profile with tests/builders.py (fake Vendors root with Quillstream, Kestrelware, Mossgate
+What it does: builds a temp profile with tests/builders.py (fake Vendors root with Voxmere, Lowmoor, Mossgate
 (Talmere), a test tracker, matrix, and people seed; nothing outside the temp folder is touched), runs the
 startup steps inline (categories, people seed, feed refresh), seeds a few notes through store.apply_ops,
 serves daybook.app on 127.0.0.1:<port>, and drives headless Edge through the main flows: day view,
@@ -74,14 +74,14 @@ def build(root: Path, port: int):
     today = dates.today_iso()
     past = dates.iso(dates.add_days(dates.today(), -6))
     ctx.store.apply_ops(past, [
-        block("s-past-head", "## @Quillstream renewal"),
+        block("s-past-head", "## @Voxmere renewal"),
         block("s-past-task", "[ ] Send revised order form to the rep due:fri wait:[Caleb Nwosu]", "s-past-head", 1),
         block("s-past-note", "Three quotes in; 36-month anchor at $54,600 a year", "s-past-head", 2),
         block("s-past-mossgate", "[ ] Confirm @Mossgate PO-0098765 receipt due:" + past, None, 2),
         block("s-past-done", "[x] Smoke task written and closed that day", None, 3),   # closed_on = that day
     ], "smoke-seed")
     ctx.store.apply_ops(today, [
-        block("s-today-head", "## @Kestrelware population basis"),
+        block("s-today-head", "## @Lowmoor population basis"),
         block("s-today-task", "[ ] Pull Finance counts due:+3 wait:[Bram de Vries]", "s-today-head", 1),
         block("s-today-note", "Basis is FTE headcount per Finance, see RITM0012345", "s-today-head", 2),
         block("s-today-priv", "1:1 prep with the team", None, 2, private=True),
@@ -94,7 +94,7 @@ def build(root: Path, port: int):
         block("s-today-j3", "Crash check three", None, 8),
         block("s-today-p", "Private agenda for the vendor call", None, 9, private=True),
         block("s-today-p-kid", "Budget ceiling for the counter", "s-today-p", 1),
-        block("s-today-plan", "Plan the @Quillstream counter", None, 10),
+        block("s-today-plan", "Plan the @Voxmere counter", None, 10),
         block("s-today-plan-a", "Ask Caleb for the 3-year quote due:fri", "s-today-plan", 1),
         block("s-today-plan-b", "Check the cap", "s-today-plan", 2),
         block("s-today-plan-b1", "Compare with last year", "s-today-plan-b", 1),
@@ -239,17 +239,17 @@ def flows(run: Run, failures):
         page.wait_for_function("document.activeElement && document.activeElement.classList.contains('ed-input')")
         page.keyboard.press("End")
         page.keyboard.press("Enter")
-        page.keyboard.type("[ ] Smoke check the @Quillstream order form due:tomorrow")
+        page.keyboard.type("[ ] Smoke check the @Voxmere order form due:tomorrow")
         page.keyboard.press("Escape")
         deadline = time.monotonic() + 8
         while len(run.saves) <= before and time.monotonic() < deadline:
             page.wait_for_timeout(100)
         assert len(run.saves) > before, "no ops save"
-        page.wait_for_function("Array.from(document.querySelectorAll('.radar-text')).some(a => a.textContent.includes('Smoke check the Quillstream order form'))", timeout=8000)
+        page.wait_for_function("Array.from(document.querySelectorAll('.radar-text')).some(a => a.textContent.includes('Smoke check the Voxmere order form'))", timeout=8000)
 
     def quick_add():
         # The text ends outside a token: Enter in an open token list picks the suggestion instead of adding.
-        page.fill(".radar-add-input", "Smoke quick task @Kestrelware due:fri for the renewal")
+        page.fill(".radar-add-input", "Smoke quick task @Lowmoor due:fri for the renewal")
         page.press(".radar-add-input", "End")
         page.press(".radar-add-input", "Enter")
         page.wait_for_function("document.querySelector('.day-editor').innerText.includes('Smoke quick task')", timeout=8000)
@@ -262,11 +262,11 @@ def flows(run: Run, failures):
 
     def palette():
         page.keyboard.press("Control+k")
-        page.keyboard.type("vali")
-        page.wait_for_selector(".palette-item.active >> text=Quillstream")
+        page.keyboard.type("voxm")
+        page.wait_for_selector(".palette-item.active >> text=Voxmere")
         page.keyboard.press("Enter")
         page.wait_for_function("location.hash.startsWith('#/category/')")
-        page.wait_for_selector(".rec-title >> text=Quillstream")
+        page.wait_for_selector(".rec-title >> text=Voxmere")
         page.wait_for_load_state("networkidle")
 
     def composer():
@@ -424,7 +424,7 @@ def flows(run: Run, failures):
         page.click(".day-editor .ed-block[data-id='s-today-mid'] .ed-text", position={"x": 4, "y": 8})
         page.wait_for_function("document.activeElement && document.activeElement.classList.contains('ed-input')")
         page.evaluate("() => document.querySelector('.ed-input').setSelectionRange(8, 8)")
-        page.keyboard.type("@[Hyl", delay=5)
+        page.keyboard.type("@[Low", delay=5)
         page.wait_for_selector(".ac-pop .ac-item.active")
         page.keyboard.press("Enter")
         page.keyboard.press("End")
@@ -433,7 +433,7 @@ def flows(run: Run, failures):
         page.keyboard.press("Escape")
         page.keyboard.press("Escape")
         from daybook import dates
-        want = "Discuss @Kestrelware with Priya tomorrow at 10 about @Thornbury"
+        want = "Discuss @Lowmoor with Priya tomorrow at 10 about @Thornbury"
         deadline = time.monotonic() + 8
         body = None
         while time.monotonic() < deadline:
@@ -615,10 +615,10 @@ def flows(run: Run, failures):
             assert (got["parent_id"], got["position"]) == (before[bid]["parent_id"], before[bid]["position"]), got
         tasks = {t["id"]: t for t in run.api("/api/radar")["tasks"]}
         assert tasks["s-today-plan"]["parent_task"] is None, tasks["s-today-plan"]
-        assert tasks["s-today-plan-a"]["parent_task"] == {"id": "s-today-plan", "text": "Plan the Quillstream counter"}
+        assert tasks["s-today-plan-a"]["parent_task"] == {"id": "s-today-plan", "text": "Plan the Voxmere counter"}
         assert tasks["s-today-plan-b1"]["parent_task"] == {"id": "s-today-plan-b", "text": "Check the cap"}
         assert run.api("/api/tasks/s-today-plan-b")["task"]["parent_task"]["id"] == "s-today-plan"
-        page.wait_for_selector(".radar-row[data-id='s-today-plan-a'] .radar-parent >> text=in: Plan the Quillstream counter",
+        page.wait_for_selector(".radar-row[data-id='s-today-plan-a'] .radar-parent >> text=in: Plan the Voxmere counter",
                                timeout=8000)
         with page.expect_response(lambda r: r.request.method == "POST" and "/ops" in r.url) as info:
             page.click(".toast .toast-action >> text=Undo")
@@ -681,7 +681,7 @@ def flows(run: Run, failures):
         # ancestors: every task above, top first, with its state now; outline: the position of every block from the
         # top down to the task's own. The radar and the task detail carry the same.
         p_top, p_a, p_b, p_b1 = (before[bid]["position"] for bid in ids)
-        plan = {"id": "s-today-plan", "text": "Plan the Quillstream counter", "status": "open", "closed_on": None}
+        plan = {"id": "s-today-plan", "text": "Plan the Voxmere counter", "status": "open", "closed_on": None}
         cap = {"id": "s-today-plan-b", "text": "Check the cap", "status": "open", "closed_on": None}
         want = {"s-today-plan": ([], [p_top]), "s-today-plan-a": ([plan], [p_top, p_a]),
                 "s-today-plan-b": ([plan], [p_top, p_b]), "s-today-plan-b1": ([plan, cap], [p_top, p_b, p_b1])}
@@ -718,7 +718,7 @@ def flows(run: Run, failures):
         ctx = page.locator(".radar-context[data-context-id='s-today-plan']")
         ctx.wait_for(timeout=8000)
         link = ctx.locator(".radar-context-text")
-        assert (link.inner_text(), link.get_attribute("href")) == ("Plan the Quillstream counter", "#/task/s-today-plan")
+        assert (link.inner_text(), link.get_attribute("href")) == ("Plan the Voxmere counter", "#/task/s-today-plan")
         assert ctx.locator(".radar-closed").inner_text() == f"Done {_dates.fmt_month_day(today)}"
         assert page.locator("#radar [data-id='s-today-plan']").count() == 0
         rows = outline_rows()

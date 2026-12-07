@@ -35,7 +35,7 @@ Scripted tests:
 
     with open_app("#/today", theme="dark") as (page, errors, requests):
         page.keyboard.press("Control+k")
-        page.keyboard.type("vali")
+        page.keyboard.type("voxm")
         page.keyboard.press("Enter")
         requests.wait_for("GET", "/api/categories/1/record")
         saves = requests.find("POST", "/api/days/*/ops")       # * matches within the path
@@ -105,7 +105,7 @@ CONTENT_TYPES = {
 ALL_ROUTES = [
     "#/today",
     "#/day/2026-10-28",
-    "#/task/t-quillstream-form",
+    "#/task/t-voxmere-form",
     "#/history",
     "#/library/vendors",
     "#/library/topics",
@@ -113,7 +113,7 @@ ALL_ROUTES = [
     "#/people",
     "#/person/1",
     "#/recap",
-    "#/search?q=quillstream",
+    "#/search?q=voxmere",
     "#/settings",
     "#/no-such-page",
 ]
@@ -667,9 +667,9 @@ def t_state_and_api(hz):
     with hz.open("#/today") as (page, errors, requests):
         got = page.evaluate("""async () => { const s = await import('/static/js/state.js');
             const id = (c) => c ? c.id : null;
-            return [id(s.resolveCategory('quillstream')), id(s.resolveCategory('Osprey')), id(s.resolveCategory("Quillstream's")),
-                    id(s.resolveCategory('CLAUDE  enterprise rollout')), id(s.resolveCategory('Nope')),
-                    s.resolveCategoryToken("Quillstream's").suffix, s.catById('3').name, id(s.resolvePerson('Priya Raman')),
+            return [id(s.resolveCategory('voxmere')), id(s.resolveCategory('Osprey')), id(s.resolveCategory("Voxmere's")),
+                    id(s.resolveCategory('CLOUD  suite rollout')), id(s.resolveCategory('Nope')),
+                    s.resolveCategoryToken("Voxmere's").suffix, s.catById('3').name, id(s.resolvePerson('priya RAMAN')),
                     s.personById(10).name, s.state.today, 'fyQuarter' in s.state,
                     s.state.settings.fiscal_year_start_month, s.state.profile]; }""")
         # the day header counts its quarter from the setting (views/day.js), so the state keeps no quarter of its own
@@ -721,7 +721,7 @@ def t_nav_collapse(hz):
         page.wait_for_timeout(250)
         assert abs(page.evaluate("document.getElementById('nav').getBoundingClientRect().width") - 220) < 1
         assert requests.last("PATCH", "/api/settings")["body"] == {"nav_collapsed": False}
-        page.click(".nav-cat >> text=Quillstream")
+        page.click(".nav-cat >> text=Voxmere")
         _wait_hash(page, "#/category/1")
         page.wait_for_selector(".nav-cat[data-category-id='1'][aria-current='page']", timeout=3000)
         assert page.get_attribute(".nav-item[data-nav='library']", "aria-current") is None
@@ -738,10 +738,10 @@ def t_palette(hz):
         assert page.evaluate("document.activeElement.classList.contains('palette-input')")
         empty_labels = page.locator(".palette-item-label").all_inner_texts()
         assert empty_labels[:3] == ["Today", "Recap", "Settings"], empty_labels
-        page.keyboard.type("vali")
+        page.keyboard.type("voxm")
         page.wait_for_timeout(200)
         labels = page.locator(".palette-item-label").all_inner_texts()
-        assert labels[0] == "Quillstream", labels
+        assert labels[0] == "Voxmere", labels
         page.keyboard.press("Enter")
         _wait_hash(page, "#/category/1")
         assert page.locator(".palette").count() == 0
@@ -1076,7 +1076,7 @@ def square_look_checks(hz, look):
         page.wait_for_selector(".per-header .page-title")
         assert type_of(page, ".per-header .page-title") == own_case("24px", "-0.24px"), type_of(page, ".per-header .page-title")
         _clean(errors)
-    with hz.open("#/task/t-quillstream-form", settings={"look": look}) as (page, errors, requests):
+    with hz.open("#/task/t-voxmere-form", settings={"look": look}) as (page, errors, requests):
         page.wait_for_selector(".task-title")
         assert type_of(page, ".task-title") == own_case("22px"), type_of(page, ".task-title")
         assert type_of(page, ".task-actions .btn") == [MONO, "11.5px", "uppercase", "normal"]    # a long row: no spacing
@@ -1096,13 +1096,13 @@ def square_look_checks(hz, look):
         assert type_of(page, ".radar-group.is-category .radar-group-title") == PLAIN_LABEL       # a category's name: as built
         page.click("[data-fk='link-row']")
         page.wait_for_selector(".rec-link-pop .popover-title")
-        assert page.evaluate("document.querySelector('.rec-link-pop .popover-title').textContent") == "Link a row to Quillstream"
+        assert page.evaluate("document.querySelector('.rec-link-pop .popover-title').textContent") == "Link a row to Voxmere"
         assert type_of(page, ".rec-link-pop .popover-title") == own_case("14px")
         page.keyboard.press("Escape")
         page.click("[data-fk='more']")
         page.click(".menu-item >> text=Remap folder")
         page.wait_for_selector(".modal #remap-path")
-        assert page.evaluate("document.querySelector('.modal-title').textContent") == "Remap Quillstream"
+        assert page.evaluate("document.querySelector('.modal-title').textContent") == "Remap Voxmere"
         assert type_of(page, ".modal-title") == own_case("16px"), type_of(page, ".modal-title")
         assert type_of(page, ".modal-actions .btn.primary") == MONO_LABEL                         # its button: Remap
         _clean(errors)
@@ -1313,7 +1313,7 @@ def t_sync_popover(hz):
         rows = page.locator(".sync-event")
         assert rows.count() == 20, rows.count()
         first = rows.first.inner_text()
-        assert "3:31 PM" in first and "Quillstream" in first and "Written" in first, first
+        assert "3:31 PM" in first and "Voxmere" in first and "Written" in first, first
         _shot(page, "sync_popover_dark.png")
         page.keyboard.press("Escape")
         assert page.locator(".sync-pop").count() == 0
@@ -1765,15 +1765,15 @@ GALLERY_JS = """async () => {
       h('section', {class: 'section'}, h('h2', {class: 'section-title', text: 'Banners'}),
         h('div', {class: 'banner info'}, ui.icon('info', {cls: 'banner-icon'}), h('div', {class: 'banner-text', text: 'Viewing Oct 28, 2026. Edits save to that day.'})),
         h('div', {class: 'banner warn', style: {marginTop: '8px'}}, ui.icon('triangle-alert', {cls: 'banner-icon'}),
-          h('div', {class: 'banner-text', text: 'Kestrelware is paused: edited outside the app.'}),
+          h('div', {class: 'banner-text', text: 'Lowmoor is paused: edited outside the app.'}),
           h('div', {class: 'banner-actions'}, h('button', {class: 'btn small', text: 'Open file'}), h('button', {class: 'btn small primary', text: 'Overwrite with app version'}))),
         h('div', {class: 'banner error', style: {marginTop: '8px'}}, ui.icon('circle-alert', {cls: 'banner-icon'}), h('div', {class: 'banner-text', text: 'Mossgate notes file is locked. Retrying in 10 minutes.'}))),
       h('section', {class: 'section'}, h('h2', {class: 'section-title', text: 'List and table'}),
-        h('ul', {class: 'list'}, ...['Quillstream', 'Kestrelware'].map((n, i) => h('li', {}, h('a', {class: 'list-row', href: '#/category/' + (i + 1)},
+        h('ul', {class: 'list'}, ...['Voxmere', 'Lowmoor'].map((n, i) => h('li', {}, h('a', {class: 'list-row', href: '#/category/' + (i + 1)},
           ui.catChip(s.resolveCategory(n)), h('span', {class: 'spacer'}), h('span', {class: 'meta', text: '2 open'}), ui.dot(i ? 'paused_edited' : 'ok'))))),
         h('table', {class: 'table', style: {marginTop: '8px'}}, h('thead', {}, h('tr', {}, h('th', {text: 'Name'}), h('th', {text: 'Next date'}), h('th', {class: 'num', text: 'Open'}))),
-          h('tbody', {}, h('tr', {}, h('td', {text: 'Quillstream'}), h('td', {text: 'Quote expiry Nov 8'}), h('td', {class: 'num', text: '2'})),
-            h('tr', {}, h('td', {text: 'Kestrelware'}), h('td', {text: 'PO cut Nov 15'}), h('td', {class: 'num', text: '3'}))))),
+          h('tbody', {}, h('tr', {}, h('td', {text: 'Voxmere'}), h('td', {text: 'Quote expiry Nov 8'}), h('td', {class: 'num', text: '2'})),
+            h('tr', {}, h('td', {text: 'Lowmoor'}), h('td', {text: 'PO cut Nov 15'}), h('td', {class: 'num', text: '3'}))))),
       h('p', {class: 'empty', text: 'No open tasks. Add one with [ ] in any note.'})));
     return {};
   }}), 'gallery');

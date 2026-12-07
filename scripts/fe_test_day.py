@@ -214,16 +214,16 @@ def t_today_view(hz):
         first = rows.first
         assert "past-due" in first.get_attribute("class")
         text = " ".join(first.inner_text().split())
-        assert text.startswith("Thu, Oct 29 Non-renewal notice by Kestrelware Archive Kestrelware Past due, 5d ago"), text
+        assert text.startswith("Thu, Oct 29 Non-renewal notice by Lowmoor Whiteboard Lowmoor Past due, 5d ago"), text
         color = page.evaluate("getComputedStyle(document.querySelector('.coming-row.past-due .coming-date')).color")
         assert color == "rgb(185, 28, 28)", color
         assert first.locator(".coming-make").count() == 1
         task_row = page.locator('.coming-row.is-task').first
-        assert task_row.locator("a.coming-title").get_attribute("href") == "#/task/t-kestrelware-po-cut"
+        assert task_row.locator("a.coming-title").get_attribute("href") == "#/task/t-lowmoor-po-cut"
         assert task_row.locator(".coming-make").count() == 0
         quote = page.locator(".coming-row", has_text="Quote expiry").first
         assert quote.locator(".coming-title").count() == 0          # title equals the chip: chip only
-        assert quote.locator(".chip-cat").inner_text() == "Quillstream"
+        assert quote.locator(".chip-cat").inner_text() == "Voxmere"
         assert page.inner_text(".coming-more") == "Show 11 more"
         assert page.inner_text(".coming-asof") == "Dates as of 8:01 AM"
         # editor mounted with the day's blocks; state set
@@ -253,7 +253,7 @@ def t_today_view(hz):
         assert "overdue" in r.locator(".chip-due").get_attribute("class")
         assert r.locator(".radar-age").inner_text() == "8d"
         assert r.locator(".radar-check").get_attribute("aria-label") == "Mark done: Send Driftline AI rider to InfoSec"
-        w = row(page, "t-quillstream-form")
+        w = row(page, "t-voxmere-form")
         assert w.locator(".chip-wait").count() == 0 and w.locator(".chip-due.overdue").count() == 1
         assert row(page, "t-training-budget").locator(".radar-private").count() == 1
         # exactly one Tab stop in the list
@@ -323,18 +323,18 @@ def t_past_day_and_asof(hz):
         assert not [r for r in requests.find("GET", "/api/radar") if r["query"] == {"as_of": "2026-10-27"}]
         assert count(requests, "GET", "/api/days/2026-10-28") == days_before
         assert not requests.find("GET", "/api/tasks/*")
-        closed = row(page, "t-kestrelware-call")
+        closed = row(page, "t-lowmoor-call")
         assert "is-done" in closed.get_attribute("class") and closed.locator(".radar-closed").inner_text() == "Done Oct 28"
         assert closed.locator(".radar-age").inner_text() == "1d"
         assert closed.locator(".radar-check").is_checked() and closed.locator(".radar-check").is_disabled()
         # SPEC 2.1: open at the end of Oct 28 (closed Oct 30), so it shows open as it stood; the later close is
         # only noted, like the mirror's day file (acceptance item 5)
-        later = row(page, "t-quillstream-scope")
+        later = row(page, "t-voxmere-scope")
         assert "is-done" not in later.get_attribute("class"), later.get_attribute("class")
         assert not later.locator(".radar-check").is_checked() and later.locator(".radar-check").is_disabled()
         assert later.locator(".radar-closed").inner_text() == "Done Oct 30"
         assert later.locator(".radar-check").get_attribute("aria-label").startswith("Open at the end of Oct 28, 2026: ")
-        assert row(page, "t-quillstream-form").locator(".radar-age").inner_text() == "0d"
+        assert row(page, "t-voxmere-form").locator(".radar-age").inner_text() == "0d"
         # the As of view is a snapshot: no Drop or Reopen buttons, Space only says where to do it, and the row
         # menu has no Mark done, Reopen, or Drop
         assert later.locator(".radar-actions button[aria-label='Reopen'], .radar-actions button[aria-label='Drop']").count() == 0
@@ -350,7 +350,7 @@ def t_past_day_and_asof(hz):
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
         assert len(requests.find("POST", "/api/tasks/*")) == writes, requests.find("POST", "/api/tasks/*")[writes:]
-        assert "is-done" not in row(page, "t-quillstream-scope").get_attribute("class")
+        assert "is-done" not in row(page, "t-voxmere-scope").get_attribute("class")
         shot(page, "day_past_asof.png")
         # the header keeps the now counts (the as-of load triggers a now-counts fetch), labeled so they cannot be
         # read as Oct 28's beside the radar's "8 open"
@@ -556,19 +556,19 @@ def t_checkbox(hz):
         ready(page)
         # a task from another day: the API, then the radar reloads without it
         before = count(requests, "GET", "/api/radar")
-        row(page, "t-quillstream-form").locator(".radar-check").click()
-        found = requests.wait_for("POST", "/api/tasks/t-quillstream-form/status")
+        row(page, "t-voxmere-form").locator(".radar-check").click()
+        found = requests.wait_for("POST", "/api/tasks/t-voxmere-form/status")
         assert found[0]["body"] == {"status": "done"}
         requests.wait_for("GET", "/api/radar", count=before + 1)
-        page.wait_for_function("!document.querySelector('.radar-row[data-id=\"t-quillstream-form\"]')")
+        page.wait_for_function("!document.querySelector('.radar-row[data-id=\"t-voxmere-form\"]')")
         assert not any(e[0] == "setTaskStatus" for e in ed_log(page))
         page.wait_for_selector(".toast >> text=Task marked done.")
         page.wait_for_function("document.querySelector('.radar-counts').innerText.replace(/\\s+/g, ' ') === '14 open 2 overdue'")
         page.wait_for_function("document.querySelector('.day-counts').innerText === '14 open, 2 overdue, 4 waiting'")
         page.click(".toast-action >> text=Undo")
-        found = requests.wait_for("POST", "/api/tasks/t-quillstream-form/status", count=2)
+        found = requests.wait_for("POST", "/api/tasks/t-voxmere-form/status", count=2)
         assert found[1]["body"] == {"status": "open"}
-        page.wait_for_selector('.radar-row[data-id="t-quillstream-form"]')
+        page.wait_for_selector('.radar-row[data-id="t-voxmere-form"]')
         # a task in today's note: through the editor, no status call
         row(page, "t-joonho-v3").locator(".radar-check").click()
         page.wait_for_function("(window.__ed.log || []).some(e => e[0] === 'setTaskStatus' && e[1] === 't-joonho-v3' && e[2] === 'done')")
@@ -584,10 +584,10 @@ def t_update(hz):
     with opened(hz) as (page, errors, requests):
         ready(page)
         days_before = count(requests, "GET", "/api/days/2026-11-03")
-        row_action(page, "t-quillstream-form", "Add update")
-        found = requests.wait_for("POST", "/api/tasks/t-quillstream-form/update")
+        row_action(page, "t-voxmere-form", "Add update")
+        found = requests.wait_for("POST", "/api/tasks/t-voxmere-form/update")
         block = found[0]["response"]
-        assert block["task_ref"] == "t-quillstream-form" and block["day"] == "2026-11-03" and block["body"] == ""
+        assert block["task_ref"] == "t-voxmere-form" and block["day"] == "2026-11-03" and block["body"] == ""
         requests.wait_for("GET", "/api/days/2026-11-03", count=days_before + 1)
         page.wait_for_function("(id) => (window.__ed.log || []).some(e => e[0] === 'focusBlock' && e[1] === id && e[2].highlight)",
                                arg=block["id"])
@@ -655,7 +655,7 @@ def t_due_waiting_drop(hz):
         page.wait_for_selector(".toast >> text=Task dropped.")
         page.wait_for_function("!document.querySelector('.radar-row[data-id=\"t-card-receipts\"]')")
         # open record: one category navigates, several show a menu
-        row_action(page, "t-kestrelware-brief", "Open record")
+        row_action(page, "t-lowmoor-brief", "Open record")
         wait_hash(page, "#/category/2")
         clean(errors)
 
@@ -668,14 +668,14 @@ def t_jump(hz):
         page.wait_for_function("(window.__ed.log || []).some(e => e[0] === 'focusBlock' && e[1] === 't-joonho-v3' && e[2].highlight === true)")
         assert page.evaluate("location.hash") == "#/day/2026-11-03"
         # another day: navigate, focus, highlight, and drop the ?focus= query
-        row(page, "t-quillstream-form").locator(".radar-text").click()
+        row(page, "t-voxmere-form").locator(".radar-text").click()
         wait_hash(page, "#/day/2026-10-28")
-        page.wait_for_function("(window.__ed.log || []).some(e => e[0] === 'focusBlock' && e[1] === 't-quillstream-form' && e[2].highlight === true)")
-        assert page.locator('.day-editor .stub-block[data-id="t-quillstream-form"].flash').count() == 1
+        page.wait_for_function("(window.__ed.log || []).some(e => e[0] === 'focusBlock' && e[1] === 't-voxmere-form' && e[2].highlight === true)")
+        assert page.locator('.day-editor .stub-block[data-id="t-voxmere-form"].flash').count() == 1
         clean(errors)
-    with opened(hz, "#/day/2026-10-30?focus=u1030-quillstream") as (page, errors, requests):
+    with opened(hz, "#/day/2026-10-30?focus=u1030-voxmere") as (page, errors, requests):
         ready(page)
-        page.wait_for_function("(window.__ed.log || []).some(e => e[0] === 'focusBlock' && e[1] === 'u1030-quillstream')")
+        page.wait_for_function("(window.__ed.log || []).some(e => e[0] === 'focusBlock' && e[1] === 'u1030-voxmere')")
         wait_hash(page, "#/day/2026-10-30")
         clean(errors)
 
@@ -692,18 +692,18 @@ def t_keyboard(hz):
         assert page.locator('.radar-text[tabindex="0"]').count() == 1
         page.keyboard.press("End")
         last = page.evaluate("document.activeElement.closest('.radar-row').dataset.id")
-        assert last == "t-quillstream-form", last           # Waiting on, Caleb Nwosu is listed last
+        assert last == "t-voxmere-form", last           # Waiting on, Caleb Nwosu is listed last
         page.keyboard.press("Home")
         page.keyboard.press("ArrowDown")
         page.keyboard.press("ArrowDown")                  # Today: Confirm PO cut date
-        assert page.evaluate("document.activeElement.closest('.radar-row').dataset.id") == "t-kestrelware-po-cut"
+        assert page.evaluate("document.activeElement.closest('.radar-row').dataset.id") == "t-lowmoor-po-cut"
         page.keyboard.press(".")
         page.wait_for_selector(".menu .menu-item")
         labels = page.locator(".menu .menu-label").all_inner_texts()
         assert labels == ["Mark done", "Add update", "Edit due date", "Edit waiting on", "Drop", "Open record",
                           "Task details", "Jump to note"], labels
         page.keyboard.press("Escape")
-        assert page.evaluate("document.activeElement.closest('.radar-row').dataset.id") == "t-kestrelware-po-cut"
+        assert page.evaluate("document.activeElement.closest('.radar-row').dataset.id") == "t-lowmoor-po-cut"
         page.keyboard.press("d")
         page.wait_for_selector(".datepicker")
         page.keyboard.press("Escape")
@@ -713,8 +713,8 @@ def t_keyboard(hz):
         assert page.locator(".popover").count() == 0
         # Space marks done (block in today's editor), focus moves to the row that took its place
         page.keyboard.press("Space")
-        page.wait_for_function("(window.__ed.log || []).some(e => e[0] === 'setTaskStatus' && e[1] === 't-kestrelware-po-cut')")
-        page.wait_for_function("!document.querySelector('.radar-row[data-id=\"t-kestrelware-po-cut\"]')")
+        page.wait_for_function("(window.__ed.log || []).some(e => e[0] === 'setTaskStatus' && e[1] === 't-lowmoor-po-cut')")
+        page.wait_for_function("!document.querySelector('.radar-row[data-id=\"t-lowmoor-po-cut\"]')")
         assert page.evaluate("document.activeElement.classList.contains('radar-text')")
         # Enter jumps to the block
         focused = page.evaluate("document.activeElement.closest('.radar-row').dataset.id")
@@ -735,9 +735,9 @@ def t_by_category(hz):
         page.click(".radar-tabs .tab >> text=By category")
         requests.wait_for("PATCH", "/api/settings")
         titles = group_titles(page)
-        assert titles == ["Cinderpath 1 task", "Driftline 3 tasks", "Quillstream 2 tasks", "Aldertree 2 tasks",
-                          "Cloud suite rollout 1 task", "Kestrelware 3 tasks", "Receipts and purchasing card 1 task",
-                          "Tooling and trackers 1 task", "Team check-ins 1 task"], titles
+        assert titles == ["Cinderpath 1 task", "Driftline 3 tasks", "Voxmere 2 tasks", "Aldertree 2 tasks",
+                          "Cloud suite rollout 1 task", "Lowmoor 3 tasks", "Receipts and expenses 1 task",
+                          "Team check-ins 1 task", "Tooling and trackers 1 task"], titles
         dd = page.locator(".radar-group", has=page.locator(".radar-group-title >> text=Driftline"))
         assert dd.locator(".chip-cat").count() == 0            # the group's own chip is not repeated
         assert page.locator(".radar-group-link").first.get_attribute("href") == "#/category/8"
@@ -758,8 +758,8 @@ def t_make_task(hz):
         coming_before = count(requests, "GET", "/api/coming-up")
         first.locator(".coming-make").click()
         found = requests.wait_for("POST", "/api/feed/make-task")
-        assert found[0]["body"] == {"key": "tracker:kestrelware archive#1|notice"}, found[0]["body"]
-        assert found[0]["response"]["body"] == "[ ] Kestrelware Archive: non-renewal notice by @Kestrelware due:2026-10-29"
+        assert found[0]["body"] == {"key": "tracker:lowmoor whiteboard#1|notice"}, found[0]["body"]
+        assert found[0]["response"]["body"] == "[ ] Lowmoor Whiteboard: non-renewal notice by @Lowmoor due:2026-10-29"
         page.wait_for_selector(".toast >> text=Task added to today's note.")
         requests.wait_for("GET", "/api/days/2026-11-03", count=days_before + 1)
         requests.wait_for("GET", "/api/coming-up", count=coming_before + 1)
@@ -812,7 +812,7 @@ def t_remote_and_midnight(hz):
 
 
 def t_task_page(hz):
-    with opened(hz, "#/task/t-quillstream-form") as (page, errors, requests):
+    with opened(hz, "#/task/t-voxmere-form") as (page, errors, requests):
         page.wait_for_selector(".task-title")
         page.wait_for_selector(".radar-row")
         title = page.inner_text(".task-title")      # the real renderInline adds the due and waiting chips
@@ -820,7 +820,7 @@ def t_task_page(hz):
         fields = page.evaluate("""() => Array.from(document.querySelectorAll('.task-fields dt')).map(dt =>
             [dt.textContent, dt.nextElementSibling.innerText.replace(/\\s+/g, ' ').trim()])""")
         assert fields == [["Status", "Open"], ["Due", "Fri, Oct 30"], ["Waiting on", "Waiting on Caleb Nwosu since Oct 28, 2026"],
-                          ["Opened", "Oct 28, 2026 6 days ago"], ["Categories", "Quillstream"]], fields
+                          ["Opened", "Oct 28, 2026 6 days ago"], ["Categories", "Voxmere"]], fields
         assert page.get_attribute(".task-fields .chip-wait", "href") == "#/person/10"
         assert page.get_attribute(".task-fields .chip-cat", "href") == "#/category/1"
         assert page.locator(".task-fields .chip-due.overdue").count() == 1
@@ -828,7 +828,7 @@ def t_task_page(hz):
         days = page.locator(".task-update-date").all_inner_texts()
         assert days == ["Tue, Nov 3, 2026", "Fri, Oct 30, 2026"], days
         jumps = [page.locator(".task-jump").nth(i).get_attribute("href") for i in range(2)]
-        assert jumps == ["#/day/2026-11-03?focus=u1103-quillstream", "#/day/2026-10-30?focus=u1030-quillstream"], jumps
+        assert jumps == ["#/day/2026-11-03?focus=u1103-voxmere", "#/day/2026-10-30?focus=u1030-voxmere"], jumps
         entries = [" ".join(e.split()) for e in page.locator(".task-update-day .entry-body").all_inner_texts()]
         assert entries == ["Caleb confirmed annual invoicing in writing", "Caleb sent the revised quote, still 36 months"], entries
         assert [b.strip() for b in page.locator(".task-actions .btn").all_inner_texts()] == [
@@ -837,22 +837,22 @@ def t_task_page(hz):
         # actions
         page.click(".task-actions .btn >> text=Due date")
         page.click('.datepicker [data-iso="2026-11-06"]')
-        assert requests.wait_for("POST", "/api/tasks/t-quillstream-form/due")[0]["body"] == {"due": "2026-11-06"}
+        assert requests.wait_for("POST", "/api/tasks/t-voxmere-form/due")[0]["body"] == {"due": "2026-11-06"}
         page.wait_for_function("document.querySelector('.task-fields .chip-due').innerText === 'Fri, Nov 6'")
         page.click(".task-actions .btn >> text=Drop")
-        assert requests.wait_for("POST", "/api/tasks/t-quillstream-form/status")[0]["body"] == {"status": "dropped"}
+        assert requests.wait_for("POST", "/api/tasks/t-voxmere-form/status")[0]["body"] == {"status": "dropped"}
         page.wait_for_selector(".task-status.is-dropped >> text=Dropped")
         assert page.locator(".task-title.is-dropped").count() == 1
         page.wait_for_selector(".task-actions .btn >> text=Reopen")
         page.click(".task-check")                      # a dropped task's box reopens it, as its label says (F3)
-        assert requests.wait_for("POST", "/api/tasks/t-quillstream-form/status", count=2)[1]["body"] == {"status": "open"}
+        assert requests.wait_for("POST", "/api/tasks/t-voxmere-form/status", count=2)[1]["body"] == {"status": "open"}
         page.wait_for_selector(".task-status.is-open >> text=Open")
         page.check(".task-check")
-        assert requests.wait_for("POST", "/api/tasks/t-quillstream-form/status", count=3)[2]["body"] == {"status": "done"}
+        assert requests.wait_for("POST", "/api/tasks/t-voxmere-form/status", count=3)[2]["body"] == {"status": "done"}
         page.wait_for_selector(".task-status.is-done >> text=Done")
         page.wait_for_selector(".task-fields dt >> text=Closed")
         page.click(".task-actions .btn >> text=Add update")
-        block = requests.wait_for("POST", "/api/tasks/t-quillstream-form/update")[0]["response"]
+        block = requests.wait_for("POST", "/api/tasks/t-voxmere-form/update")[0]["response"]
         wait_hash(page, "#/day/2026-11-03")
         page.wait_for_function("(id) => (window.__ed.log || []).some(e => e[0] === 'focusBlock' && e[1] === id)", arg=block["id"])
         clean(errors)
@@ -967,23 +967,23 @@ def t_real_modules(hz):
                   for op in (r["body"] or {}).get("ops", []) if op.get("op") == "upsert" and op["block"]["id"] == "t-joonho-v3"]
         assert bodies and bodies[-1].startswith("[x] "), bodies
         # a task from another day: the "re:" pill of its update in today's note shows it closed at once (F5)
-        assert page.locator('.ed-block[data-id="u1103-quillstream"] .ed-ref.is-closed').count() == 0
-        row(page, "t-quillstream-form").locator(".radar-check").click()
-        requests.wait_for("POST", "/api/tasks/t-quillstream-form/status")
-        page.wait_for_selector('.ed-block[data-id="u1103-quillstream"] .ed-ref.is-closed', timeout=3000)
+        assert page.locator('.ed-block[data-id="u1103-voxmere"] .ed-ref.is-closed').count() == 0
+        row(page, "t-voxmere-form").locator(".radar-check").click()
+        requests.wait_for("POST", "/api/tasks/t-voxmere-form/status")
+        page.wait_for_selector('.ed-block[data-id="u1103-voxmere"] .ed-ref.is-closed', timeout=3000)
         # Update on a task from another day: new block in today's note, focused
-        row_action(page, "t-quillstream-form", "Add update")
-        block = requests.wait_for("POST", "/api/tasks/t-quillstream-form/update")[0]["response"]
+        row_action(page, "t-voxmere-form", "Add update")
+        block = requests.wait_for("POST", "/api/tasks/t-voxmere-form/update")[0]["response"]
         page.wait_for_function("document.activeElement && !!document.activeElement.closest('.day-editor')", timeout=5000)
         assert page.evaluate("location.hash") == "#/day/2026-11-03"
-        assert block["task_ref"] == "t-quillstream-form"
+        assert block["task_ref"] == "t-voxmere-form"
         # jump to a block on another day
         row(page, "t-aldertree-baa").locator(".radar-text").click()
         wait_hash(page, "#/day/2026-10-28")
         page.wait_for_function("document.activeElement && !!document.activeElement.closest('.day-editor')"
                                " && (document.activeElement.value || '').includes('Review @Aldertree DPA redlines')")
         clean(errors)
-    with hz.open("#/task/t-quillstream-form") as (page, errors, requests):
+    with hz.open("#/task/t-voxmere-form") as (page, errors, requests):
         page.wait_for_selector(".task-title")
         assert "Send revised order form to the rep" in page.inner_text(".task-title")
         assert page.locator(".task-title .chip-due").count() == 1
@@ -1071,27 +1071,27 @@ def t_update_once(hz):
     """A double-click on Update adds one update, not two (Fm2)."""
     with opened(hz) as (page, errors, requests):
         ready(page)
-        r = row(page, "t-quillstream-form")
+        r = row(page, "t-voxmere-form")
         r.hover()
         r.locator('.radar-actions button[aria-label="Add update"]').dblclick()
-        requests.wait_for("POST", "/api/tasks/t-quillstream-form/update")
+        requests.wait_for("POST", "/api/tasks/t-voxmere-form/update")
         page.wait_for_timeout(500)
-        assert count(requests, "POST", "/api/tasks/t-quillstream-form/update") == 1
+        assert count(requests, "POST", "/api/tasks/t-voxmere-form/update") == 1
         clean(errors)
 
 
 def t_task_page_focus(hz):
     """Drop and Reopen on the task page keep keyboard focus on the status button (Fm3)."""
-    with opened(hz, "#/task/t-quillstream-form") as (page, errors, requests):
+    with opened(hz, "#/task/t-voxmere-form") as (page, errors, requests):
         page.wait_for_selector(".task-actions .btn >> text=Drop")
         page.focus(".task-actions .btn >> text=Drop")
         page.keyboard.press("Enter")
-        requests.wait_for("POST", "/api/tasks/t-quillstream-form/status")
+        requests.wait_for("POST", "/api/tasks/t-voxmere-form/status")
         page.wait_for_selector(".task-actions .btn >> text=Reopen")
         page.wait_for_timeout(400)
         assert page.evaluate("document.activeElement.textContent.trim()") == "Reopen", page.evaluate("document.activeElement.outerHTML")
         page.keyboard.press("Space")
-        requests.wait_for("POST", "/api/tasks/t-quillstream-form/status", count=2)
+        requests.wait_for("POST", "/api/tasks/t-voxmere-form/status", count=2)
         page.wait_for_selector(".task-actions .btn >> text=Drop")
         page.wait_for_timeout(400)
         assert page.evaluate("document.activeElement.textContent.trim()") == "Drop", page.evaluate("document.activeElement.outerHTML")
@@ -1184,7 +1184,7 @@ def t_closed_that_day_fallback(hz):
         page.click(".radar-asof .tab >> text=As of Oct 28, 2026")
         page.wait_for_selector(".radar-group.is-closed")
         assert group_titles(page)[-1] == "Closed that day 1 task", group_titles(page)
-        assert row(page, "t-kestrelware-call").locator(".radar-age").inner_text() == "1d"
+        assert row(page, "t-lowmoor-call").locator(".radar-age").inner_text() == "1d"
         assert any(r["query"] == {"as_of": "2026-10-27"} for r in requests.find("GET", "/api/radar"))
         clean(errors)
 
@@ -1323,7 +1323,7 @@ def add_block(requests, bid, day, parent, position, body):
         "updated_by": "other-window", "deleted_at": None, "_task": {}}
 
 
-PARENT_LONG = "Collect every signed order form for the FY27 Quillstream renewal packet"
+PARENT_LONG = "Collect every signed order form for the FY27 Voxmere renewal packet"
 
 
 def t_subtask_parent(hz):
@@ -1332,7 +1332,7 @@ def t_subtask_parent(hz):
     same link. Every task from the server carries parent_task (null when it sits under no task)."""
     with opened(hz) as (page, errors, requests):
         ready(page)
-        add_block(requests, "t-sub-po", "2026-10-28", "t-quillstream-form", 1, "[ ] Confirm the PO number with AP")
+        add_block(requests, "t-sub-po", "2026-10-28", "t-voxmere-form", 1, "[ ] Confirm the PO number with AP")
         add_block(requests, "t-long-parent", "2026-11-02", None, 9, f"[ ] {PARENT_LONG}")
         add_block(requests, "t-long-note", "2026-11-02", "t-long-parent", 1, "Caleb has two of them")
         add_block(requests, "t-long-child", "2026-11-02", "t-long-note", 1, "[ ] Ask Caleb for the countersigned copy")
@@ -1340,13 +1340,13 @@ def t_subtask_parent(hz):
         page.wait_for_selector('.radar-row[data-id="t-long-child"]')
         tasks = {t["id"]: t for t in requests.last("GET", "/api/radar")["response"]["tasks"]}
         assert all("parent_task" in t for t in tasks.values()), tasks
-        assert tasks["t-sub-po"]["parent_task"] == {"id": "t-quillstream-form", "text": "Send revised order form to the rep"}
+        assert tasks["t-sub-po"]["parent_task"] == {"id": "t-voxmere-form", "text": "Send revised order form to the rep"}
         assert tasks["t-long-child"]["parent_task"] == {"id": "t-long-parent", "text": PARENT_LONG}
         assert tasks["t-long-parent"]["parent_task"] is None and tasks["t-joonho-v3"]["parent_task"] is None
         short = row(page, "t-sub-po").locator(".radar-meta .radar-parent")
         assert short.inner_text() == "in: Send revised order form to the rep", short.inner_text()
         assert short.get_attribute("title") == "Send revised order form to the rep"
-        assert short.get_attribute("href") == "#/task/t-quillstream-form"
+        assert short.get_attribute("href") == "#/task/t-voxmere-form"
         assert short.get_attribute("tabindex") == "-1"
         long = row(page, "t-long-child").locator(".radar-meta .radar-parent")
         text = long.inner_text()
@@ -1365,7 +1365,7 @@ def t_subtask_parent(hz):
         page.wait_for_function("document.querySelectorAll('.radar-row[data-id=\"t-sub-po\"] .radar-parent').length > 0")
         page.click(".radar-tabs .tab >> text=By date")
         row(page, "t-sub-po").locator(".radar-parent").click()
-        wait_hash(page, "#/task/t-quillstream-form")
+        wait_hash(page, "#/task/t-voxmere-form")
         page.wait_for_selector(".task-title")
         assert page.locator(".task-fields .task-parent").count() == 0     # a top-level task has no parent field
         page.evaluate("location.hash = '#/task/t-sub-po'")
@@ -1373,7 +1373,7 @@ def t_subtask_parent(hz):
         fields = page.evaluate("""() => Array.from(document.querySelectorAll('.task-fields dt')).map(dt =>
             [dt.textContent, dt.nextElementSibling.innerText.replace(/\\s+/g, ' ').trim()])""")
         assert fields[0] == ["Subtask of", "Send revised order form to the rep"], fields
-        assert page.get_attribute(".task-fields .task-parent", "href") == "#/task/t-quillstream-form"
+        assert page.get_attribute(".task-fields .task-parent", "href") == "#/task/t-voxmere-form"
         clean(errors)
 
 
@@ -1406,15 +1406,15 @@ def t_subtask_parent_emoji(hz):
 
 
 def add_families(requests):
-    """Subtask families for the By task view, as another window wrote them: t-quillstream-form > t-sub-po and
+    """Subtask families for the By task view, as another window wrote them: t-voxmere-form > t-sub-po and
     t-long-parent > (a note) > t-long-child, as in t_subtask_parent; a deeper family whose grandchild t-deep-b is the
     most overdue task, listed by the server before its earlier sibling t-deep-a; and a closed parent (done Nov 2)
     over two open subtasks."""
-    add_block(requests, "t-sub-po", "2026-10-28", "t-quillstream-form", 1, "[ ] Confirm the PO number with AP")
+    add_block(requests, "t-sub-po", "2026-10-28", "t-voxmere-form", 1, "[ ] Confirm the PO number with AP")
     add_block(requests, "t-long-parent", "2026-11-02", None, 9, f"[ ] {PARENT_LONG}")
     add_block(requests, "t-long-note", "2026-11-02", "t-long-parent", 1, "Caleb has two of them")
     add_block(requests, "t-long-child", "2026-11-02", "t-long-note", 1, "[ ] Ask Caleb for the countersigned copy")
-    add_block(requests, "t-deep-top", "2026-11-02", None, 20, "[ ] Renew the @Kestrelware Archive contract")
+    add_block(requests, "t-deep-top", "2026-11-02", None, 20, "[ ] Renew the @Lowmoor Whiteboard contract")
     add_block(requests, "t-deep-note", "2026-11-02", "t-deep-top", 1, "Contract work")
     add_block(requests, "t-deep-mid", "2026-11-02", "t-deep-note", 1, "[ ] Settle the MSA redlines")
     add_block(requests, "t-deep-a", "2026-11-02", "t-deep-mid", 1, "[ ] Mark up the data addendum")
@@ -1438,11 +1438,11 @@ def show_families(page, requests):
 FAMILIES = [
     ("t-deep-top", 0), ("t-deep-mid", 1), ("t-deep-a", 2), ("t-deep-b", 2), ("t-deep-side", 1),
     ("t-driftline-rider", 0),
-    ("t-quillstream-form", 0), ("t-sub-po", 1),
-    ("t-cinderpath-notice", 0), ("t-kestrelware-po-cut", 0),
+    ("t-voxmere-form", 0), ("t-sub-po", 1),
+    ("t-cinderpath-notice", 0), ("t-lowmoor-po-cut", 0),
     ("ctx:t-ctx-parent", 0), ("t-ctx-a", 1), ("t-ctx-b", 1),
-    ("t-joonho-v3", 0), ("t-fin-counts", 0), ("t-aldertree-baa", 0), ("t-kestrelware-brief", 0), ("t-claude-wave3", 0),
-    ("t-tracker-cleanup", 0), ("t-card-receipts", 0), ("t-quillstream-dpa", 0), ("t-release-invoice", 0),
+    ("t-joonho-v3", 0), ("t-fin-counts", 0), ("t-aldertree-baa", 0), ("t-lowmoor-brief", 0), ("t-claude-wave3", 0),
+    ("t-tracker-cleanup", 0), ("t-card-receipts", 0), ("t-voxmere-dpa", 0), ("t-release-invoice", 0),
     ("t-long-parent", 0), ("t-long-child", 1),
     ("t-driftline-coterm", 0), ("t-training-budget", 0),
 ]
@@ -1521,7 +1521,7 @@ def t_by_task_outline(hz):
         x = page.evaluate("""() => { const r = (s) => document.querySelector(s).getBoundingClientRect().left;
             const box = (id) => r(`.radar-row[data-id="${id}"] .radar-check`), text = (id) => r(`.radar-row[data-id="${id}"] .radar-text`);
             const ctx = r('.radar-context[data-context-id="t-ctx-parent"] .radar-context-text');
-            return [box('t-deep-mid') - text('t-deep-top'), box('t-deep-a') - text('t-deep-mid'), box('t-sub-po') - text('t-quillstream-form'),
+            return [box('t-deep-mid') - text('t-deep-top'), box('t-deep-a') - text('t-deep-mid'), box('t-sub-po') - text('t-voxmere-form'),
                     box('t-long-child') - text('t-long-parent'), ctx - text('t-driftline-rider'), box('t-ctx-a') - ctx,
                     box('t-deep-mid') - box('t-deep-top')]; }""")
         assert all(abs(d) < 1 for d in x[:6]) and abs(x[6] - 26) < 1, x
@@ -1561,11 +1561,11 @@ def t_by_task_context_row(hz):
             return [getComputedStyle(c).color !== getComputedStyle(t).color, getComputedStyle(c).fontSize, getComputedStyle(c.nextElementSibling).color === getComputedStyle(age).color]; }""")
         assert look == [True, "14px", True], look                  # muted text, the rows' size; the label like the age
         # Up and Down skip it: from the row above straight to its first subtask, and back
-        row(page, "t-kestrelware-po-cut").locator(".radar-text").focus()
+        row(page, "t-lowmoor-po-cut").locator(".radar-text").focus()
         page.keyboard.press("ArrowDown")
         assert page.evaluate(ACTIVE_ROW_JS) == "t-ctx-a"
         page.keyboard.press("ArrowUp")
-        assert page.evaluate(ACTIVE_ROW_JS) == "t-kestrelware-po-cut"
+        assert page.evaluate(ACTIVE_ROW_JS) == "t-lowmoor-po-cut"
         unlabeled = page.evaluate("""() => Array.from(document.querySelectorAll('#radar button, #radar a[href], #radar input'))
             .filter(b => !(b.getAttribute('aria-label') || b.textContent.trim() || (b.labels && b.labels.length))).map(b => b.outerHTML.slice(0, 90))""")
         assert unlabeled == [], unlabeled
@@ -1582,18 +1582,18 @@ def t_by_task_space_parent(hz):
     with opened(hz, settings={"radar_mode": "task"}) as (page, errors, requests):
         ready(page)
         show_families(page, requests)
-        row(page, "t-quillstream-form").locator(".radar-text").focus()
+        row(page, "t-voxmere-form").locator(".radar-text").focus()
         before = count(requests, "GET", "/api/radar")
         page.keyboard.press("Space")
-        assert requests.wait_for("POST", "/api/tasks/t-quillstream-form/status")[0]["body"] == {"status": "done"}
+        assert requests.wait_for("POST", "/api/tasks/t-voxmere-form/status")[0]["body"] == {"status": "done"}
         requests.wait_for("GET", "/api/radar", count=before + 1)
-        page.wait_for_selector('.radar-context[data-context-id="t-quillstream-form"]')
-        assert page.locator('#radar .radar-row[data-id="t-quillstream-form"]').count() == 0
-        ctx = page.locator('.radar-context[data-context-id="t-quillstream-form"]')
+        page.wait_for_selector('.radar-context[data-context-id="t-voxmere-form"]')
+        assert page.locator('#radar .radar-row[data-id="t-voxmere-form"]').count() == 0
+        ctx = page.locator('.radar-context[data-context-id="t-voxmere-form"]')
         assert ctx.locator(".radar-context-text").inner_text() == "Send revised order form to the rep"
         assert ctx.locator(".radar-closed").inner_text() == "Done Nov 3"
         rows = outline_rows(page)
-        i = rows.index(("ctx:t-quillstream-form", 0))
+        i = rows.index(("ctx:t-voxmere-form", 0))
         assert rows[i - 1] == ("t-card-receipts", 0) and rows[i + 1] == ("t-sub-po", 1), rows
         assert rows[5:7] == [("t-driftline-rider", 0), ("t-cinderpath-notice", 0)], rows
         page.wait_for_function("document.activeElement && document.activeElement.classList.contains('radar-text')")
@@ -1694,28 +1694,28 @@ def t_by_task_asof(hz):
     "in:" lines."""
     with opened(hz, "#/day/2026-10-28", settings={"radar_mode": "task"}) as (page, errors, requests):
         ready(page)
-        add_block(requests, "t-sub-po", "2026-10-28", "t-quillstream-form", 1, "[ ] Confirm the PO number with AP")
-        add_block(requests, "t-asof-sub", "2026-10-28", "t-quillstream-form", 2, "[x] Ask Caleb for the signed quote")
-        add_block(requests, "t-asof-child", "2026-10-27", "t-kestrelware-call", 1, "[ ] Send the call agenda to Bram")
+        add_block(requests, "t-sub-po", "2026-10-28", "t-voxmere-form", 1, "[ ] Confirm the PO number with AP")
+        add_block(requests, "t-asof-sub", "2026-10-28", "t-voxmere-form", 2, "[x] Ask Caleb for the signed quote")
+        add_block(requests, "t-asof-child", "2026-10-27", "t-lowmoor-call", 1, "[ ] Send the call agenda to Bram")
         page.click(".radar-asof .tab >> text=As of Oct 28, 2026")
         page.wait_for_selector('.radar-row.is-asof[data-id="t-asof-child"]')
         assert outline_rows(page) == [
-            ("t-driftline-rider", 0), ("t-quillstream-form", 0), ("t-sub-po", 1), ("t-cinderpath-notice", 0),
+            ("t-driftline-rider", 0), ("t-voxmere-form", 0), ("t-sub-po", 1), ("t-cinderpath-notice", 0),
             ("t-aldertree-baa", 0), ("t-tracker-cleanup", 0), ("t-driftline-orgs", 0), ("t-card-receipts", 0),
-            ("ctx:t-kestrelware-call", 0), ("t-asof-child", 1), ("t-quillstream-scope", 0)], outline_rows(page)
+            ("ctx:t-lowmoor-call", 0), ("t-asof-child", 1), ("t-voxmere-scope", 0)], outline_rows(page)
         rules = page.evaluate("""() => Array.from(document.querySelectorAll('.radar-outline .radar-row')).map((r) =>
             [r.classList.contains('is-asof'), r.querySelector('.radar-check').disabled, r.querySelector('.radar-check').checked,
              r.querySelector('.radar-text').getAttribute('aria-describedby')])""")
         assert {tuple(x) for x in rules} == {(True, True, False, "radar-keys-asof")}, rules
-        assert row(page, "t-quillstream-scope").locator(".radar-closed").inner_text() == "Done Oct 30"
-        ctx = page.locator('.radar-context[data-context-id="t-kestrelware-call"]')
-        assert ctx.locator(".radar-context-text").inner_text() == "Book the Kestrelware renewal call"
+        assert row(page, "t-voxmere-scope").locator(".radar-closed").inner_text() == "Done Oct 30"
+        ctx = page.locator('.radar-context[data-context-id="t-lowmoor-call"]')
+        assert ctx.locator(".radar-context-text").inner_text() == "Book the Lowmoor renewal call"
         assert ctx.locator(".radar-closed").inner_text() == "Done Oct 28"
         assert group_titles(page) == ["Closed that day 2 tasks"], group_titles(page)
         after = page.evaluate("""() => { const o = document.querySelector('.radar-outline'), g = document.querySelector('.radar-group.is-closed');
             return [Boolean(o.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING), g.querySelectorAll('.radar-sub, .radar-context').length,
                     Array.from(g.querySelectorAll('li.radar-row')).map((r) => r.dataset.id).sort()]; }""")
-        assert after == [True, 0, ["t-asof-sub", "t-kestrelware-call"]], after
+        assert after == [True, 0, ["t-asof-sub", "t-lowmoor-call"]], after
         closed = page.locator('.radar-group.is-closed .radar-row[data-id="t-asof-sub"]')
         assert closed.locator(".radar-parent").inner_text() == "in: Send revised order form to the rep"
         assert closed.locator(".radar-check").is_checked() and closed.locator(".radar-check").is_disabled()
@@ -1849,11 +1849,11 @@ def t_by_task_shots(hz):
 
 
 def add_mark_subtasks(requests):
-    """MARK_SUBTASKS under t-quillstream-form (Quillstream, Oct 28), and t-mark-plain under a task with no category (its "in:"
+    """MARK_SUBTASKS under t-voxmere-form (Voxmere, Oct 28), and t-mark-plain under a task with no category (its "in:"
     line has no chip beside it), as another window wrote them: added in the check's own session, so the shared mock
     data stays as the other checks count on it."""
     for i, (bid, text) in enumerate(MARK_SUBTASKS.items(), 1):
-        add_block(requests, bid, "2026-10-28", "t-quillstream-form", i, f"[ ] {text}")
+        add_block(requests, bid, "2026-10-28", "t-voxmere-form", i, f"[ ] {text}")
     add_block(requests, "t-mark-top", "2026-11-02", None, 40, "[ ] Plan the team offsite")
     add_block(requests, "t-mark-plain", "2026-11-02", "t-mark-top", 1, "[ ] Book the room")
 
@@ -1862,7 +1862,7 @@ def add_mark_subtasks(requests):
 MARK_SUBTASKS = {
     "t-mark-1": "Ask AP for the PO number",
     "t-mark-2": "Ask Caleb Nwosu to confirm in writing that the revised order form keeps annual invoicing",
-    "t-mark-3": "Collect the countersigned order form and the updated quote, then file both in the FY27 Quillstream renewal folder",
+    "t-mark-3": "Collect the countersigned order form and the updated quote, then file both in the FY27 Voxmere renewal folder",
 }
 MARK_LINES = {"t-mark-1": 1, "t-mark-2": 2, "t-mark-3": 3, "t-mark-plain": 1}
 
@@ -2176,8 +2176,8 @@ def t_radar_contrast(hz):
                 clean(errors)
         with opened(hz, "#/day/2026-10-28", theme=theme, settings={"radar_mode": "task"}) as (page, errors, requests):
             ready(page)
-            add_block(requests, "t-sub-po", "2026-10-28", "t-quillstream-form", 1, "[ ] Confirm the PO number with AP")
-            add_block(requests, "t-asof-sub", "2026-10-28", "t-quillstream-form", 2, "[x] Ask Caleb for the signed quote")
+            add_block(requests, "t-sub-po", "2026-10-28", "t-voxmere-form", 1, "[ ] Confirm the PO number with AP")
+            add_block(requests, "t-asof-sub", "2026-10-28", "t-voxmere-form", 2, "[x] Ask Caleb for the signed quote")
             page.click(".radar-asof .tab >> text=As of Oct 28, 2026")
             page.wait_for_selector('.radar-row.is-asof[data-id="t-sub-po"]')
             page.mouse.move(0, 0)
@@ -2302,15 +2302,15 @@ def t_by_category_focus_stays_in_group(hz):
     for how in ("Space", "click"):
         with opened(hz, settings={"radar_mode": "category"}, height=700) as (page, errors, requests):
             ready(page)
-            add_block(requests, "t-two-cats", "2026-11-02", None, 30, "[ ] Compare @Driftline and @Kestrelware renewal dates")
+            add_block(requests, "t-two-cats", "2026-11-02", None, 30, "[ ] Compare @Driftline and @Lowmoor renewal dates")
             page.evaluate("async () => (await import('/static/js/state.js')).emit('tasks-changed')")
             page.wait_for_selector('.radar-row[data-id="t-two-cats"]')
             listed = [tuple(x) for x in page.evaluate(LISTINGS_JS)]
             where = [i for i, (rid, _) in enumerate(listed) if rid == "t-two-cats"]
-            assert [listed[i][1] for i in where] == ["Driftline", "Kestrelware"], listed
+            assert [listed[i][1] for i in where] == ["Driftline", "Lowmoor"], listed
             at = where[1] - 1
             closing = listed[at][0]
-            assert listed[at][1] == "Kestrelware" and closing != "t-two-cats", listed
+            assert listed[at][1] == "Lowmoor" and closing != "t-two-cats", listed
             link = page.locator("#radar .radar-text").nth(at)
             link.evaluate("(a) => a.closest('.radar-row').scrollIntoView({ block: 'end' })")
             link.focus()
@@ -2328,13 +2328,13 @@ def t_by_category_focus_stays_in_group(hz):
                 page.keyboard.press("Space")
             requests.wait_for("GET", "/api/radar", count=before + 1)
             page.wait_for_function("(id) => !document.querySelector(`.radar-row[data-id=\"${id}\"]`)", arg=closing)
-            assert page.evaluate(FOCUS_PLACE_JS) == ["t-two-cats", at, "Kestrelware"], (how, page.evaluate(FOCUS_PLACE_JS))
+            assert page.evaluate(FOCUS_PLACE_JS) == ["t-two-cats", at, "Lowmoor"], (how, page.evaluate(FOCUS_PLACE_JS))
             assert page.evaluate(SCROLL_JS) == scroll, (how, scroll, page.evaluate(SCROLL_JS))
             before = count(requests, "GET", "/api/radar")
             page.evaluate("async () => (await import('/static/js/state.js')).emit('tasks-changed')")
             requests.wait_for("GET", "/api/radar", count=before + 1)
             page.wait_for_timeout(100)
-            assert page.evaluate(FOCUS_PLACE_JS) == ["t-two-cats", at, "Kestrelware"], (how, page.evaluate(FOCUS_PLACE_JS))
+            assert page.evaluate(FOCUS_PLACE_JS) == ["t-two-cats", at, "Lowmoor"], (how, page.evaluate(FOCUS_PLACE_JS))
             clean(errors)
 
 
@@ -2658,7 +2658,7 @@ def t_coming_up_not_set_up_line(hz):
 
 
 # Vendors without folders, and tags that are not created yet
-LOWMOOR_TITLE = "No vendor or topic named Lowmoor yet. Click to create it."
+QUARTZLINE_TITLE = "No vendor or topic named Quartzline yet. Click to create it."
 CHIP_LOOK_JS = r"""(el) => { const cs = getComputedStyle(el);
   const lum = (c) => { const [r, g, b] = (/rgba?\(([^)]+)\)/.exec(c) || [null, '0,0,0'])[1].split(',').map((v) => {
     v = parseFloat(v) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
@@ -2692,23 +2692,23 @@ def t_at_list_offers_vendor_and_topic(hz):
         page.locator(".day-editor .ed-text", has_text="AI data addendum").first.click(position={"x": 4, "y": 8})
         page.wait_for_function("document.activeElement && document.activeElement.classList.contains('ed-input')")
         page.keyboard.press("End")
-        page.keyboard.type(" for @Lowmoor")
+        page.keyboard.type(" for @Quartzline")
         page.wait_for_selector(".ac-pop .ac-create")
         labels = page.locator(".ac-pop .ac-item .ac-label").all_inner_texts()
-        assert labels[-2:] == ["Create topic Lowmoor", "Create vendor Lowmoor"], labels
+        assert labels[-2:] == ["Create topic Quartzline", "Create vendor Quartzline"], labels
         assert page.locator(".ac-pop .ac-item.active").count() == 0
         page.keyboard.press("ArrowUp")                          # nothing chosen yet: Up picks the last item
-        assert page.inner_text(".ac-pop .ac-item.active .ac-label") == "Create vendor Lowmoor"
+        assert page.inner_text(".ac-pop .ac-item.active .ac-label") == "Create vendor Quartzline"
         page.keyboard.press("Enter")
         created = requests.wait_for("POST", "/api/categories")[0]
-        assert created["body"] == {"name": "Lowmoor", "kind": "vendor"}, created["body"]
+        assert created["body"] == {"name": "Quartzline", "kind": "vendor"}, created["body"]
         cat = created["response"]
         assert (cat["kind"], cat["folder_path"]) == ("vendor", None), cat
-        page.wait_for_function("document.querySelector('.ed-input').value.endsWith('one more pass for @Lowmoor ')")
+        page.wait_for_function("document.querySelector('.ed-input').value.endsWith('one more pass for @Quartzline ')")
         page.keyboard.press("Escape")
-        page.locator(f".day-editor .ed-text a.chip-cat[href='#/category/{cat['id']}']", has_text="Lowmoor").wait_for()
+        page.locator(f".day-editor .ed-text a.chip-cat[href='#/category/{cat['id']}']", has_text="Quartzline").wait_for()
         kinds = page.evaluate("async () => (await import('/static/js/state.js')).state.categories"
-                              ".filter((c) => c.name === 'Lowmoor').map((c) => c.kind)")
+                              ".filter((c) => c.name === 'Quartzline').map((c) => c.kind)")
         assert kinds == ["vendor"], kinds
         clean(errors)
 
@@ -2721,28 +2721,28 @@ def t_unresolved_tag_chip_offers_create(hz):
     if not real_modules_ready():
         print("      (skipped: editor modules not complete on disk yet)")
         return
-    line = with_line("Renewal call with @Lowmoor and @[Tide Inc] about the bundle")
+    line = with_line("Renewal call with @Quartzline and @[Tide Inc] about the bundle")
     for theme in ("light", "dark"):
         with hz.open("#/today", theme=theme, overrides={"GET /api/bootstrap": line}) as (page, errors, requests):
             ready(page)
-            lowmoor = page.locator(".day-editor .ed-text .chip-unresolved", has_text="Lowmoor")
-            lowmoor.wait_for()
-            look = lowmoor.evaluate(CHIP_LOOK_JS)
-            assert (look["tag"], look["title"], look["popup"], look["border"]) == ("BUTTON", LOWMOOR_TITLE, "menu", "dashed"), look
+            quartzline = page.locator(".day-editor .ed-text .chip-unresolved", has_text="Quartzline")
+            quartzline.wait_for()
+            look = quartzline.evaluate(CHIP_LOOK_JS)
+            assert (look["tag"], look["title"], look["popup"], look["border"]) == ("BUTTON", QUARTZLINE_TITLE, "menu", "dashed"), look
             assert look["edge"] >= 3, (theme, look)
             assert [p for p in page.evaluate(CONTRAST_AUDIT_JS) if "chip" in p] == [], theme
             clean(errors)
     with hz.open("#/today", overrides={"GET /api/bootstrap": line}) as (page, errors, requests):
         ready(page)
-        page.locator(".day-editor .ed-text .chip-unresolved", has_text="Lowmoor").click()
+        page.locator(".day-editor .ed-text .chip-unresolved", has_text="Quartzline").click()
         page.wait_for_selector(".menu .menu-item")
-        assert page.locator(".menu .menu-item").all_inner_texts() == ["Create topic Lowmoor", "Create vendor Lowmoor"]
+        assert page.locator(".menu .menu-item").all_inner_texts() == ["Create topic Quartzline", "Create vendor Quartzline"]
         assert page.locator(".day-editor .ed-block.is-editing").count() == 0      # the click opened the menu only
-        page.click(".menu .menu-item >> text=Create vendor Lowmoor")
+        page.click(".menu .menu-item >> text=Create vendor Quartzline")
         created = requests.wait_for("POST", "/api/categories")[0]
-        assert created["body"] == {"name": "Lowmoor", "kind": "vendor"}, created["body"]
+        assert created["body"] == {"name": "Quartzline", "kind": "vendor"}, created["body"]
         page.locator(f".day-editor .ed-text a.chip-cat[href='#/category/{created['response']['id']}']").wait_for()
-        page.wait_for_function(FOCUSED_CHIP_JS, arg="Lowmoor", timeout=3000)
+        page.wait_for_function(FOCUSED_CHIP_JS, arg="Quartzline", timeout=3000)
         assert page.locator(".day-editor .chip-unresolved").all_inner_texts() == ["Tide Inc"]
         page.locator(".day-editor .ed-text .chip-unresolved", has_text="Tide Inc").focus()
         page.keyboard.press("Enter")
@@ -2756,16 +2756,16 @@ def t_unresolved_tag_chip_offers_create(hz):
         assert page.locator(".day-editor .ed-block.is-editing").count() == 0
         assert not requests.find("POST", "/api/days/2026-11-03/ops")              # the line itself never changed
         clean(errors)
-    with hz.open("#/category/1", overrides={"GET /api/bootstrap": with_line("@Quillstream call with @Lowmoor")}) as (page, errors, requests):
-        chip = page.locator(".rec-timeline .chip-unresolved", has_text="Lowmoor")
+    with hz.open("#/category/1", overrides={"GET /api/bootstrap": with_line("@Voxmere call with @Quartzline")}) as (page, errors, requests):
+        chip = page.locator(".rec-timeline .chip-unresolved", has_text="Quartzline")
         chip.wait_for()
         chip.click()
-        page.click(".menu .menu-item >> text=Create topic Lowmoor")
+        page.click(".menu .menu-item >> text=Create topic Quartzline")
         created = requests.wait_for("POST", "/api/categories")[0]
-        assert created["body"] == {"name": "Lowmoor", "kind": "topic"}, created["body"]
+        assert created["body"] == {"name": "Quartzline", "kind": "topic"}, created["body"]
         page.locator(f".rec-timeline a.chip-cat[href='#/category/{created['response']['id']}']").wait_for()
         assert page.locator(".rec-timeline .chip-unresolved").count() == 0
-        page.wait_for_function(FOCUSED_CHIP_JS, arg="Lowmoor", timeout=3000)
+        page.wait_for_function(FOCUSED_CHIP_JS, arg="Quartzline", timeout=3000)
         clean(errors)
 
 
@@ -2796,21 +2796,21 @@ def t_quick_add_one_enter_with_a_due_token(hz):
         assert page.locator(".ac-pop").count() == 0
         assert page.evaluate("document.activeElement.classList.contains('radar-add-input')")
         # the list's own Enter: an @ name is completed, a date picked with the arrows goes in; nothing is added
-        page.keyboard.type("Ask @Quil", delay=5)
-        page.wait_for_selector(".ac-pop .ac-item.active >> text=Quillstream")
+        page.keyboard.type("Ask @Voxm", delay=5)
+        page.wait_for_selector(".ac-pop .ac-item.active >> text=Voxmere")
         page.keyboard.press("Enter")
-        assert page.input_value(".radar-add-input") == "Ask @Quillstream "
+        assert page.input_value(".radar-add-input") == "Ask @Voxmere "
         page.keyboard.type("due:tue", delay=5)
         page.wait_for_selector(".ac-pop.ac-due .ac-item.active")
         page.keyboard.press("ArrowDown")
         assert page.inner_text(".ac-pop .ac-item.active .ac-label") == "Today"
         page.keyboard.press("Enter")
-        assert page.input_value(".radar-add-input") == "Ask @Quillstream due:2026-11-03 "
+        assert page.input_value(".radar-add-input") == "Ask @Voxmere due:2026-11-03 "
         page.wait_for_timeout(300)
         assert count(requests, "POST", "/api/tasks/quick") == 1
         page.keyboard.press("Enter")                                   # the caret is past every token: Enter adds
         second = requests.wait_for("POST", "/api/tasks/quick", count=2)[1]
-        assert second["body"] == {"text": "Ask @Quillstream due:2026-11-03"}, second["body"]
+        assert second["body"] == {"text": "Ask @Voxmere due:2026-11-03"}, second["body"]
         clean(errors)
 
 

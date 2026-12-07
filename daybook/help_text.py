@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Tuple
 Rows = Tuple[Tuple[str, str], ...]
 
 TYPING_ROWS: Rows = (
-    ("`@Quillstream` or `@[Team meetings]`", "Tags the line and everything indented under it"),
+    ("`@Voxmere` or `@[Team meetings]`", "Tags the line and everything indented under it"),
     ("`[ ] ` at the start of a line, or Ctrl+Enter", "Makes a task; `[x] ` is done, `[-] ` is dropped"),
     ("`due:fri`, `due:11/16`, `due:tomorrow`, `due:+3`", "Due date, saved as `due:2026-11-16`"),
     ("`wait:[Pat Lee]`", "Waiting on a person or team"),

@@ -74,12 +74,12 @@ def sync(ctx):
 
 @pytest.fixture
 def val(cats):
-    return cats["Quillstream"]
+    return cats["Voxmere"]
 
 
 @pytest.fixture
 def notes(root) -> Path:
-    return root / "Quillstream" / "Quillstream_Notes.md"
+    return root / "Voxmere" / "Voxmere_Notes.md"
 
 
 def note(store, bid, body, day=DAY, **fields):
@@ -92,11 +92,11 @@ def note(store, bid, body, day=DAY, **fields):
 # ---------------------------------------------------------------------------
 
 def test_in_place_update_keeps_file_id_and_creation_time(store, sync, val, notes, clock):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     assert sync.sync_one(val) == {"result": "created", "status": "ok", "retry": False, "detail": None}
     before = os.stat(notes)
     clock.advance(minutes=5)
-    note(store, "b", "@Quillstream second note")
+    note(store, "b", "@Voxmere second note")
     assert sync.sync_one(val)["result"] == "written"
     after = os.stat(notes)
     assert after.st_ino == before.st_ino and after.st_ino != 0
@@ -105,7 +105,7 @@ def test_in_place_update_keeps_file_id_and_creation_time(store, sync, val, notes
 
 
 def test_identical_content_is_not_rewritten_and_the_skip_is_logged(ctx, store, sync, val, notes, clock):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     mtime = notes.stat().st_mtime_ns
     clock.advance(hours=1)
@@ -113,14 +113,14 @@ def test_identical_content_is_not_rewritten_and_the_skip_is_logged(ctx, store, s
     assert (out["result"], out["status"]) == ("identical", "ok")
     assert notes.stat().st_mtime_ns == mtime
     last = sync.status()["events"][0]
-    assert (last["action"], last["result"], last["name"]) == ("skip", "identical", "Quillstream")
+    assert (last["action"], last["result"], last["name"]) == ("skip", "identical", "Voxmere")
     log_text = (Path(ctx.profile.logs_dir) / "sync_2026-11.log").read_text(encoding="utf-8")
     assert "\tskip\tidentical\t" in log_text
 
 
 def test_no_file_for_a_vendor_whose_only_content_is_private(store, sync, val, notes):
-    store.apply_ops(DAY, [up("p", "@Quillstream pricing worry", private=True), up("c", "child of private", "p"),
-                          up("t", "[ ] private ask @Quillstream", pos=2.0, private=True)], "w1")
+    store.apply_ops(DAY, [up("p", "@Voxmere pricing worry", private=True), up("c", "child of private", "p"),
+                          up("t", "[ ] private ask @Voxmere", pos=2.0, private=True)], "w1")
     upd = store.add_task_update("t")                         # an update on a private task is private too
     store.apply_ops(DAY, [up(upd["id"], "update text", base=upd["updated_at"], task_ref="t",
                              position=upd["position"])], "w1")
@@ -131,46 +131,46 @@ def test_no_file_for_a_vendor_whose_only_content_is_private(store, sync, val, no
 
 
 def test_external_edit_pauses_and_overwrite_restores_the_app_version(store, sync, val, notes):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     app_version = notes.read_bytes()
     notes.write_text("my own edit\n", encoding="utf-8")
-    note(store, "b", "@Quillstream second note")
+    note(store, "b", "@Voxmere second note")
     out = sync.sync_one(val)
     assert (out["result"], out["status"]) == ("edited", "paused_edited")
     assert notes.read_text(encoding="utf-8") == "my own edit\n"
     assert sync.vendor_status(val)["status"] == "paused_edited"
     assert sync.status()["global"] == "paused"
-    note(store, "c", "@Quillstream third note")                  # later changes stay paused
+    note(store, "c", "@Voxmere third note")                  # later changes stay paused
     assert sync.sync_one(val)["status"] == "paused_edited"
     ino = os.stat(notes).st_ino
     restored = sync.overwrite(val)
     assert restored["status"] == "ok" and restored["detail"] is None
     text = notes.read_text(encoding="utf-8")
-    assert text.startswith("# Quillstream notes") and "third note" in text and app_version != notes.read_bytes()
+    assert text.startswith("# Voxmere notes") and "third note" in text and app_version != notes.read_bytes()
     assert os.stat(notes).st_ino == ino
     assert sync.sync_one(val)["result"] == "identical"
 
 
 def test_pre_existing_notes_file_pauses(store, sync, val, notes):
     notes.write_text("# Notes I keep by hand\n", encoding="utf-8")
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     out = sync.sync_one(val)
     assert (out["result"], out["status"]) == ("exists", "paused_exists")
     assert notes.read_text(encoding="utf-8") == "# Notes I keep by hand\n"
     assert "not written by the app" in sync.vendor_status(val)["detail"]
     assert sync.plan(val)["action"] == "pause"
     assert sync.overwrite(val)["status"] == "ok"
-    assert notes.read_text(encoding="utf-8").startswith("# Quillstream notes")
+    assert notes.read_text(encoding="utf-8").startswith("# Voxmere notes")
 
 
-@pytest.mark.parametrize("copy", ["Quillstream_Notes-LAPTOP.md", "Quillstream_Notes (1).md", "quillstream_notes-x.MD"])
+@pytest.mark.parametrize("copy", ["Voxmere_Notes-LAPTOP.md", "Voxmere_Notes (1).md", "voxmere_notes-x.MD"])
 def test_conflict_copy_pauses_and_resume_continues_after_removal(store, sync, val, notes, copy):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     before = notes.read_bytes()
     (notes.parent / copy).write_text("conflict copy\n", encoding="utf-8")
-    note(store, "b", "@Quillstream second note")
+    note(store, "b", "@Voxmere second note")
     out = sync.sync_one(val)
     assert (out["result"], out["status"]) == ("conflict", "paused_conflict")
     assert copy in out["detail"] and notes.read_bytes() == before
@@ -182,34 +182,34 @@ def test_conflict_copy_pauses_and_resume_continues_after_removal(store, sync, va
 
 
 def test_conflict_copy_names():
-    names = ["Quillstream_Notes.md", "Quillstream_Notes-LAPTOP-7Q2.md", "Quillstream_Notes (2).md", "Quillstream_Notes2.md",
-             "Quillstream_Notes (x).md", "Quillstream_Brief_2026-10-01.md", "Other_Notes-PC.md"]
+    names = ["Voxmere_Notes.md", "Voxmere_Notes-LAPTOP-7Q2.md", "Voxmere_Notes (2).md", "Voxmere_Notes2.md",
+             "Voxmere_Notes (x).md", "Voxmere_Brief_2026-10-01.md", "Other_Notes-PC.md"]
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         for n in names:
             (Path(d) / n).write_text("x", encoding="utf-8")
-        assert conflict_copies(d, "Quillstream_Notes.md") == ["Quillstream_Notes (2).md", "Quillstream_Notes-LAPTOP-7Q2.md"]
+        assert conflict_copies(d, "Voxmere_Notes.md") == ["Voxmere_Notes (2).md", "Voxmere_Notes-LAPTOP-7Q2.md"]
 
 
 def test_no_other_file_changes_and_nothing_at_the_root(store, sync, cats, root):
     before = snapshot(root)
     root_mtime = root.stat().st_mtime_ns
-    note(store, "a", "@Quillstream first note")
-    note(store, "b", "## @Kestrelware call", pos=5.0, private=True)
+    note(store, "a", "@Voxmere first note")
+    note(store, "b", "## @Lowmoor call", pos=5.0, private=True)
     for cid in cats.values():
         sync.sync_one(cid)
     sync.reconcile_all()
     after = snapshot(root)
     changed = {k for k in set(before) | set(after) if before.get(k) != after.get(k)}
-    assert changed == {os.path.join("Quillstream", "Quillstream_Notes.md")}
-    assert sorted(p.name for p in root.iterdir()) == ["Kestrelware", "Mossgate (Talmere)", "Quillstream"]
+    assert changed == {os.path.join("Voxmere", "Voxmere_Notes.md")}
+    assert sorted(p.name for p in root.iterdir()) == ["Lowmoor", "Mossgate (Talmere)", "Voxmere"]
     assert root.stat().st_mtime_ns == root_mtime               # nothing added or removed at the root
-    assert not (root / "Kestrelware" / "Kestrelware_Notes.md").exists()
+    assert not (root / "Lowmoor" / "Lowmoor_Notes.md").exists()
     assert not (root / "Mossgate (Talmere)" / "Mossgate_Notes.md").exists()
 
 
 def test_no_content_free_file_is_created_after_the_app_file_is_gone(store, sync, val, notes):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     a = store.get_block("a")
     store.apply_ops(DAY, [up("a", a["body"], base=a["updated_at"], private=True)], "w1")
@@ -223,46 +223,46 @@ def test_no_content_free_file_is_created_after_the_app_file_is_gone(store, sync,
     sync.set_mode("dry_run")
     assert sync.sync_one(val)["status"] == "none"
     sync.set_mode("live")
-    note(store, "b", "@Quillstream something to say again")
+    note(store, "b", "@Voxmere something to say again")
     assert sync.sync_one(val)["result"] == "created"     # real content creates it again
     assert "something to say again" in notes.read_text(encoding="utf-8")
 
 
 def test_a_remap_with_nothing_to_say_creates_no_file(ctx, store, sync, val, root):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     store.apply_ops(DAY, [{"op": "delete", "id": "a", "base": store.get_block("a")["updated_at"]}], "w1")
     sync.sync_one(val)
-    (root / "Quillstream 2").mkdir()
-    categories.remap_folder(ctx, val, str(root / "Quillstream 2"))
+    (root / "Voxmere 2").mkdir()
+    categories.remap_folder(ctx, val, str(root / "Voxmere 2"))
     assert sync.sync_one(val)["status"] == "none"
-    assert list((root / "Quillstream 2").iterdir()) == []
+    assert list((root / "Voxmere 2").iterdir()) == []
 
 
 def test_renamed_vendor_folder_keeps_syncing_after_a_rescan(ctx, store, sync, val, root):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
-    move_folder(root / "Quillstream", root / "Quillstream (Osprey)")
+    move_folder(root / "Voxmere", root / "Voxmere (Osprey)")
     categories.rescan_vendors(ctx)                  # startup or Rescan
-    categories.remap_folder(ctx, val, str(root / "Quillstream (Osprey)"))
-    note(store, "b", "@Quillstream second note")
+    categories.remap_folder(ctx, val, str(root / "Voxmere (Osprey)"))
+    note(store, "b", "@Voxmere second note")
     assert sync.sync_one(val)["status"] == "ok"
-    assert "second note" in (root / "Quillstream (Osprey)" / "Quillstream_Notes.md").read_text(encoding="utf-8")
+    assert "second note" in (root / "Voxmere (Osprey)" / "Voxmere_Notes.md").read_text(encoding="utf-8")
 
 
 def test_the_apps_own_file_in_a_remapped_folder_is_not_paused(ctx, store, sync, val, root):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
-    move_folder(root / "Quillstream", root / "Quillstream Inc")
-    categories.remap_folder(ctx, val, str(root / "Quillstream Inc"))      # no rescan in between
-    note(store, "b", "@Quillstream second note")
+    move_folder(root / "Voxmere", root / "Voxmere Inc")
+    categories.remap_folder(ctx, val, str(root / "Voxmere Inc"))      # no rescan in between
+    note(store, "b", "@Voxmere second note")
     out = sync.sync_one(val)
     assert (out["result"], out["status"]) == ("written", "ok")
-    hand = root / "Kestrelware" / "Quillstream_Notes.md"                       # a file the app never wrote
+    hand = root / "Lowmoor" / "Voxmere_Notes.md"                       # a file the app never wrote
     hand.write_text("# kept by hand\n", encoding="utf-8")
     with ctx.db.tx() as c:
-        c.execute("UPDATE categories SET folder_path=?, folder_name='Kestrelware' WHERE id=?", (str(root / "Kestrelware"), val))
-    note(store, "c", "@Quillstream third note")
+        c.execute("UPDATE categories SET folder_path=?, folder_name='Lowmoor' WHERE id=?", (str(root / "Lowmoor"), val))
+    note(store, "c", "@Voxmere third note")
     assert sync.sync_one(val)["status"] == "paused_exists"
     assert hand.read_text(encoding="utf-8") == "# kept by hand\n"
 
@@ -271,15 +271,15 @@ def test_a_remapped_vendor_stops_showing_folder_missing(ctx, store, sync, val, r
     """Gm1: after a successful Remap the vendor kept saying folder_missing (beside the new
     folder's path) until its next write about 10 s later. A stored folder_missing whose folder
     is fine again reads pending while a sync job is queued for the vendor, else none."""
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
-    move_folder(root / "Quillstream", root / "Quillstream Inc")
+    move_folder(root / "Voxmere", root / "Voxmere Inc")
     assert sync.sync_one(val)["status"] == "folder_missing"
     assert sync.vendor_status(val)["status"] == "folder_missing"       # true: the folder is gone (no rescan yet)
-    categories.remap_folder(ctx, val, str(root / "Quillstream Inc"))
+    categories.remap_folder(ctx, val, str(root / "Voxmere Inc"))
     vs = sync.vendor_status(val)
     assert (vs["status"], vs["detail"]) == ("none", None)
-    assert vs["path"] == str(root / "Quillstream Inc" / "Quillstream_Notes.md")
+    assert vs["path"] == str(root / "Voxmere Inc" / "Voxmere_Notes.md")
     assert sync.status()["global"] == "ok"
     ctx.jobs = FakeJobs(pending=[f"sync:{val}"])                        # the job the Remap queued
     try:
@@ -289,23 +289,23 @@ def test_a_remapped_vendor_stops_showing_folder_missing(ctx, store, sync, val, r
         ctx.jobs = None
     assert sync.sync_one(val)["status"] == "ok" and sync.vendor_status(val)["status"] == "ok"
     # a folder that was flagged missing and is back (Rescan clears the flag) reads the same way
-    move_folder(root / "Quillstream Inc", root / "_parked")
+    move_folder(root / "Voxmere Inc", root / "_parked")
     categories.rescan_vendors(ctx)
     assert sync.sync_one(val)["status"] == "folder_missing"
     assert sync.vendor_status(val)["status"] == "folder_missing"
-    move_folder(root / "_parked", root / "Quillstream Inc")
-    assert categories.rescan_vendors(ctx)["restored"] == ["Quillstream"]
+    move_folder(root / "_parked", root / "Voxmere Inc")
+    assert categories.rescan_vendors(ctx)["restored"] == ["Voxmere"]
     assert sync.vendor_status(val)["status"] == "none"
     # remapped while its stored status was ok (no write in between): the path names the new folder
     assert sync.sync_one(val)["status"] == "ok"
-    move_folder(root / "Quillstream Inc", root / "Quillstream 2")
-    categories.remap_folder(ctx, val, str(root / "Quillstream 2"))
+    move_folder(root / "Voxmere Inc", root / "Voxmere 2")
+    categories.remap_folder(ctx, val, str(root / "Voxmere 2"))
     vs = sync.vendor_status(val)
-    assert (vs["status"], vs["path"]) == ("ok", str(root / "Quillstream 2" / "Quillstream_Notes.md"))
+    assert (vs["status"], vs["path"]) == ("ok", str(root / "Voxmere 2" / "Voxmere_Notes.md"))
 
 
 def test_deleted_task_text_leaves_the_file_even_with_an_update(store, sync, val, notes):
-    store.apply_ops(DAY, [up("t", "[ ] ask about a 60k ceiling @Quillstream")], "w1")
+    store.apply_ops(DAY, [up("t", "[ ] ask about a 60k ceiling @Voxmere")], "w1")
     upd = store.add_task_update("t")
     store.apply_ops(DAY, [up(upd["id"], "rep answered by phone", base=upd["updated_at"], task_ref="t",
                              position=upd["position"])], "w1")
@@ -323,11 +323,11 @@ def test_deleted_task_text_leaves_the_file_even_with_an_update(store, sync, val,
 
 
 def test_as_of_is_the_last_change_when_sync_was_off(store, sync, val, notes, clock):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     sync.set_mode("off")
     clock.set(clock.now.replace(hour=16, minute=5))
-    note(store, "b", "@Quillstream second note")       # last content change, 4:05 PM
+    note(store, "b", "@Voxmere second note")       # last content change, 4:05 PM
     clock.set(clock.now.replace(day=10, hour=9, minute=0))
     sync.set_mode("live")                           # reconciles inline (no jobs in tests)
     assert "As of Nov 3, 2026, 4:05 PM." in notes.read_text(encoding="utf-8")
@@ -348,13 +348,13 @@ def test_as_of_for_a_first_file_is_its_last_change(ctx, store, sync, root, clock
 
 def test_repeated_and_off_skips_reach_the_sync_log(ctx, store, sync, cats, val):
     log = Path(ctx.profile.logs_dir) / "sync_2026-11.log"
-    hyl = cats["Kestrelware"]
-    sync.sync_one(hyl)                              # first "Nothing to write yet": logged today
+    kes = cats["Lowmoor"]
+    sync.sync_one(kes)                              # first "Nothing to write yet": logged today
     before = len(log.read_text(encoding="utf-8").splitlines())
     events = len(sync.events(100))
-    sync.sync_one(hyl)                              # the same skip again
+    sync.sync_one(kes)                              # the same skip again
     sync.set_mode("off")
-    note(store, "a", "@Quillstream note while sync is off")
+    note(store, "a", "@Voxmere note while sync is off")
     sync.sync_one(val)                              # skipped: sync is off
     ctx.settings.set("sync_mode", "live")           # (set_mode would reconcile every vendor)
     categories.update_category(ctx, val, {"sync_enabled": False})
@@ -366,32 +366,32 @@ def test_repeated_and_off_skips_reach_the_sync_log(ctx, store, sync, cats, val):
 
 
 def test_vendor_folder_deleted_after_mapping_is_never_recreated(ctx, store, sync, cats, root):
-    shutil.rmtree(root / "Kestrelware")
-    note(store, "a", "@Kestrelware population basis")
-    out = sync.sync_one(cats["Kestrelware"])
+    shutil.rmtree(root / "Lowmoor")
+    note(store, "a", "@Lowmoor population basis")
+    out = sync.sync_one(cats["Lowmoor"])
     assert (out["result"], out["status"], out["retry"]) == ("missing", "folder_missing", False)
-    assert not (root / "Kestrelware").exists()
+    assert not (root / "Lowmoor").exists()
     categories.rescan_vendors(ctx)                             # flags it; still nothing on disk
-    assert sync.sync_one(cats["Kestrelware"])["status"] == "folder_missing"
-    assert sync.vendor_status(cats["Kestrelware"])["status"] == "folder_missing"
-    assert not (root / "Kestrelware").exists()
+    assert sync.sync_one(cats["Lowmoor"])["status"] == "folder_missing"
+    assert sync.vendor_status(cats["Lowmoor"])["status"] == "folder_missing"
+    assert not (root / "Lowmoor").exists()
     assert sync.status()["global"] == "error"
 
 
 def test_dry_run_writes_nothing_and_lists_planned_writes(store, sync, val, cats, root, notes):
     sync.set_mode("dry_run")
     before = snapshot(root)
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     out = sync.sync_one(val)
     assert (out["result"], out["status"]) == ("planned", "planned")
-    assert "Would create Quillstream_Notes.md" in out["detail"]
+    assert "Would create Voxmere_Notes.md" in out["detail"]
     items = {i["name"]: i for i in sync.planned_writes()}
-    assert set(items) == {"Kestrelware", "Mossgate", "Quillstream"}
-    item = items["Quillstream"]
+    assert set(items) == {"Lowmoor", "Mossgate", "Voxmere"}
+    item = items["Voxmere"]
     assert item["action"] == "create" and item["bytes"] > 100 and item["path"] == str(notes)
     assert item["reason"] == "First notes for this vendor"
     assert set(item) == {"category_id", "name", "path", "bytes", "reason", "action"}
-    assert (items["Kestrelware"]["action"], items["Kestrelware"]["reason"]) == ("skip", "Nothing to write yet")
+    assert (items["Lowmoor"]["action"], items["Lowmoor"]["reason"]) == ("skip", "Nothing to write yet")
     assert sync.reconcile_all()["planned"] == 1
     assert sync.status()["global"] == "dry_run"
     assert snapshot(root) == before
@@ -424,22 +424,22 @@ def test_planned_writes_render_each_vendor_once_until_it_changes(monkeypatch, st
     """The preview rendered every vendor's file on every call (seconds on a real profile)."""
     age(*root.iterdir())                                           # the folders were made a moment ago
     sync.set_mode("dry_run")
-    note(store, "a", "@Quillstream first note")
-    note(store, "h", "@Kestrelware population basis")
+    note(store, "a", "@Voxmere first note")
+    note(store, "h", "@Lowmoor population basis")
     rendered = counting_renders(monkeypatch)
     first = sync.planned_writes()
-    assert [i["name"] for i in first] == ["Kestrelware", "Mossgate", "Quillstream"] and sorted(rendered) == ["Kestrelware", "Quillstream"]
+    assert [i["name"] for i in first] == ["Lowmoor", "Mossgate", "Voxmere"] and sorted(rendered) == ["Lowmoor", "Voxmere"]
     rendered.clear()
     assert sync.planned_writes() == first and sync.plan(val) == first[-1]
     assert rendered == []                                          # nothing changed: nothing rendered again
-    note(store, "b", "@Quillstream second note")                      # a change to that vendor
+    note(store, "b", "@Voxmere second note")                      # a change to that vendor
     second = sync.planned_writes()
-    assert rendered == ["Quillstream"]                                # only that vendor renders again
+    assert rendered == ["Voxmere"]                                # only that vendor renders again
     assert second[-1]["bytes"] > first[-1]["bytes"] and second[:2] == first[:2]
     sync.set_mode("live")                                          # a mode change starts over (and reconciles)
     rendered.clear()
     third = sync.planned_writes()
-    assert sorted(rendered) == ["Kestrelware", "Quillstream"]
+    assert sorted(rendered) == ["Lowmoor", "Voxmere"]
     assert [(i["action"], i["reason"]) for i in third] == [("skip", "No change"), ("skip", "Nothing to write yet"),
                                                            ("skip", "No change")]
 
@@ -447,8 +447,8 @@ def test_planned_writes_render_each_vendor_once_until_it_changes(monkeypatch, st
 def test_a_reused_plan_never_hides_a_change(ctx, store, sync, val, root, notes, clock):
     """Correctness first: the file, the folder, settings, the date, and the category each make
     the preview compute that vendor's plan again."""
-    note(store, "a", "@Quillstream first note")
-    note(store, "t", "[x] confirm scope @Quillstream")                 # closed today: in the file for 90 days
+    note(store, "a", "@Voxmere first note")
+    note(store, "t", "[x] confirm scope @Voxmere")                 # closed today: in the file for 90 days
     sync.sync_one(val)
     app_version = notes.read_bytes()
 
@@ -462,9 +462,9 @@ def test_a_reused_plan_never_hides_a_change(ctx, store, sync, val, root, notes, 
     assert (plan()["action"], plan()["reason"]) == ("pause", "Edited outside the app")
     notes.write_bytes(app_version)
     assert plan()["reason"] == "No change"
-    copy = root / "Quillstream" / "Quillstream_Notes-LAPTOP.md"           # the folder: a OneDrive conflict copy
+    copy = root / "Voxmere" / "Voxmere_Notes-LAPTOP.md"           # the folder: a OneDrive conflict copy
     copy.write_text("copy\n", encoding="utf-8")
-    assert plan()["action"] == "pause" and "Quillstream_Notes-LAPTOP.md" in plan()["reason"]
+    assert plan()["action"] == "pause" and "Voxmere_Notes-LAPTOP.md" in plan()["reason"]
     copy.unlink()
     assert plan()["reason"] == "No change"
     ctx.settings.set("user_name", "Another Person")                # settings
@@ -479,13 +479,13 @@ def test_a_reused_plan_never_hides_a_change(ctx, store, sync, val, root, notes, 
     assert plan()["reason"] == "Sync is off for this vendor"
     categories.update_category(ctx, val, {"sync_enabled": True})
     assert plan()["reason"] == "No change"
-    categories.update_category(ctx, val, {"name": "Quillstream Inc"})
-    assert plan()["action"] == "update" and plan()["name"] == "Quillstream Inc"
+    categories.update_category(ctx, val, {"name": "Voxmere Inc"})
+    assert plan()["action"] == "update" and plan()["name"] == "Voxmere Inc"
     ctx.settings.set("vendors_root", str(root.parent / "Offline drive"))   # the Vendors folder
     assert plan()["reason"] == "Vendors folder not reachable"
     ctx.settings.set("vendors_root", str(root))
     assert plan()["action"] == "update"
-    shutil.rmtree(root / "Quillstream")                               # the vendor folder
+    shutil.rmtree(root / "Voxmere")                               # the vendor folder
     assert plan()["reason"] == "Folder missing"
 
 
@@ -493,12 +493,12 @@ def test_two_changes_in_one_clock_tick_never_leave_a_stale_plan(store, sync, val
     """A change stamps the folder's or the file's modified time from a clock that moves every few
     milliseconds, so a conflict copy that comes and goes within one tick leaves the folder's time
     as it was (a flaky run of the test above). A plan keyed on a time that fresh is not reused."""
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
-    folder = root / "Quillstream"
+    folder = root / "Voxmere"
     tick = time.time_ns() + 10 * 10**9                             # a time the clock has not left yet
     age(notes)
-    copy = folder / "Quillstream_Notes-LAPTOP.md"
+    copy = folder / "Voxmere_Notes-LAPTOP.md"
     copy.write_text("copy\n", encoding="utf-8")
     os.utime(folder, ns=(tick, tick))
     assert sync.plan(val)["action"] == "pause"
@@ -518,8 +518,8 @@ def test_a_plan_whose_as_of_comes_from_the_clock_follows_the_clock(store, sync, 
     """After a delete the content has no newer edit, so "As of" is the current time until the
     next sync remembers it: a reused plan must not keep an older minute."""
     sync.set_mode("dry_run")
-    note(store, "a", "@Quillstream first note")
-    note(store, "b", "@Quillstream second note")
+    note(store, "a", "@Voxmere first note")
+    note(store, "b", "@Voxmere second note")
     sync.sync_one(val)                                             # remembers the content and its As of
     b = store.get_block("b")
     store.apply_ops(DAY, [{"op": "delete", "id": "b", "base": b["updated_at"]}], "w1")
@@ -533,29 +533,29 @@ def test_editing_a_task_refreshes_the_vendors_of_its_updates(ctx, store, sync, c
     """An update block shows its task's text ("Update on: ..."), so editing or deleting the task
     changes the file of every vendor the update carries, not only the task's own: the Change
     names them all and the update's day (the jobs queue those files), and the preview follows."""
-    hyl = cats["Kestrelware"]
-    store.apply_ops(PAST, [up("t", "[ ] ask about the ceiling @Quillstream")], "w1")
+    kes = cats["Lowmoor"]
+    store.apply_ops(PAST, [up("t", "[ ] ask about the ceiling @Voxmere")], "w1")
     upd = store.add_task_update("t")                               # in today's note
-    store.apply_ops(DAY, [up(upd["id"], "@Kestrelware heard back from their rep", base=upd["updated_at"], task_ref="t",
+    store.apply_ops(DAY, [up(upd["id"], "@Lowmoor heard back from their rep", base=upd["updated_at"], task_ref="t",
                              position=upd["position"])], "w1")
-    assert sync.sync_one(hyl)["result"] == "created"
-    kestrelware_notes = root / "Kestrelware" / "Kestrelware_Notes.md"
-    assert "Update on: ask about the ceiling" in kestrelware_notes.read_text(encoding="utf-8")
-    assert sync.plan(hyl)["reason"] == "No change"
+    assert sync.sync_one(kes)["result"] == "created"
+    lowmoor_notes = root / "Lowmoor" / "Lowmoor_Notes.md"
+    assert "Update on: ask about the ceiling" in lowmoor_notes.read_text(encoding="utf-8")
+    assert sync.plan(kes)["reason"] == "No change"
     changes = []
     ctx.events.subscribe(changes.append)
     t = store.get_block("t")
-    store.apply_ops(PAST, [up("t", "[ ] ask about the 60k ceiling @Quillstream", base=t["updated_at"])], "w1")
-    assert {val, hyl} <= changes[-1].category_ids and {PAST, DAY} <= changes[-1].days
-    assert sync.plan(hyl)["action"] == "update"
-    sync.sync_one(hyl)
-    assert "Update on: ask about the 60k ceiling" in kestrelware_notes.read_text(encoding="utf-8")
+    store.apply_ops(PAST, [up("t", "[ ] ask about the 60k ceiling @Voxmere", base=t["updated_at"])], "w1")
+    assert {val, kes} <= changes[-1].category_ids and {PAST, DAY} <= changes[-1].days
+    assert sync.plan(kes)["action"] == "update"
+    sync.sync_one(kes)
+    assert "Update on: ask about the 60k ceiling" in lowmoor_notes.read_text(encoding="utf-8")
     t = store.get_block("t")
     store.apply_ops(PAST, [{"op": "delete", "id": "t", "base": t["updated_at"]}], "w1")
-    assert hyl in changes[-1].category_ids and DAY in changes[-1].days
-    assert sync.plan(hyl)["action"] == "update"
-    sync.sync_one(hyl)
-    assert "60k ceiling" not in kestrelware_notes.read_text(encoding="utf-8")
+    assert kes in changes[-1].category_ids and DAY in changes[-1].days
+    assert sync.plan(kes)["action"] == "update"
+    sync.sync_one(kes)
+    assert "60k ceiling" not in lowmoor_notes.read_text(encoding="utf-8")
 
 
 def test_moving_an_untagged_block_refreshes_the_vendors_under_it(ctx, store, sync, cats, val, notes):
@@ -564,16 +564,16 @@ def test_moving_an_untagged_block_refreshes_the_vendors_under_it(ctx, store, syn
     files) and the Planned writes preview follows."""
     changes = []
     ctx.events.subscribe(changes.append)
-    store.apply_ops(DAY, [up("p", "## Standup"), up("c", "@Quillstream rep called back", "p"),
-                          up("g", "@Kestrelware under the Quillstream note", "c"), up("r", "@Quillstream quote is in", None, 2.0),
-                          up("h", "@Kestrelware basis is FTE", None, 3.0)], "w1")
+    store.apply_ops(DAY, [up("p", "## Standup"), up("c", "@Voxmere rep called back", "p"),
+                          up("g", "@Lowmoor under the Voxmere note", "c"), up("r", "@Voxmere quote is in", None, 2.0),
+                          up("h", "@Lowmoor basis is FTE", None, 3.0)], "w1")
     sync.sync_one(val)
     text = notes.read_text(encoding="utf-8")
     assert text.index("rep called back") < text.index("quote is in")
     assert sync.plan(val)["reason"] == "No change"
     p = store.get_block("p")
     store.apply_ops(DAY, [up("p", "## Standup", None, 4.0, base=p["updated_at"])], "w1")     # Alt+Down twice
-    assert {val, cats["Kestrelware"]} <= changes[-1].category_ids
+    assert {val, cats["Lowmoor"]} <= changes[-1].category_ids
     assert sync.plan(val)["action"] == "update"
     sync.sync_one(val)
     text = notes.read_text(encoding="utf-8")
@@ -582,7 +582,7 @@ def test_moving_an_untagged_block_refreshes_the_vendors_under_it(ctx, store, syn
 
 def test_mode_off_writes_nothing(store, sync, val, root, notes):
     sync.set_mode("off")
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     assert sync.sync_one(val)["status"] == "off"
     assert sync.reconcile_all()["written"] == 0
     assert not notes.exists()
@@ -595,9 +595,9 @@ def test_mode_off_writes_nothing(store, sync, val, root, notes):
 
 
 def test_locked_file_returns_retry_then_mark_error(monkeypatch, store, sync, val, notes):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
-    note(store, "b", "@Quillstream second note")
+    note(store, "b", "@Voxmere second note")
     real = builtins.open
 
     def locked(path, mode="r", *args, **kwargs):
@@ -620,23 +620,23 @@ def test_locked_file_returns_retry_then_mark_error(monkeypatch, store, sync, val
 
 def test_notes_file_name_is_fixed_at_first_write(ctx, store, sync, val, root, notes):
     assert categories.get_category(ctx, val)["notes_filename"] is None
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
-    assert categories.get_category(ctx, val)["notes_filename"] == "Quillstream_Notes.md"
-    categories.update_category(ctx, val, {"name": "Quillstream Inc"})
+    assert categories.get_category(ctx, val)["notes_filename"] == "Voxmere_Notes.md"
+    categories.update_category(ctx, val, {"name": "Voxmere Inc"})
     assert sync.sync_one(val)["result"] == "written"
-    assert notes.read_text(encoding="utf-8").startswith("# Quillstream Inc notes")
-    assert sorted(p.name for p in (root / "Quillstream").iterdir()) == [
-        "Order Form 2023.pdf", "Quillstream_Brief_2026-10-01.md", "Quillstream_Notes.md"]
-    assert categories.get_category(ctx, val)["notes_filename"] == "Quillstream_Notes.md"
+    assert notes.read_text(encoding="utf-8").startswith("# Voxmere Inc notes")
+    assert sorted(p.name for p in (root / "Voxmere").iterdir()) == [
+        "Order Form 2023.pdf", "Voxmere_Brief_2026-10-01.md", "Voxmere_Notes.md"]
+    assert categories.get_category(ctx, val)["notes_filename"] == "Voxmere_Notes.md"
 
 
 def test_names_matching_the_skill_output_patterns_are_rejected(ctx, store, sync, root, val):
     assert len(SKILL_PATTERNS) == 4
-    assert allowed_name("Quillstream_Notes.md") and allowed_name("Emberwick_Hosting_Notes.md")
-    for bad in ("Quillstream_Brief_2026-10-01.md", "Quillstream_Brief_2026-10-01_appendix.md", "Log_2026-11-03_run.md",
-                "Portfolio_Summary_Notes.md", "portfolio_summary_x_Notes.md", "Quillstream Notes.md",
-                "Quillstream_notes.md", "..\\Quillstream_Notes.md", "Quillstream_Notes.md.txt", "", None):
+    assert allowed_name("Voxmere_Notes.md") and allowed_name("Emberwick_Hosting_Notes.md")
+    for bad in ("Voxmere_Brief_2026-10-01.md", "Voxmere_Brief_2026-10-01_appendix.md", "Log_2026-11-03_run.md",
+                "Portfolio_Summary_Notes.md", "portfolio_summary_x_Notes.md", "Voxmere Notes.md",
+                "Voxmere_notes.md", "..\\Voxmere_Notes.md", "Voxmere_Notes.md.txt", "", None):
         assert not allowed_name(bad), bad
     (root / "Portfolio Summary").mkdir()
     categories.rescan_vendors(ctx)
@@ -648,12 +648,12 @@ def test_names_matching_the_skill_output_patterns_are_rejected(ctx, store, sync,
     assert out["status"] == "error" and "not allowed" in out["detail"]
     assert list((root / "Portfolio Summary").iterdir()) == []
     with ctx.db.tx() as c:
-        c.execute("UPDATE categories SET notes_filename='Quillstream_Brief_2026-11-03.md' WHERE id=?", (val,))
+        c.execute("UPDATE categories SET notes_filename='Voxmere_Brief_2026-11-03.md' WHERE id=?", (val,))
     assert sync.target_path(val) is None
 
 
 def test_sync_log_lines_land_in_the_monthly_log(ctx, store, sync, val, notes):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     lines = (Path(ctx.profile.logs_dir) / "sync_2026-11.log").read_text(encoding="utf-8").splitlines()
     fields = lines[-1].split("\t")
@@ -666,7 +666,7 @@ def test_sync_log_lines_land_in_the_monthly_log(ctx, store, sync, val, notes):
 # Content
 # ---------------------------------------------------------------------------
 
-EXPECTED = """# Quillstream notes
+EXPECTED = """# Voxmere notes
 
 As of Nov 3, 2026, 3:42 PM. Generated by SAM Daybook from Dana Whitlock's daily notes; edit in the app, not here. \
 Working notes, Candidate status, not executed paper.
@@ -681,24 +681,24 @@ Working notes, Candidate status, not executed paper.
     - Domain allowance unchanged
 
 ### Oct 28, 2026
-- **@Quillstream renewal call**
+- **@Voxmere renewal call**
   - [ ] Send revised order form to the rep (due Nov 6, 2026; waiting on vendor rep)
   - Quote came in, 3% uplift
 
 ### Oct 26, 2026
-- [x] Confirm scope with the business owner @Quillstream
+- [x] Confirm scope with the business owner @Voxmere
 
 ## Closed tasks, last 90 days (1)
-- [x] Confirm scope with the business owner @Quillstream (closed Oct 30, 2026)
+- [x] Confirm scope with the business owner @Voxmere (closed Oct 30, 2026)
 """
 
 
 def build_example(store, clock):
     """The contract example: open task, update with a child, private material, a closed task."""
     clock.set(clock.now.replace(month=10, day=26, hour=10))
-    store.apply_ops("2026-10-26", [up("t0", "[ ] Confirm scope with the business owner @Quillstream")], "w1")
+    store.apply_ops("2026-10-26", [up("t0", "[ ] Confirm scope with the business owner @Voxmere")], "w1")
     clock.set(clock.now.replace(day=28, hour=9))
-    store.apply_ops(PAST, [up("h", "## @Quillstream renewal call"),
+    store.apply_ops(PAST, [up("h", "## @Voxmere renewal call"),
                            up("t1", "[ ] Send revised order form to the rep due:2026-11-06 wait:[vendor rep]", "h"),
                            up("q", f"Quote came in {EM} 3% uplift", "h", 2.0),
                            up("p", "Pricing worry", "h", 3.0, private=True),
@@ -731,30 +731,30 @@ def test_as_of_comes_from_content_changed_at(ctx, store, sync, val, notes, clock
     assert "As of Nov 3, 2026, 3:42 PM." in notes.read_text(encoding="utf-8")
     assert ctx.db.one("SELECT content_changed_at FROM sync_state WHERE category_id=?", (val,))[0] == \
         state["content_changed_at"]
-    note(store, "n", "@Quillstream late note")
+    note(store, "n", "@Voxmere late note")
     assert sync.sync_one(val)["result"] == "written"
     assert "As of Nov 3, 2026, 5:42 PM." in notes.read_text(encoding="utf-8")
 
 
 def test_em_dashes_in_note_text_are_scrubbed(store, sync, val, notes):
-    store.apply_ops(DAY, [up("a", f"@Quillstream quote {EM} 3% uplift"), up("b", f"term 2023{EN}2026 {EN} renew", "a"),
-                          up("t", f"[ ] ask {EM} wait:[Rep {EM} AM] @Quillstream", pos=2.0)], "w1")
+    store.apply_ops(DAY, [up("a", f"@Voxmere quote {EM} 3% uplift"), up("b", f"term 2023{EN}2026 {EN} renew", "a"),
+                          up("t", f"[ ] ask {EM} wait:[Rep {EM} AM] @Voxmere", pos=2.0)], "w1")
     sync.sync_one(val)
     text = notes.read_text(encoding="utf-8")
     assert EM not in text and f" {EN} " not in text
-    assert "- @Quillstream quote, 3% uplift" in text and f"term 2023{EN}2026, renew" in text
+    assert "- @Voxmere quote, 3% uplift" in text and f"term 2023{EN}2026, renew" in text
 
 
 def test_marking_a_block_private_later_removes_it_from_the_file(store, sync, val, notes):
-    res = store.apply_ops(DAY, [up("a", "@Quillstream public note"), up("b", "@Quillstream soon private", pos=2.0)], "w1")
+    res = store.apply_ops(DAY, [up("a", "@Voxmere public note"), up("b", "@Voxmere soon private", pos=2.0)], "w1")
     sync.sync_one(val)
     assert "soon private" in notes.read_text(encoding="utf-8")
     base = {b["id"]: b for b in res["blocks"]}["b"]["updated_at"]
-    store.apply_ops(DAY, [up("b", "@Quillstream soon private", pos=2.0, base=base, private=True)], "w1")
+    store.apply_ops(DAY, [up("b", "@Voxmere soon private", pos=2.0, base=base, private=True)], "w1")
     sync.sync_one(val)
     assert "soon private" not in notes.read_text(encoding="utf-8")
     first = store.get_block("a")
-    store.apply_ops(DAY, [up("a", "@Quillstream public note", base=first["updated_at"], private=True)], "w1")
+    store.apply_ops(DAY, [up("a", "@Voxmere public note", base=first["updated_at"], private=True)], "w1")
     out = sync.sync_one(val)                       # nothing left to say: rewritten, never left stale
     assert out["result"] == "written"
     text = notes.read_text(encoding="utf-8")
@@ -762,7 +762,7 @@ def test_marking_a_block_private_later_removes_it_from_the_file(store, sync, val
 
 
 def test_stale_second_window_cannot_unmark_private(store, sync, val, notes):
-    r = store.apply_ops(DAY, [up("h", "## @Quillstream call"), up("x", "we would pay up to 60k", "h")], "winA")
+    r = store.apply_ops(DAY, [up("h", "## @Voxmere call"), up("x", "we would pay up to 60k", "h")], "winA")
     seen = {b["id"]: b for b in r["blocks"]}["x"]          # window B loaded this version
     a = store.get_block("x")
     store.apply_ops(DAY, [up("x", a["body"], "h", base=a["updated_at"], private=True)], "winA")
@@ -773,7 +773,7 @@ def test_stale_second_window_cannot_unmark_private(store, sync, val, notes):
 
 
 def test_conflict_copy_of_a_private_block_is_private(store, sync, val, notes):
-    r = store.apply_ops(DAY, [up("h", "## @Quillstream call"), up("x", "we would pay up to 60k", "h")], "winA")
+    r = store.apply_ops(DAY, [up("h", "## @Voxmere call"), up("x", "we would pay up to 60k", "h")], "winA")
     seen = {b["id"]: b for b in r["blocks"]}["x"]
     a = store.get_block("x")
     store.apply_ops(DAY, [up("x", a["body"], "h", base=a["updated_at"], private=True)], "winA")
@@ -784,7 +784,7 @@ def test_conflict_copy_of_a_private_block_is_private(store, sync, val, notes):
 
 
 def test_deleting_an_emptied_private_parent_keeps_the_child_out_of_the_file(store, sync, val, notes):
-    res = store.apply_ops(DAY, [up("h", "## @Quillstream call with the rep"), up("p", "", "h", private=True),
+    res = store.apply_ops(DAY, [up("h", "## @Voxmere call with the rep"), up("p", "", "h", private=True),
                                 up("c", "CFO said the budget cap is 50k", "p")], "w1")
     got = {b["id"]: b for b in res["blocks"]}
     store.apply_ops(DAY, [up("c", "CFO said the budget cap is 50k", "h", 1.5, base=got["c"]["updated_at"]),
@@ -794,12 +794,12 @@ def test_deleting_an_emptied_private_parent_keeps_the_child_out_of_the_file(stor
 
 
 def test_stop_keeps_the_file_and_later_changes_do_nothing(ctx, store, sync, val, notes):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     before = notes.read_bytes()
     vs = sync.stop(val)
     assert vs["status"] == "off" and categories.get_category(ctx, val)["sync_enabled"] is False
-    note(store, "b", "@Quillstream second note")
+    note(store, "b", "@Voxmere second note")
     assert sync.sync_one(val)["status"] == "off"
     assert notes.read_bytes() == before
     with pytest.raises(PermissionError):
@@ -809,15 +809,15 @@ def test_stop_keeps_the_file_and_later_changes_do_nothing(ctx, store, sync, val,
 
 
 def test_status_shapes_and_unknown_ids(ctx, store, sync, cats, val):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
     status = sync.status()
     assert set(status) == {"mode", "global", "vendors", "events", "counts"}
     assert status["mode"] == "live" and status["global"] == "ok"
-    assert [v["name"] for v in status["vendors"]] == ["Kestrelware", "Mossgate", "Quillstream"]
+    assert [v["name"] for v in status["vendors"]] == ["Lowmoor", "Mossgate", "Voxmere"]
     v = sync.vendor_status(val)
     assert set(v) == {"category_id", "name", "status", "path", "detail", "last_written_at", "last_error"}
-    assert v["last_written_at"].startswith("2026-11-03T15:42") and v["path"].endswith("Quillstream_Notes.md")
+    assert v["last_written_at"].startswith("2026-11-03T15:42") and v["path"].endswith("Voxmere_Notes.md")
     assert status["counts"] == {"none": 2, "ok": 1}
     assert set(status["events"][0]) == {"at", "category_id", "name", "path", "action", "result", "bytes", "detail"}
     topic = categories.create_category(ctx, "Team check-ins")
@@ -843,25 +843,25 @@ def test_events_keep_the_newest_500(ctx, sync, val):
 
 def test_target_path_only_inside_an_immediate_vendor_folder(ctx, store, sync, val, root, tmp_path):
     cat = categories.get_category(ctx, val)
-    assert sync.target_path(cat) == root / "Quillstream" / "Quillstream_Notes.md"
-    outside = tmp_path / "Elsewhere" / "Quillstream"
+    assert sync.target_path(cat) == root / "Voxmere" / "Voxmere_Notes.md"
+    outside = tmp_path / "Elsewhere" / "Voxmere"
     outside.mkdir(parents=True)
-    nested = root / "Quillstream" / "Sub"
+    nested = root / "Voxmere" / "Sub"
     nested.mkdir()
     for folder in (outside, nested, root):
         with ctx.db.tx() as c:
             c.execute("UPDATE categories SET folder_path=? WHERE id=?", (str(folder), val))
         assert sync.target_path(val) is None, folder
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     assert sync.sync_one(val)["status"] == "folder_missing"
     assert list(outside.iterdir()) == [] and list(nested.iterdir()) == []
     with ctx.db.tx() as c:
-        c.execute("UPDATE categories SET folder_path=? WHERE id=?", (str(root / "Quillstream").upper(), val))
+        c.execute("UPDATE categories SET folder_path=? WHERE id=?", (str(root / "Voxmere").upper(), val))
     assert sync.target_path(val) is not None               # case-insensitive match
 
 
 def test_unreachable_vendors_root_returns_retry(ctx, store, sync, val, root):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     ctx.settings.set("vendors_root", str(root.parent / "Offline drive"))
     out = sync.sync_one(val)
     assert (out["result"], out["status"], out["retry"]) == ("unreachable", "pending", True)
@@ -890,13 +890,13 @@ def test_a_full_cycle_touches_only_the_notes_file(monkeypatch, ctx, store, sync,
     for mod, name in ((os, "mkdir"), (os, "makedirs"), (os, "remove"), (os, "unlink"), (os, "rename"),
                       (os, "replace"), (os, "rmdir"), (shutil, "move"), (shutil, "rmtree")):
         monkeypatch.setattr(mod, name, guard(name, getattr(mod, name)))
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)                                       # create
-    note(store, "b", "@Quillstream second note")
+    note(store, "b", "@Voxmere second note")
     sync.sync_one(val)                                       # update in place
     sync.sync_one(val)                                       # identical
     sync.set_mode("dry_run")
-    note(store, "c", "@Quillstream third note")
+    note(store, "c", "@Voxmere third note")
     sync.sync_one(val)                                       # plan only
     sync.planned_writes()
     sync.set_mode("live")                                    # reconcile writes it
@@ -929,7 +929,7 @@ class FakeJobs:
 
 def test_switching_to_live_reconciles(ctx, store, sync, val, notes):
     sync.set_mode("dry_run")
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     assert not notes.exists()
     sync.set_mode("live")                                    # no jobs in tests: inline
     assert notes.exists()
@@ -944,9 +944,9 @@ def test_switching_to_live_reconciles(ctx, store, sync, val, notes):
 
 
 def test_reconcile_hands_locked_vendors_to_jobs_and_pending_shows(monkeypatch, ctx, store, sync, val):
-    note(store, "a", "@Quillstream first note")
+    note(store, "a", "@Voxmere first note")
     sync.sync_one(val)
-    note(store, "b", "@Quillstream second note")
+    note(store, "b", "@Voxmere second note")
     real = builtins.open
 
     def locked(path, mode="r", *args, **kwargs):

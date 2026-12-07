@@ -38,7 +38,7 @@ def test_has_forbidden_dash():
 
 
 @pytest.mark.parametrize("name,expected", [
-    ("Quillstream", "Quillstream"), ("Emberwick - Hosting", "Emberwick_Hosting"), ("B&K", "B_K"),
+    ("Voxmere", "Voxmere"), ("Emberwick - Hosting", "Emberwick_Hosting"), ("B&K", "B_K"),
     ("T-Works", "T_Works"), ("4x4 Alternates", "4x4_Alternates"), ("Lumenfold", "Lumenfold"),
     ("", "Untitled"),
 ])
@@ -47,11 +47,11 @@ def test_slug(name, expected):
 
 
 @pytest.mark.parametrize("folder,expected", [
-    ("Lumenfold (Fennick Software Supply)", ("Lumenfold", "Fennick Software Supply")),
+    ("Lumenfold (Corvane)", ("Lumenfold", "Corvane")),
     ("Emberwick - Hosting", ("Emberwick - Hosting", None)),
     ("Emberwick - Hosting (Connection)", ("Emberwick - Hosting", "Connection")),
     ("Mossgate (Talmere)", ("Mossgate", "Talmere")),
-    ("Quillstream", ("Quillstream", None)),
+    ("Voxmere", ("Voxmere", None)),
     ("(odd)", ("(odd)", None)),
 ])
 def test_split_folder_name(folder, expected):

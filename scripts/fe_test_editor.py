@@ -168,9 +168,9 @@ def t_tokens_parity(hz):
     cases += [b["body"] for b in fe_mocks.build_db()["blocks"].values()]
     cases += [
         "x@y @z_ @-a @a- @T-Works @Tide.io @B&K's", "wait:[ Bob ] due:+3d! DUE:Fri) due:[x]", "@[a `b]` c",
-        "see https://x.com/a_(b) and `code @Kestrelware` and **@Quillstream**", "[x]\tdone tab", "##\theading tab",
-        "@" + "[" + "A" * 121 + "]", "@" + "[" + "A" * 120 + "]", "wait:Caleb's", "e-mail me@quillstream.example @quillstream.",
-        "due:2026-02-30 due:11/16/2026", "\u00a0due:fri\u3000@x", "emoji \U0001F600 @Quillstream due:fri",
+        "see https://x.com/a_(b) and `code @Lowmoor` and **@Voxmere**", "[x]\tdone tab", "##\theading tab",
+        "@" + "[" + "A" * 121 + "]", "@" + "[" + "A" * 120 + "]", "wait:Caleb's", "e-mail me@voxmere.example @voxmere.",
+        "due:2026-02-30 due:11/16/2026", "\u00a0due:fri\u3000@x", "emoji \U0001F600 @Voxmere due:fri",
         "due:\u0661\u0661/\u0661\u0666", "#  spaced", "[ ] ", "[-]", "@[Cloud suite rollout]'s plan",
     ]
     with hz.open("#/today", files=STUBS) as (page, errors, requests):
@@ -188,24 +188,24 @@ def t_tokens_parity(hz):
               t.setTaskStatus('a', 'open'), t.setDue('[ ] a due:2026-11-06', '2026-11-09'), t.setDue('[ ] a', '2026-11-09'),
               t.setDue('[ ] a due:2026-11-06 b', null), t.setWait('[ ] a', 'Caleb Nwosu'), t.setWait('[ ] a wait:[AP]', 'Caleb Nwosu'),
               t.setWait('[ ] a wait:[AP]', null), t.makeTaskBody('call AP'), t.makeTaskBody('[x] done'), t.makeTaskBody(' [-] '),
-              t.formatCategoryToken('Quillstream'), t.formatCategoryToken('Emberwick - Hosting'), t.formatCategoryToken('B&K'),
-              t.formatWaitToken('AP'), t.validName('Quillstream'), t.validName('a[b]'), t.validName('  '), t.validName('x'.repeat(121)),
+              t.formatCategoryToken('Voxmere'), t.formatCategoryToken('Emberwick - Hosting'), t.formatCategoryToken('B&K'),
+              t.formatWaitToken('AP'), t.validName('Voxmere'), t.validName('a[b]'), t.validName('  '), t.validName('x'.repeat(121)),
               t.stripPrefix('## Title'), t.setDue('', '2026-11-09'), t.setWait('a  ', 'AP')]; }""")
         py = [parse.set_task_status("[ ] a", "done"), parse.set_task_status("[x] a", "open"), parse.set_task_status("[ ] a", "dropped"),
               parse.set_task_status("a", "open"), parse.set_due("[ ] a due:2026-11-06", "2026-11-09"), parse.set_due("[ ] a", "2026-11-09"),
               parse.set_due("[ ] a due:2026-11-06 b", None), parse.set_wait("[ ] a", "Caleb Nwosu"),
               parse.set_wait("[ ] a wait:[AP]", "Caleb Nwosu"), parse.set_wait("[ ] a wait:[AP]", None), parse.make_task_body("call AP"),
-              parse.make_task_body("[x] done"), parse.make_task_body(" [-] "), parse.format_category_token("Quillstream"),
+              parse.make_task_body("[x] done"), parse.make_task_body(" [-] "), parse.format_category_token("Voxmere"),
               parse.format_category_token("Emberwick - Hosting"), parse.format_category_token("B&K"), parse.format_wait_token("AP"),
-              parse.valid_name("Quillstream"), parse.valid_name("a[b]"), parse.valid_name("  "), parse.valid_name("x" * 121),
+              parse.valid_name("Voxmere"), parse.valid_name("a[b]"), parse.valid_name("  "), parse.valid_name("x" * 121),
               parse.strip_prefix("## Title"), parse.set_due("", "2026-11-09"), parse.set_wait("a  ", "AP")]
         assert edits == py, list(zip(edits, py))
-        lookup = {"quillstream": "Quillstream", "osprey": "Quillstream"}
+        lookup = {"voxmere": "Voxmere", "osprey": "Voxmere"}
         res = page.evaluate("""async () => { const t = await import('/static/js/tokens.js');
-            const lk = (v) => ({quillstream: 'Quillstream', osprey: 'Quillstream'})[v.trim().toLowerCase()] || null;
-            return ["Quillstream's", 'osprey', "x's", "'s", 'Quillstream'].map((v) => t.resolveCategoryValue(v, lk)); }""")
+            const lk = (v) => ({voxmere: 'Voxmere', osprey: 'Voxmere'})[v.trim().toLowerCase()] || null;
+            return ["Voxmere's", 'osprey', "x's", "'s", 'Voxmere'].map((v) => t.resolveCategoryValue(v, lk)); }""")
         assert res == [list(parse.resolve_category_value(v, lambda s: lookup.get(s.strip().lower())))
-                       for v in ["Quillstream's", "osprey", "x's", "'s", "Quillstream"]], res
+                       for v in ["Voxmere's", "osprey", "x's", "'s", "Voxmere"]], res
         exprs = ["2026-11-16", "11/16", "11/16/26", "11/16/2026", "today", "tod", "now", "tom", "tmrw", "tmr", "tmw", "yesterday",
                  "yday", "+3", "+3d", "+2w", "-1", "+999", "fri", "friday", "tue", "Tues", "mon", "sun", "Fri.", "FRI!", "12/31", "1/2",
                  "2/29", "2/30", "13/1", "0/1", "someday", "", "   wed  ", "11/16/0026", "1/1/99", "2026-1-5", "+3x", "\u0661\u0661/\u0661\u0666"]
@@ -227,7 +227,7 @@ def t_render_inline(hz):
           const render = (body, opts) => { const d = document.createElement('div'); d.append(t.renderInline(body, opts)); host.append(d); return d; };
           const a = render('[ ] RITM0012345 and PO-0098765 for @[Emberwick - Hosting]; see https://larkfield.service-now.example/x?q=1. Done');
           const b = render('**Renewal queue** at 14; `Renewals_Tracker` refreshed _this morning_ and snake_case_name, 2 ** 3');
-          const c = render('<img src=x onerror="window.__xss=1"> & <b>bold</b> **@Quillstream** @NewThing @Quillstream\\'s quote');
+          const c = render('<img src=x onerror="window.__xss=1"> & <b>bold</b> **@Voxmere** @NewThing @Voxmere\\'s quote');
           const d = render('[ ] late due:2026-10-30 soon due:2026-11-05 later due:2026-11-20 rel due:fri bad due:someday wait:[caleb nwosu] wait:Nobody');
           const e = render('[x] closed due:2026-10-30');
           const f = render('## @Driftline call');
@@ -255,8 +255,8 @@ def t_render_inline(hz):
         assert "snake_case_name, 2 ** 3" in b["text"], b["text"]
         c = info["c"]
         assert c["img"] == 0 and c["text"].startswith('<img src=x onerror="window.__xss=1"> & <b>bold</b> '), c
-        assert c["strongChip"] == 1 and c["unresolved"] == ["NewThing"] and c["cats"][-1] == "Quillstream", c
-        assert c["text"].endswith("Quillstream's quote"), c["text"]
+        assert c["strongChip"] == 1 and c["unresolved"] == ["NewThing"] and c["cats"][-1] == "Voxmere", c
+        assert c["text"].endswith("Voxmere's quote"), c["text"]
         assert page.evaluate("window.__xss") is None
         chips = info["d"]
         labels = [x[0] for x in chips]
@@ -327,10 +327,10 @@ def t_normalize_on_blur(hz):
         wait_ops(requests, 1, EMPTY)
         assert input_value(page) == "[ ] Call @osprey due:fri wait:[caleb nwosu]", "a focused block keeps the raw text"
         page.keyboard.press("Escape")
-        page.wait_for_function("(id) => window.__editor.blocks.get(id).body.includes('@Quillstream')", arg=bid)
-        assert model(page)[0]["body"] == "[ ] Call @Quillstream due:2026-11-06 wait:[Caleb Nwosu]", model(page)
+        page.wait_for_function("(id) => window.__editor.blocks.get(id).body.includes('@Voxmere')", arg=bid)
+        assert model(page)[0]["body"] == "[ ] Call @Voxmere due:2026-11-06 wait:[Caleb Nwosu]", model(page)
         chips = page.locator(f"{text_sel(bid)} .chip").all_inner_texts()
-        assert chips == ["Quillstream", "Fri, Nov 6", "Waiting on Caleb Nwosu"], chips
+        assert chips == ["Voxmere", "Fri, Nov 6", "Waiting on Caleb Nwosu"], chips
         assert len(ops_calls(requests, EMPTY)) == 1, "applying the server body is not a new edit"
         clean(errors)
 
@@ -380,13 +380,13 @@ def t_heading_child(hz):
     with hz.open("#/today", files=STUBS) as (page, errors, requests):
         mount(page, EMPTY)
         heading = start_editing_empty(page)
-        type_text(page, "## @Quillstream renewal")
+        type_text(page, "## @Voxmere renewal")
         page.keyboard.press("Enter")
         type_text(page, "Three quotes in")
         page.keyboard.press("Enter")
         type_text(page, "Rep confirmed")
         blocks = model(page)
-        assert [(b["body"], b["depth"]) for b in blocks] == [("## @Quillstream renewal", 0), ("Three quotes in", 1), ("Rep confirmed", 1)], blocks
+        assert [(b["body"], b["depth"]) for b in blocks] == [("## @Voxmere renewal", 0), ("Three quotes in", 1), ("Rep confirmed", 1)], blocks
         assert blocks[1]["parent"] == heading and blocks[2]["parent"] == heading
         assert flush(page) is True
         call = ops_calls(requests, EMPTY)[0]
@@ -400,10 +400,10 @@ def t_heading_child(hz):
         page.keyboard.press("Enter")
         type_text(page, "first child")
         blocks = model(page)
-        assert [(b["body"], b["depth"]) for b in blocks][:2] == [("## @Quillstream renewal", 0), ("first child", 1)], blocks
+        assert [(b["body"], b["depth"]) for b in blocks][:2] == [("## @Voxmere renewal", 0), ("first child", 1)], blocks
         page.keyboard.press("Escape")
         assert editing(page) is None
-        page.wait_for_selector(f"{row_sel(heading)} .chip-cat >> text=Quillstream")
+        page.wait_for_selector(f"{row_sel(heading)} .chip-cat >> text=Voxmere")
         clean(errors)
 
 
@@ -690,19 +690,19 @@ def t_autocomplete_category(hz):
         mount(page, EMPTY)
         start_editing_empty(page)
         type_text(page, "@")
-        assert ac_labels(page)[:4] == ["Aldertree", "Cloud suite rollout", "Driftline", "Kestrelware"], ac_labels(page)
-        type_text(page, "quil")
-        assert ac_labels(page)[0] == "Quillstream"
+        assert ac_labels(page)[:4] == ["Aldertree", "Cloud suite rollout", "Driftline", "Lowmoor"], ac_labels(page)
+        type_text(page, "voxm")
+        assert ac_labels(page)[0] == "Voxmere"
         active = page.get_attribute(".ed-input", "aria-activedescendant")
         assert active and page.get_attribute(f"#{active}", "aria-selected") == "true"
         page.keyboard.press("Enter")
-        assert input_value(page) == "@Quillstream " and page.locator(".ac-pop").count() == 0
+        assert input_value(page) == "@Voxmere " and page.locator(".ac-pop").count() == 0
         type_text(page, "and @clo")
         assert ac_labels(page)[:2] == ["Aldertree", "Cloud suite rollout"], ac_labels(page)
         assert "alias Clover" in page.locator(".ac-pop .ac-item").first.inner_text()
         page.keyboard.press("ArrowDown")
         page.keyboard.press("Enter")
-        assert input_value(page) == "@Quillstream and @[Cloud suite rollout] ", input_value(page)
+        assert input_value(page) == "@Voxmere and @[Cloud suite rollout] ", input_value(page)
         type_text(page, "@[Team")
         assert ac_labels(page)[0] == "Team check-ins"
         page.keyboard.press("Tab")
@@ -717,14 +717,14 @@ def t_autocomplete_category(hz):
         assert value.endswith("@talx @Driftline "), value
         assert page.evaluate("document.activeElement.classList.contains('ed-input')")
         # a complete token: Enter closes the list and splits the block
-        type_text(page, "@Kestrelware")
+        type_text(page, "@Lowmoor")
         page.wait_for_selector(".ac-pop .ac-item.active")
         page.keyboard.press("Enter")
-        assert len(model(page)) == 2 and model(page)[0]["body"].endswith("@Driftline @Kestrelware"), model(page)
+        assert len(model(page)) == 2 and model(page)[0]["body"].endswith("@Driftline @Lowmoor"), model(page)
         page.keyboard.press("Escape")
         first = model(page)[0]["id"]
         chips = page.locator(f"{text_sel(first)} .chip-cat").all_inner_texts()
-        assert chips == ["Quillstream", "Cloud suite rollout", "Team check-ins", "Driftline", "Kestrelware"], chips
+        assert chips == ["Voxmere", "Cloud suite rollout", "Team check-ins", "Driftline", "Lowmoor"], chips
         assert page.locator(f"{text_sel(first)} .chip-unresolved").all_inner_texts() == ["talx"]
         clean(errors)
 
@@ -734,7 +734,7 @@ def t_autocomplete_wait_and_due(hz):
     with hz.open("#/today", files=STUBS) as (page, errors, requests):
         mount(page, EMPTY)
         start_editing_empty(page)
-        type_text(page, "[ ] Send form wait:meg")
+        type_text(page, "[ ] Send form wait:cal")
         assert ac_labels(page)[0] == "Caleb Nwosu"
         page.keyboard.press("Tab")
         assert input_value(page) == "[ ] Send form wait:[Caleb Nwosu] "
@@ -832,7 +832,7 @@ def t_autocomplete_midline(hz):
         mount(page, EMPTY)
         start_editing_empty(page)
         set_line(page, "Discuss with Priya tomorrow at 10", "Discuss ")
-        type_text(page, "@[Claude Ent")
+        type_text(page, "@[Cloud su")
         ac_labels(page)
         page.keyboard.press("Enter")
         assert input_value(page) == "Discuss @[Cloud suite rollout] with Priya tomorrow at 10", input_value(page)
@@ -842,13 +842,13 @@ def t_autocomplete_midline(hz):
         page.keyboard.press("Tab")
         assert input_value(page) == "[ ] send revised form wait:[Priya Raman] due:fri", input_value(page)
         set_line(page, "Call about renewal and wait:[Caleb Nwosu] later", "Call ")
-        type_text(page, "@[AI Plat")
+        type_text(page, "@[AI too")
         ac_labels(page)
         page.keyboard.press("Enter")
         assert input_value(page) == "Call @[AI tools intake] about renewal and wait:[Caleb Nwosu] later", input_value(page)
         # picked with the mouse
         set_line(page, "Discuss with Priya tomorrow at 10", "Discuss ")
-        type_text(page, "@[Claude Ent")
+        type_text(page, "@[Cloud su")
         page.click(".ac-pop .ac-item >> text=Cloud suite rollout")
         assert input_value(page) == "Discuss @[Cloud suite rollout] with Priya tomorrow at 10", input_value(page)
         # Create topic in the middle of a line
@@ -867,11 +867,11 @@ def t_autocomplete_word_after_caret(hz):
     with hz.open("#/today", files=STUBS) as (page, errors, requests):
         mount(page, EMPTY)
         start_editing_empty(page)
-        set_line(page, "Quillstream renewal call", 0)
+        set_line(page, "Voxmere renewal call", 0)
         type_text(page, "@")
-        assert ac_labels(page)[0] == "Quillstream", ac_labels(page)
+        assert ac_labels(page)[0] == "Voxmere", ac_labels(page)
         page.keyboard.press("Tab")
-        assert input_value(page) == "@Quillstream renewal call", input_value(page)
+        assert input_value(page) == "@Voxmere renewal call", input_value(page)
         set_line(page, "[ ] Send form to Caleb", "to ")
         type_text(page, "wait:")
         assert ac_labels(page)[0] == "Caleb Nwosu", ac_labels(page)
@@ -905,14 +905,14 @@ def t_autocomplete_weak_match(hz):
         m = model(page)
         assert m[2]["body"] == "[ ] Send form due:nov16" and input_value(page) == "[ ] ", m
         # strong matches still go in with Enter
-        type_text(page, "Ask @Quil")
+        type_text(page, "Ask @Voxm")
         ac_labels(page)
         page.keyboard.press("Enter")
-        assert input_value(page) == "[ ] Ask @Quillstream ", input_value(page)
+        assert input_value(page) == "[ ] Ask @Voxmere ", input_value(page)
         type_text(page, "due:11/16")
         ac_labels(page)
         page.keyboard.press("Enter")
-        assert input_value(page) == "[ ] Ask @Quillstream due:2026-11-16 ", input_value(page)
+        assert input_value(page) == "[ ] Ask @Voxmere due:2026-11-16 ", input_value(page)
         assert len(model(page)) == 4
         clean(errors)
 
@@ -936,15 +936,15 @@ def t_recent_categories_per_install(hz):
         assert ac_labels(page)[:3] == ["Driftline", "Aldertree", "Cloud suite rollout"], ac_labels(page)
         assert page.evaluate(RECENT_LISTS_JS) == {"daybook.recentCategories.other-install": "[11]",
                                                   "daybook.recentCategories.mock-install": "[3]"}
-        type_text(page, "hyl")
-        assert ac_labels(page)[0] == "Kestrelware"
+        type_text(page, "low")
+        assert ac_labels(page)[0] == "Lowmoor"
         page.keyboard.press("Enter")
-        assert input_value(page) == "@Kestrelware ", input_value(page)
+        assert input_value(page) == "@Lowmoor ", input_value(page)
         lists = page.evaluate(RECENT_LISTS_JS)
         assert lists == {"daybook.recentCategories.other-install": "[11]",
                          "daybook.recentCategories.mock-install": "[2,3]"}, lists
         type_text(page, "@")
-        assert ac_labels(page)[:3] == ["Kestrelware", "Driftline", "Aldertree"], ac_labels(page)   # this copy's recent first
+        assert ac_labels(page)[:3] == ["Lowmoor", "Driftline", "Aldertree"], ac_labels(page)   # this copy's recent first
         clean(errors)
 
 
@@ -1082,11 +1082,11 @@ def t_sync_from_server(hz):
         db = requests.db["blocks"]
         db["d1103-seats"].update(body="Seats true-up moved to the Jan invoice", updated_at="2026-11-03T15:55:00.000000")
         db["d1103-format"]["deleted_at"] = "2026-11-03T15:55:00.000000"
-        db["d1103-kestrelware"]["body"] = "@Kestrelware changed elsewhere"     # same updated_at: no conflict when it saves later
+        db["d1103-lowmoor"]["body"] = "@Lowmoor changed elsewhere"     # same updated_at: no conflict when it saves later
         fresh = dict(db["d1103-basis"], id="remote-new", body="Added in another window", position=99.0, parent_id=None,
                      created_at="2026-11-03T15:56:00.000000", updated_at="2026-11-03T15:56:00.000000", conflict_of=None)
         db["remote-new"] = fresh
-        page.click(text_sel("d1103-kestrelware"))
+        page.click(text_sel("d1103-lowmoor"))
         page.keyboard.press("End")
         type_text(page, " (local)")
         page.evaluate("""async () => { const api = await import('/static/js/api.js');
@@ -1096,8 +1096,8 @@ def t_sync_from_server(hz):
         assert page.inner_text(text_sel("d1103-seats")) == "Seats true-up moved to the Jan invoice"
         assert "remote-new" in m and m["remote-new"]["depth"] == 0
         assert "d1103-format" not in m and page.locator('.ed-block[data-id="d1103-format"]').count() == 0
-        assert m["d1103-kestrelware"]["body"] == "@Kestrelware population basis still open (local)", m["d1103-kestrelware"]
-        assert editing(page) == "d1103-kestrelware"
+        assert m["d1103-lowmoor"]["body"] == "@Lowmoor population basis still open (local)", m["d1103-lowmoor"]
+        assert editing(page) == "d1103-lowmoor"
         clean(errors)
 
 
@@ -1105,17 +1105,17 @@ def t_focus_collapse(hz):
     """Collapse hides children (saved); focusBlock expands, edits, and highlights."""
     with hz.open("#/today", files=STUBS) as (page, errors, requests):
         mount(page, TODAY)
-        page.click(f'{row_sel("d1103-kestrelware")} .ed-toggle')
+        page.click(f'{row_sel("d1103-lowmoor")} .ed-toggle')
         assert not page.is_visible(text_sel("t-fin-counts"))
-        assert page.get_attribute(f'{row_sel("d1103-kestrelware")} .ed-toggle', "aria-expanded") == "false"
+        assert page.get_attribute(f'{row_sel("d1103-lowmoor")} .ed-toggle', "aria-expanded") == "false"
         assert flush(page) is True
         op = upserts(ops_calls(requests)[-1])[0]
-        assert op["block"]["id"] == "d1103-kestrelware" and op["block"]["collapsed"] is True, op
+        assert op["block"]["id"] == "d1103-lowmoor" and op["block"]["collapsed"] is True, op
         assert page.evaluate("() => window.__editor.focusBlock('t-fin-counts', {highlight: true})") is True
         assert editing(page) == "t-fin-counts" and page.is_visible('.ed-block[data-id="t-fin-counts"]')
         assert "flash" in page.get_attribute(row_sel("t-fin-counts"), "class")
         assert page.evaluate("() => window.__editor.focusBlock('nope')") is False
-        page.click(text_sel("d1103-kestrelware"))
+        page.click(text_sel("d1103-lowmoor"))
         page.keyboard.press("Control+ArrowUp")
         assert not page.is_visible(text_sel("t-fin-counts"))
         page.keyboard.press("Control+ArrowDown")
@@ -1141,10 +1141,10 @@ def t_click_caret(hz):
         pt = page.evaluate(POINT_JS, ["d1103-addendum", 18])        # "ISO" in "AI data addendum: InfoSec wants ..."
         page.mouse.click(pt["x"], pt["y"])
         assert editing(page) == "d1103-addendum" and abs(caret(page) - 18) <= 1, caret(page)
-        # rendered "Kestrelware population basis still open": "basis" starts at 11 rendered, 18 raw ("@Kestrelware" chip)
-        pt = page.evaluate(POINT_JS, ["d1103-kestrelware", len("Kestrelware population ")])
+        # rendered "Lowmoor population basis still open": "basis" starts at 11 rendered, 18 raw ("@Lowmoor" chip)
+        pt = page.evaluate(POINT_JS, ["d1103-lowmoor", len("Lowmoor population ")])
         page.mouse.click(pt["x"], pt["y"])
-        assert editing(page) == "d1103-kestrelware" and abs(caret(page) - len("@Kestrelware population ")) <= 1, caret(page)
+        assert editing(page) == "d1103-lowmoor" and abs(caret(page) - len("@Lowmoor population ")) <= 1, caret(page)
         # a heading: the raw text has the "## " prefix
         pt = page.evaluate(POINT_JS, ["d1103-driftline", len("Driftline call ")])
         page.mouse.click(pt["x"], pt["y"])
@@ -1614,9 +1614,9 @@ def t_paste_single_line_and_before_prefix(hz):
         type_text(page, "x")
         assert input_value(page) == "PO PO-0012345x approved by Procurement", repr(input_value(page))
         assert len(model(page)) == 1
-        set_line(page, "Tracker PO for Quillstream: ", "Quillstream: ")
+        set_line(page, "Tracker PO for Voxmere: ", "Voxmere: ")
         page.evaluate(PASTE_NATIVE_JS, "PO-0012345\r\n")
-        assert input_value(page) == "Tracker PO for Quillstream: PO-0012345", repr(input_value(page))
+        assert input_value(page) == "Tracker PO for Voxmere: PO-0012345", repr(input_value(page))
         set_line(page, "[ ] Call the rep about the quote due:2026-11-20", 0)
         task = editing(page)
         page.evaluate(PASTE_JS, "Pasted line one\r\nPasted line two")
@@ -1792,7 +1792,7 @@ def t_autocomplete_hint_contrast(hz):
         with hz.open("#/today", theme, files=STUBS) as (page, errors, requests):
             mount(page, EMPTY)
             start_editing_empty(page)
-            type_text(page, "@qu")
+            type_text(page, "@vo")
             page.wait_for_selector(".ac-item.active .ac-hint")
             page.wait_for_timeout(200)
             ratio = page.evaluate(CONTRAST_ONE_JS, ".ac-item.active .ac-hint")
@@ -1868,7 +1868,7 @@ def t_day_view_integration(hz):
         page.click(f'{row_sel("t-fin-counts")} .ed-check')                       # note -> Radar
         page.wait_for_selector('#radar .radar-row[data-id="t-fin-counts"]', state="detached", timeout=3000)
         page.evaluate("""async () => { const r = await import('/static/js/radar.js');
-            window.__upd = await r.addUpdate({id: 't-quillstream-form', day: '2026-10-28'}); }""")
+            window.__upd = await r.addUpdate({id: 't-voxmere-form', day: '2026-10-28'}); }""")
         new_id = page.evaluate("window.__upd.id")
         page.wait_for_selector(f'.ed-block[data-id="{new_id}"].is-editing', timeout=3000)
         assert page.inner_text(f'{row_sel(new_id)} .ed-ref') == "re: Send revised order form to the rep"
@@ -1877,7 +1877,7 @@ def t_day_view_integration(hz):
         page.keyboard.press("Escape")
         page.wait_for_function("(id) => document.querySelector(`.ed-block[data-id='${id}'] .ed-text`).textContent === 'Rep confirmed the term'", arg=new_id)
         last = upserts(ops_calls(requests)[-1])[-1]["block"]
-        assert last["id"] == new_id and last["task_ref"] == "t-quillstream-form" and last["body"] == "Rep confirmed the term", last
+        assert last["id"] == new_id and last["task_ref"] == "t-voxmere-form" and last["body"] == "Rep confirmed the term", last
         clean(errors)
 
 
@@ -2092,7 +2092,7 @@ def t_journal_crash_replay(hz):
         assert not call["headers"]["x-daybook-client"].startswith(owner.split(":")[0]), call["headers"]   # the new window sent it
         stored = requests.db["blocks"]
         assert stored["d1103-basis"]["body"] == "Basis is FTE headcount per Finance and the HR count", stored["d1103-basis"]
-        assert stored[new_id]["body"] == "Follow up with HR on Friday" and stored[new_id]["parent_id"] == "d1103-kestrelware"
+        assert stored[new_id]["body"] == "Follow up with HR on Friday" and stored[new_id]["parent_id"] == "d1103-lowmoor"
         assert conflict_copies(requests, "d1103-basis") == copies, "a replay of text nobody else changed makes no copy"
         b.wait_for_function("(id) => { const t = document.querySelector(`.ed-block[data-id='${id}'] .ed-text`);"
                             " return !!t && t.innerText.includes('and the HR count'); }", arg="d1103-basis")
@@ -2413,13 +2413,13 @@ SUB_MADE = ["sp", "sp-ask", "sp-ask-cmp", "sp-cap", "sp-done-note", "sp-fold", "
 def sub_outline():
     from fe_mocks import B
     return [
-        B("Plan the @Quillstream counter due:2026-11-20", "sp", [
+        B("Plan the @Voxmere counter due:2026-11-20", "sp", [
             B("Ask Caleb for the 3-year quote wait:[Caleb Nwosu]", "sp-ask", [
-                B("Compare with the @Kestrelware terms", "sp-ask-cmp"),
+                B("Compare with the @Lowmoor terms", "sp-ask-cmp"),
             ]),
             B("## Pricing", "sp-head", [B("Check the 3% cap due:2026-11-18", "sp-cap")]),
             B("[x] Pulled last year's invoice", "sp-done", [B("Total was $54,600", "sp-done-note")]),
-            B("Caleb confirmed annual invoicing", "sp-upd", task_ref="t-quillstream-form"),
+            B("Caleb confirmed annual invoicing", "sp-upd", task_ref="t-voxmere-form"),
             B("", "sp-empty"),
             B("Folded notes", "sp-fold", [B("Hidden line under a folded block", "sp-fold-kid")], collapsed=True),
             B("Budget ceiling is 60k", "sp-priv", private=True),
@@ -2511,10 +2511,10 @@ def t_subtasks_ctrl_enter(hz):
         before = mount_sub(page, requests)
         loaded = loaded_stamps(requests)
         click_text(page, "sp")
-        page.evaluate("() => document.querySelector('.ed-input').setSelectionRange(9, 9)")   # "Plan the |@Quillstream"
+        page.evaluate("() => document.querySelector('.ed-input').setSelectionRange(9, 9)")   # "Plan the |@Voxmere"
         page.keyboard.press("Control+Enter")
         check_made(page, before, SUB_MADE)
-        assert editing(page) == "sp" and input_value(page) == "[ ] Plan the @Quillstream counter due:2026-11-20"
+        assert editing(page) == "sp" and input_value(page) == "[ ] Plan the @Voxmere counter due:2026-11-20"
         assert caret(page) == 13, caret(page)
         assert not page.is_visible(text_sel("sp-fold-kid"))                     # made a task inside its folded parent
         call = wait_ops(requests, 1, SUB_DAY)[0]
@@ -2526,7 +2526,7 @@ def t_subtasks_ctrl_enter(hz):
         stored = requests.db["blocks"]
         assert all(stored[b]["body"].startswith("[ ] ") for b in SUB_MADE)
         assert stored["sp-priv"]["private"] is True and stored["sp-fold"]["collapsed"] is True
-        assert stored["sp-head"]["body"] == "## Pricing" and stored["sp-upd"]["task_ref"] == "t-quillstream-form"
+        assert stored["sp-head"]["body"] == "## Pricing" and stored["sp-upd"]["task_ref"] == "t-voxmere-form"
         page.wait_for_function("(window.__events || []).some(e => e[0] === 'tasks-changed')")
         # Undo: every changed block gets its text back, in one save
         toast.locator(".toast-action", has_text="Undo").click()
@@ -2644,7 +2644,7 @@ def t_subtasks_marker(hz):
         assert page.locator(".ed-make").count() == 0 and page.locator(".ed-bullet").count() > 5
         page.click(f"{row_sel('sp')} > .ed-marker")
         page.wait_for_timeout(300)
-        assert not ops_calls(requests, SUB_DAY) and records(page)["sp"]["body"] == "Plan the @Quillstream counter due:2026-11-20"
+        assert not ops_calls(requests, SUB_DAY) and records(page)["sp"]["body"] == "Plan the @Voxmere counter due:2026-11-20"
         clean(errors)
 
 
@@ -2659,16 +2659,16 @@ def t_subtasks_undo_keeps_typing(hz):
         click_text(page, "sp-ask-cmp")
         page.keyboard.press("End")
         type_text(page, " first")
-        assert input_value(page) == "[ ] Compare with the @Kestrelware terms first"
+        assert input_value(page) == "[ ] Compare with the @Lowmoor terms first"
         page.click(".toast .toast-action >> text=Undo")
         got = records(page)
         assert got["sp-ask"]["body"] == before["sp-ask"]["body"], got["sp-ask"]
-        assert got["sp-ask-cmp"]["body"] == "Compare with the @Kestrelware terms first", got["sp-ask-cmp"]
+        assert got["sp-ask-cmp"]["body"] == "Compare with the @Lowmoor terms first", got["sp-ask-cmp"]
         assert page.get_attribute(make_sel("sp"), "title") == "Make task with 7 subtasks (Ctrl+Enter)"
         assert flush(page) is True
         stored = requests.db["blocks"]
         assert stored["sp-ask"]["body"] == before["sp-ask"]["body"]
-        assert stored["sp-ask-cmp"]["body"] == "Compare with the @Kestrelware terms first"
+        assert stored["sp-ask-cmp"]["body"] == "Compare with the @Lowmoor terms first"
         # emptying a bullet takes it out of the count above it; typing in it puts it back
         click_text(page, "sp-fold")
         page.keyboard.press("Control+a")

@@ -5,8 +5,8 @@ import pytest
 from daybook import parse
 
 BASE = date(2026, 11, 3)
-CATS = {"quillstream": "Quillstream", "osprey": "Quillstream", "driftline": "DriftLine",
-        "cloud suite rollout": "Cloud suite rollout", "b&k": "B&K", "kestrelware": "Kestrelware"}
+CATS = {"voxmere": "Voxmere", "osprey": "Voxmere", "driftline": "DriftLine",
+        "cloud suite rollout": "Cloud suite rollout", "b&k": "B&K", "lowmoor": "Lowmoor"}
 PEOPLE = {"caleb nwosu": "Caleb Nwosu", "ap": "AP", "priya raman": "Priyanka Raman"}
 
 
@@ -47,8 +47,8 @@ def test_category_tokens():
 
 
 def test_email_url_and_code_are_not_tags():
-    body = "mail caleb.nwosu@quillstream.example, see https://x.com/@Quillstream and `@Kestrelware` but @Kestrelware counts"
-    assert parse.parse_block(body).category_values() == ["Kestrelware"]
+    body = "mail caleb.nwosu@voxmere.example, see https://x.com/@Voxmere and `@Lowmoor` but @Lowmoor counts"
+    assert parse.parse_block(body).category_values() == ["Lowmoor"]
 
 
 def test_wait_and_due_tokens():
@@ -66,13 +66,13 @@ def test_due_trailing_punctuation_and_partial():
 
 def test_normalize_body():
     assert norm("[X] call @osprey due:fri wait:[caleb nwosu]") == \
-        "[x] call @Quillstream due:2026-11-06 wait:[Caleb Nwosu]"
+        "[x] call @Voxmere due:2026-11-06 wait:[Caleb Nwosu]"
     assert norm("@driftline sync") == "@DriftLine sync"
-    assert norm("@[quillstream] and @[cloud suite rollout]") == "@Quillstream and @[Cloud suite rollout]"
+    assert norm("@[voxmere] and @[cloud suite rollout]") == "@Voxmere and @[Cloud suite rollout]"
     assert norm("@Unknown stays, wait:Bob") == "@Unknown stays, wait:[Bob]"
     assert norm("due:someday stays") == "due:someday stays"
-    assert norm("@Quillstream's quote") == "@Quillstream's quote"
-    assert norm("@quillstream's quote") == "@Quillstream's quote"
+    assert norm("@Voxmere's quote") == "@Voxmere's quote"
+    assert norm("@voxmere's quote") == "@Voxmere's quote"
     assert norm("due:+3 and DUE:tomorrow") == "due:2026-11-06 and due:2026-11-04"
 
 
@@ -99,12 +99,12 @@ def test_rewrite_tokens():
 
 
 def test_plain_renderings():
-    body = "[ ] Send @Quillstream form to @[Cloud suite rollout] due:2026-11-06 wait:[Caleb Nwosu]"
-    assert parse.display_text(body) == "Send Quillstream form to Cloud suite rollout"
+    body = "[ ] Send @Voxmere form to @[Cloud suite rollout] due:2026-11-06 wait:[Caleb Nwosu]"
+    assert parse.display_text(body) == "Send Voxmere form to Cloud suite rollout"
     s = parse.search_text(body)
     assert "Caleb Nwosu" in s and "2026-11-06" in s and "Nov 6, 2026" in s and "[" not in s
     fp = parse.file_parts(body)
-    assert fp.text == "Send @Quillstream form to @[Cloud suite rollout]"
+    assert fp.text == "Send @Voxmere form to @[Cloud suite rollout]"
     assert fp.due == "2026-11-06" and fp.wait == "Caleb Nwosu"
     assert parse.file_suffix(fp.due, fp.wait, "opened Oct 28, 2026") == \
         " (due Nov 6, 2026; waiting on Caleb Nwosu; opened Oct 28, 2026)"
@@ -118,8 +118,8 @@ def test_file_parts_scrubs_em_dash_and_keeps_unparsed_due():
 
 
 def test_format_tokens():
-    assert parse.format_category_token("Quillstream") == "@Quillstream"
+    assert parse.format_category_token("Voxmere") == "@Voxmere"
     assert parse.format_category_token("Emberwick - Hosting") == "@[Emberwick - Hosting]"
     assert parse.format_category_token("B&K") == "@B&K"
     assert parse.format_wait_token("AP") == "wait:[AP]"
-    assert parse.valid_name("Quillstream") and not parse.valid_name("a[b]") and not parse.valid_name("  ")
+    assert parse.valid_name("Voxmere") and not parse.valid_name("a[b]") and not parse.valid_name("  ")

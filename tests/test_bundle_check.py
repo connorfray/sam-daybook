@@ -54,6 +54,14 @@ def private_terms(monkeypatch):
     monkeypatch.setattr(bundle_check, "FORBIDDEN_TEXT", PRIVATE_TERMS)
 
 
+def test_without_private_terms_no_text_is_looked_for(tmp_path, monkeypatch):
+    monkeypatch.setattr(bundle_check, "FORBIDDEN_TEXT", ())
+    make_minimal_bundle(tmp_path)
+    at(tmp_path, "SAM Daybook/web/y.bin").write_bytes(b"dwhit07 Dana Whitlock")
+    list_in_manifest(tmp_path)
+    assert bundle_check.check(tmp_path) == []
+
+
 def test_private_terms_come_from_the_untracked_file(tmp_path):
     assert bundle_check.private_terms(tmp_path) == ()
     (tmp_path / bundle_check.PRIVATE_TERMS_FILE).write_text("# mine\ndwhit07\n\n  Dana Whitlock \n", encoding="utf-8")
@@ -257,12 +265,12 @@ def test_only_the_bundle_and_the_folders_windows_keeps_sit_at_the_top(tmp_path):
     make_minimal_bundle(tmp_path)
     plant(tmp_path, "System Volume Information/IndexerVolumeGuid", "$RECYCLE.BIN/S-1-5-21-1/desktop.ini")
     assert bundle_check.check(tmp_path, drive=True) == []    # Windows' own folders on a drive, as it keeps them
-    plant(tmp_path, "autorun.inf", "SAM Daybook old/daybook/__main__.py", "Vendors/Quillstream/Quillstream_Notes.md")
+    plant(tmp_path, "autorun.inf", "SAM Daybook old/daybook/__main__.py", "Vendors/Voxmere/Voxmere_Notes.md")
     assert bundle_check.check(tmp_path, drive=True) == [
         "extra autorun.inf",
         "extra SAM Daybook old",
         "extra Vendors",
-        "file Vendors/Quillstream/Quillstream_Notes.md",
+        "file Vendors/Voxmere/Voxmere_Notes.md",
     ]
 
 

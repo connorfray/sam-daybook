@@ -49,7 +49,7 @@ def test_hash_helpers(tmp_path):
 
 
 def test_create_uses_exclusive_create(tmp_path, no_delete_or_rename):
-    p = tmp_path / "Quillstream_Notes.md"
+    p = tmp_path / "Voxmere_Notes.md"
     res = write_in_place(p, b"first", expected_hash=None, allow_create=True, guard_edits=True)
     assert (res.result, res.bytes, res.hash) == ("created", 5, sha256_bytes(b"first"))
     assert p.read_bytes() == b"first" and res.ok and not res.retry
@@ -130,8 +130,8 @@ def test_create_race_and_other_errors(tmp_path, monkeypatch):
 
 def test_is_within(tmp_path):
     root = tmp_path / "Vendors"
-    (root / "Quillstream").mkdir(parents=True)
-    assert is_within(root / "Quillstream" / "x.md", root)
+    (root / "Voxmere").mkdir(parents=True)
+    assert is_within(root / "Voxmere" / "x.md", root)
     assert is_within(str(root).upper(), root)          # case-insensitive on Windows
     assert not is_within(tmp_path / "Daybook" / "x.md", root)
     assert not is_within(tmp_path / "VendorsOld", root)

@@ -46,14 +46,14 @@ ACCEPTANCE_USER_NAME = "Acceptance Tester"
 # Topics the acceptance, demo and test profiles seed on a new database (categories.first_run). A real profile
 # seeds none, so a new user starts with only the vendors of their own Vendors folder.
 ACCEPTANCE_SEED_TOPICS: Tuple[str, ...] = ("Cloud suite rollout", "AI tools intake", "Helpdesk",
-                                           "Receipts and purchasing card", "Tooling and trackers", "Team check-ins")
+                                           "Receipts and expenses", "Tooling and trackers", "Team check-ins")
 # Alias groups the same profiles seed (categories.seed_aliases): when exactly one category matches a name in a
 # group, the group's other names become its aliases (another spelling, a former name, a product). All made up;
 # a real profile seeds none, and a user adds aliases on a vendor's page or in Settings, Categories.
 ACCEPTANCE_ALIAS_GROUPS: Tuple[Tuple[str, ...], ...] = (
     ("Runehall", "RuneHall"), ("DriftLine", "Driftline"), ("CinderPath", "Cinderpath"), ("Cobaltine", "CobalTine"),
     ("Talmere", "Mossgate"), ("Feldspar", "Feldspar Legal", "Feldspar Vault"), ("Bellwether", "Bellwether Stats"),
-    ("Peregrine", "Peregrine Tax"), ("Quillstream", "Osprey"), ("Aldertree", "Clover"))
+    ("Peregrine", "Peregrine Tax"), ("Voxmere", "Osprey"), ("Aldertree", "Clover"))
 # the demo profile's source files, which scripts/seed_demo.py writes (it also stores the demo's user name,
 # organization and fiscal year as settings, so no made-up name sits in the app's own files)
 DEMO_TRACKER_FILE = "Renewals_Tracker_DEMO.xlsx"

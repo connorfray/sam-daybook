@@ -138,7 +138,7 @@ def _in_line(label: str) -> str:
 
 
 def date_line(item: Dict[str, Any]) -> str:
-    """'- Quillstream: term ends Dec 13, 2026 (renewals tracker; PO not issued)' for one renewal date (a feed.Feed
+    """'- Voxmere: term ends Dec 13, 2026 (renewals tracker; PO not issued)' for one renewal date (a feed.Feed
     item): the row's title, the label and the date, then where it comes from, its flags, and past due when the
     date has passed. A date cell that is not a date shows as written, or 'not set' when it is empty:
     '- Talmere Data Fabric: non-renewal notice by TBD (renewals tracker)'."""

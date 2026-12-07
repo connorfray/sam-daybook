@@ -37,7 +37,7 @@ from fe_harness import Harness, step_clock  # noqa: E402
 ROUTES = [
     ("today", "#/today"),
     ("day-past", "#/day/2026-10-28"),
-    ("task", "#/task/t-quillstream-form"),
+    ("task", "#/task/t-voxmere-form"),
     ("history", "#/history"),
     ("library", "#/library/vendors"),
     ("topics", "#/library/topics"),
@@ -45,7 +45,7 @@ ROUTES = [
     ("people", "#/people"),
     ("person", "#/person/1"),
     ("recap", "#/recap"),
-    ("search", "#/search?q=quillstream"),
+    ("search", "#/search?q=voxmere"),
     ("settings", "#/settings"),
 ]
 
@@ -662,7 +662,7 @@ def t_overdue_chip_has_a_text_cue(hz):
         assert row.locator(".chip-due").inner_text() == "Thu, Oct 29"
         assert 'img "Overdue"' in row.locator(".chip-due").aria_snapshot(), row.locator(".chip-due").aria_snapshot()
         clean(errors)
-    with hz.open("#/task/t-quillstream-form") as (page, errors, requests):
+    with hz.open("#/task/t-voxmere-form") as (page, errors, requests):
         page.wait_for_selector(".task-fields .chip-due")
         chips = page.evaluate(OVERDUE_JS, ".task-fields .chip-due")
         assert chips and chips[0]["overdue"] and chips[0]["label"] == "Overdue" and chips[0]["drawn"], chips
@@ -1001,17 +1001,17 @@ def t_live_region_gets_toasts_and_page_names(hz):
         wait_hash(page, "#/day/2026-11-04")
         page.wait_for_function("document.getElementById('announcer').textContent === 'Wed, Nov 4, 2026'")
         page.keyboard.press("Control+k")
-        page.keyboard.type("vali")
+        page.keyboard.type("voxm")
         page.wait_for_selector(".palette-item.active")
         page.keyboard.press("Enter")
         wait_hash(page, "#/category/1")
-        page.wait_for_function("document.getElementById('announcer').textContent === 'Quillstream'")
-        assert said(page)[-4:] == ["", "Wed, Nov 4, 2026", "", "Quillstream"], said(page)
+        page.wait_for_function("document.getElementById('announcer').textContent === 'Voxmere'")
+        assert said(page)[-4:] == ["", "Wed, Nov 4, 2026", "", "Voxmere"], said(page)
         clean(errors)
 
 
 SPOKEN_UNDO = "Task marked done. Undo button in Notifications, or press Ctrl+Z."
-SPOKEN_OPEN = "Added Lowmoor. Open button in Notifications."
+SPOKEN_OPEN = "Added Quartzline. Open button in Notifications."
 TOAST_JS = """async ([text, kind, label]) => { (await import('/static/js/ui.js')).toast(text,
   {kind, actions: [{label, onClick: () => {}}]}); }"""
 TOAST_ROLES_JS = "() => Array.from(document.querySelectorAll('.toast'), (t) => [t.getAttribute('role'), t.getAttribute('aria-live')])"
@@ -1032,7 +1032,7 @@ def t_toast_actions_are_spoken(hz):
         assert [s for s in said(page) if s] == [SPOKEN_UNDO], said(page)
         assert page.locator(".toast .toast-text").all_inner_texts() == ["Task marked done."]
         assert page.locator(".toast .toast-action").all_inner_texts() == ["Undo"]
-        page.evaluate(TOAST_JS, ["Added Lowmoor.", "success", "Open"])
+        page.evaluate(TOAST_JS, ["Added Quartzline.", "success", "Open"])
         settle(page, 300)
         assert [s for s in said(page) if s] == [SPOKEN_UNDO, SPOKEN_OPEN], said(page)
         assert page.evaluate(TOAST_ROLES_JS) == [[None, None], [None, None]], page.evaluate(TOAST_ROLES_JS)
@@ -1121,12 +1121,12 @@ def t_nav_enter_focuses_the_page_heading(hz):
         page.keyboard.press("Enter")
         wait_hash(page, "#/category/1")
         page.wait_for_function("document.activeElement.tagName === 'H1'", timeout=4000)
-        assert page.evaluate(HEADING_JS)["text"] == "Quillstream"
+        assert page.evaluate(HEADING_JS)["text"] == "Voxmere"
         page.evaluate("() => { window.__oldTitle = document.activeElement; }")
         page.evaluate("async () => (await import('/static/js/state.js')).emit('tasks-changed')")   # the header redraws
         page.wait_for_function("!window.__oldTitle.isConnected", timeout=4000)
         settle(page, 100)
-        assert page.evaluate(HEADING_JS) == {"tag": "H1", "text": "Quillstream", "tabindex": "-1", "inMain": True}
+        assert page.evaluate(HEADING_JS) == {"tag": "H1", "text": "Voxmere", "tabindex": "-1", "inMain": True}
         page.focus(".nav-item[data-nav='today']")
         page.keyboard.press("Enter")
         wait_hash(page, "#/day/2026-11-03")
@@ -1148,7 +1148,7 @@ def t_nav_enter_focuses_the_page_heading(hz):
         clean(errors)
 
 
-UNDO_IDS = ("d1103-kestrelware", "d1103-basis", "d1103-basis-copy")       # a bullet and the two plain bullets under it
+UNDO_IDS = ("d1103-lowmoor", "d1103-basis", "d1103-basis-copy")       # a bullet and the two plain bullets under it
 BODIES_JS = """async (ids) => { const s = await import('/static/js/state.js');
   return ids.map((id) => s.state.currentEditor.blocks.get(id).body); }"""
 TOAST_SEL = ".toast >> text=Made a task with 2 subtasks."

@@ -14,7 +14,7 @@ Sections, in order, each with a count:
     notes     Notes logged: non-empty blocks of the days in [start, end], counted by category (top 10)
 
 A line puts the fact first, with absolute dates:
-"Kestrelware: send Finance population counts, due Nov 6, 2026; waiting on Pat Lee, 6 days."
+"Lowmoor: send Finance population counts, due Nov 6, 2026; waiting on Pat Lee, 6 days."
 A task's label is its first category (explicit tags first), or "No category".
 
 "Open as of end" follows the Radar: when end is today it means status open (the
@@ -141,7 +141,7 @@ def _label(task: Task, names: Dict[int, str]) -> Tuple[str, Optional[int]]:
 
 
 def _tag_category(value: str, tags: Dict[str, int]) -> Optional[int]:
-    """Category id a tag names (case-insensitive; a possessive 'Quillstream's' counts as Quillstream)."""
+    """Category id a tag names (case-insensitive; a possessive 'Voxmere's' counts as Voxmere)."""
     hit = tags.get(name_key(value))
     if hit is None and value.lower().endswith("'s"):
         hit = tags.get(name_key(value[:-2]))
@@ -152,7 +152,7 @@ def _task_text(body: str, label: str, label_id: Optional[int], tags: Dict[str, i
     """Task text for a line headed (or grouped) by its label, so the label is not said twice.
 
     A tag naming the label is dropped where it opens or closes the text
-    ('[ ] @Quillstream: send the W-9' -> 'send the W-9'), and so is a leading 'Quillstream:'
+    ('[ ] @Voxmere: send the W-9' -> 'send the W-9'), and so is a leading 'Voxmere:'
     as in Make task bodies. Tags inside a sentence stay. Dashes are scrubbed and inline
     Markdown markers removed.
     """
@@ -191,7 +191,7 @@ def _waiting(task: Task, end: str) -> Optional[Tuple[str, int]]:
 
 
 def _open_line(task: Task, label: str, text: str, end: str) -> str:
-    """'Kestrelware: send Finance population counts, due Nov 6, 2026; waiting on Pat Lee, 6 days.'"""
+    """'Lowmoor: send Finance population counts, due Nov 6, 2026; waiting on Pat Lee, 6 days.'"""
     facts = []
     due = task.get("due")
     if due:
@@ -264,7 +264,7 @@ def _waiting_groups(tasks: List[Task], names: Dict[int, str], tags: Dict[str, in
 
 
 def _coming_lines(ctx, end: str) -> List[str]:
-    """Feed dates with end < date <= end + 14, soonest first: 'Quillstream: quote expiry Nov 8, 2026.'
+    """Feed dates with end < date <= end + 14, soonest first: 'Voxmere: quote expiry Nov 8, 2026.'
 
     Flags follow in the line's case ('; PO not issued; notice date not set'). An item without a
     date (a notice date that is not set) is never coming up.

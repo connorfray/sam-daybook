@@ -114,9 +114,9 @@ def dashed(ctx, client, clock):
     """A profile whose notes, names, and sources are full of em dashes and spaced en dashes."""
     sources = Path(ctx.profile.root) / "sources"
     rows = builders.default_tracker_rows(clock.today)
-    rows[0]["Title"] = f"Quillstream {EM} email security"
+    rows[0]["Title"] = f"Voxmere {EM} email security"
     rows[0]["Notes / Next Steps"] = f"Three quotes in {EM} 36-month anchor"
-    rows[1]["Title"] = f"Kestrelware Archive {EN} content services"
+    rows[1]["Title"] = f"Lowmoor Whiteboard {EN} content services"
     builders.make_tracker(sources / builders.TRACKER_FILE, rows)
     ctx.settings.set("user_name", f"Dana {EM} Whitlock")
 
@@ -128,7 +128,7 @@ def dashed(ctx, client, clock):
 
     clock.set(clock.now.replace(day=2, hour=10))                          # yesterday
     ok(client.post(f"/api/days/{YESTERDAY}/ops", json={"ops": [
-        up("y1", f"## @Kestrelware population call {EM} Finance", pos=1.0),
+        up("y1", f"## @Lowmoor population call {EM} Finance", pos=1.0),
         up("y2", f"Counts by school {EN} still open", "y1", 1.0),
         up("y3", f"[ ] pull Finance counts {EM} by school due:2026-11-05 wait:[{pat['name']}]", "y1", 2.0),
         up("y4", f"[ ] confirm scope {EN} quickly", "y1", 3.0)]}))
@@ -136,7 +136,7 @@ def dashed(ctx, client, clock):
     clock.set(clock.now.replace(day=3, hour=15))                          # back to today
 
     ok(client.post(f"/api/days/{DAY}/ops", json={"ops": [
-        up("h1", f"## @Quillstream renewal call {EM} notes from Caleb", pos=1.0),
+        up("h1", f"## @Voxmere renewal call {EM} notes from Caleb", pos=1.0),
         up("c1", f"Quote came in {EM} 3% uplift", "h1", 1.0),
         up("c2", f"Term options 12 {EN} 36 months", "h1", 2.0),
         up("c3", f"{EN} pasted from Outlook {EM}", "h1", 3.0),
@@ -144,7 +144,7 @@ def dashed(ctx, client, clock):
         up("t1", f"[ ] send revised form {EM} v3 due:fri wait:[Caleb Nwosu]", "h1", 5.0),
         up("t2", f"[ ] chase invoice {EN} AP due:2026-10-30 wait:[{pat['name']}]", pos=2.0),
         up("t3", f"[x] @[{topic['name']}] pilot list {EM} final", pos=3.0),
-        up("p1", f"@Quillstream private floor {EM} 48k", pos=4.0, private=True)]}))
+        up("p1", f"@Voxmere private floor {EM} 48k", pos=4.0, private=True)]}))
     update = ok(client.post("/api/tasks/t1/update"))
     ok(client.post(f"/api/days/{DAY}/ops", json={"ops": [
         up(update["id"], f"Sent v3 {EM} waiting on legal", pos=update["position"], task_ref="t1",
@@ -155,7 +155,7 @@ def dashed(ctx, client, clock):
 def test_generated_files_and_recaps_have_no_em_dashes(ctx, client, dashed):
     vendors_root = Path(ctx.settings.get("vendors_root"))
     mirror_root = Path(ctx.settings.get("mirror_root"))
-    val = ctx.store.category_id_for("Quillstream")
+    val = ctx.store.category_id_for("Voxmere")
 
     # the database keeps the user's original text
     assert ctx.store.get_block("c1")["body"] == f"Quote came in {EM} 3% uplift"
@@ -167,7 +167,7 @@ def test_generated_files_and_recaps_have_no_em_dashes(ctx, client, dashed):
                           open_tasks=True, static=True)
     saved = Path(recap.save(ctx, YESTERDAY, DAY, include_private=True))
 
-    notes = vendors_root / "Quillstream" / "Quillstream_Notes.md"
+    notes = vendors_root / "Voxmere" / "Voxmere_Notes.md"
     notes_text = notes.read_text(encoding="utf-8")
     assert "Quote came in, 3% uplift" in notes_text and "Term options 12, 36 months" in notes_text
     assert "Range 2023" + EN + "2026 stays, word, word too" in notes_text      # an unspaced range stays
@@ -178,10 +178,10 @@ def test_generated_files_and_recaps_have_no_em_dashes(ctx, client, dashed):
 
     written = {p.relative_to(mirror_root).as_posix(): p for p in files_under(mirror_root)}
     expected = {"README.md", "HOW_TO_USE.md", "Open_Tasks_CURRENT.md", f"Daily/2026-11/{DAY}.md",
-                f"Daily/2026-11/{YESTERDAY}.md", "Library/Vendors/Quillstream.md", "Library/Vendors/Kestrelware.md",
+                f"Daily/2026-11/{YESTERDAY}.md", "Library/Vendors/Voxmere.md", "Library/Vendors/Lowmoor.md",
                 "Library/Topics/Claude_rollout.md", f"Recaps/Recap_{DAY}.md"}
     assert expected <= set(written), sorted(written)
-    library = written["Library/Vendors/Quillstream.md"].read_text(encoding="utf-8")
+    library = written["Library/Vendors/Voxmere.md"].read_text(encoding="utf-8")
     assert "private floor, 48k (private)" in library
     open_tasks = written["Open_Tasks_CURRENT.md"].read_text(encoding="utf-8")
     assert "chase invoice, AP (due Oct 30, 2026; waiting on Pat, AP desk" in open_tasks
@@ -216,7 +216,7 @@ def test_generated_files_and_recaps_have_no_em_dashes(ctx, client, dashed):
         assert_clean(item["label"], "coming up label")
         if item["type"] == "feed":
             assert_clean(item["title"], "feed title")
-    assert any(i["title"] == "Quillstream, email security" for i in coming["items"])
+    assert any(i["title"] == "Voxmere, email security" for i in coming["items"])
     for key_date in ok(client.get(f"/api/categories/{val}/record"))["key_dates"]:
         assert_clean(key_date["title"] + " " + key_date["label"], "key date")
         for value in key_date["fields"].values():

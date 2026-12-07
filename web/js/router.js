@@ -1,4 +1,4 @@
-// router.js: hash routes ("#/day/2026-11-03", "#/search?q=quillstream").
+// router.js: hash routes ("#/day/2026-11-03", "#/search?q=voxmere").
 //
 //   route("/day/:date", () => import("./views/day.js"), "day")
 //   redirect("/today", () => "#/day/" + state.today)

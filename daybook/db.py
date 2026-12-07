@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS categories (
   aliases        TEXT NOT NULL DEFAULT '[]',-- JSON list
   folder_path    TEXT,                      -- absolute vendor folder path, or NULL
   folder_name    TEXT,                      -- raw folder name under the Vendors folder
-  notes_filename TEXT,                      -- fixed at first write, e.g. 'Quillstream_Notes.md'
+  notes_filename TEXT,                      -- fixed at first write, e.g. 'Voxmere_Notes.md'
   sync_enabled   INTEGER NOT NULL DEFAULT 0,
   color          INTEGER NOT NULL DEFAULT 0,-- 0..9 palette index
   pinned         INTEGER NOT NULL DEFAULT 0,

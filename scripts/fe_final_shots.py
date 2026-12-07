@@ -27,7 +27,7 @@ FINAL = SHOTS / "final"
 ROUTES = [
     ("today", "#/today"),
     ("past_day", "#/day/2026-10-28"),
-    ("task", "#/task/t-quillstream-form"),
+    ("task", "#/task/t-voxmere-form"),
     ("history", "#/history"),
     ("library_vendors", "#/library/vendors"),
     ("library_topics", "#/library/topics"),

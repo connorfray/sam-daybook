@@ -13,7 +13,7 @@ Run it from the app folder while the server under test is running on --port.
 How it works. Headless Edge (Playwright, 1280x800) types, clicks, and presses keys the way a user
 does: the notes, the check-offs, the privacy toggle, the feed refresh, the recap copy, Overwrite with
 app version, and Quit all go through the UI. HTTP is used for GET reads only, to verify. The one
-direct write is item 9's hand edit: a line appended to Quillstream_Notes.md, as Notepad would save it.
+direct write is item 9's hand edit: a line appended to Voxmere_Notes.md, as Notepad would save it.
 The clipboard is the headless browser's own (clipboard-read and clipboard-write granted for the app's
 origin, read with navigator.clipboard in the page); the Windows clipboard is never used.
 
@@ -24,7 +24,7 @@ the temp folder when that is not set.
 Safety. It refuses to run unless --root is the acceptance root or a folder under the scratch folder, and
 the server on --port answers as SAM Daybook. GET /api/settings must show vendors_root, mirror_root, the
 data and logs folders, and the tracker, matrix and people seed files inside --root; the real path (links
-followed) of --root, of each of those folders and of the Quillstream folder must stay inside the real path
+followed) of --root, of each of those folders and of the Voxmere folder must stay inside the real path
 of --root and outside the never-touch list: every folder OneDrive syncs (places.sync_roots, SharePoint
 libraries included), .claude, and for each real database its stored source paths (Vendors folder,
 mirror, tracker, matrix, people seed) and its data and logs folders. The real databases are the app
@@ -33,13 +33,13 @@ the real profile's paths; when the app folder has no database, the run is refuse
 the live one. Ports 8765
 (often another local app) and 8770 (the real profile) are refused. --relaunch-shortcut is allowed only with the
 acceptance root, and only for a shortcut that runs the venv's pythonw.exe with "--profile acceptance"
-in the app folder. It never tags Kestrelware or Mossgate (Talmere), never clicks "Open file", and in --evidence it
+in the app folder. It never tags Lowmoor or Mossgate (Talmere), never clicks "Open file", and in --evidence it
 writes only its own files (results.json, itemNN*.png, and the files each item names).
 
 Order: item 2's before-listing of the Vendors tree, then the prep notes (Oct 28 and Nov 3 for a run on
 Nov 4), then items 2 to 10. A failed item is recorded and the run goes on where later items can still
 run. Item 4's check that the private bullet never reaches the Vendors tree runs again after items 8, 9
-and 10 (each rewrites or reconciles Quillstream_Notes.md); a failed re-check fails item 4. Item 10 quits
+and 10 (each rewrites or reconciles Voxmere_Notes.md); a failed re-check fails item 4. Item 10 quits
 from the nav menu and relaunches (--relaunch-shortcut: Start-Process on the .lnk, then only the new
 windows titled exactly "SAM Daybook (acceptance)" are closed with UI Automation; --relaunch-cmd: the
 command is started with a hidden console, its output in item10_relaunch_cmd.log). The relaunched server
@@ -115,25 +115,25 @@ SEB_KASK = "confirm seat count with the department"
 PO_TASK = "ask procurement for the PO number"
 CLOSED_Y_TASK = "send the standup notes to the team"        # typed done on Nov 3, so closed that day
 STANDUP_KIDS = ["[ ] " + SEB_KASK, "[ ] " + PO_TASK, "Department wants a quote by Friday", "[x] " + CLOSED_Y_TASK]
-HEADING = "## Quillstream renewal @Quillstream"
+HEADING = "## Voxmere renewal @Voxmere"
 BULLETS = ["Caleb sent the 1, 2 and 3 year quotes", "3 year quote holds the current price per domain",
            "Priya prefers the 3 year option"]
 TASK_TEXT = "send revised form"
 TASK_TYPED = "[ ] send revised form due:fri wait:[Caleb Nwosu]"
-PRIVATE_NOTE = "@Quillstream budget ceiling is 60k for the 3 year term"
+PRIVATE_NOTE = "@Voxmere budget ceiling is 60k for the 3 year term"
 PRIVATE_NEEDLES = ("60k", "budget ceiling")                  # never in any file under the Vendors root
-DASH_NOTE = "@Quillstream call went well " + EM_DASH + " they will hold the price for 3 years"
+DASH_NOTE = "@Voxmere call went well " + EM_DASH + " they will hold the price for 3 years"
 DASH_NOTE_SCRUBBED = "call went well, they will hold the price for 3 years"
 DASH_TASK_TEXT = "confirm the domain count"
-DASH_TASK = "[ ] @Quillstream " + DASH_TASK_TEXT + " " + EM_DASH + " Caleb has the list"
-DASH_TASK_DONE = "[x] @Quillstream " + DASH_TASK_TEXT + " " + EM_DASH + " Caleb has the list"
+DASH_TASK = "[ ] @Voxmere " + DASH_TASK_TEXT + " " + EM_DASH + " Caleb has the list"
+DASH_TASK_DONE = "[x] @Voxmere " + DASH_TASK_TEXT + " " + EM_DASH + " Caleb has the list"
 DASH_TASK_SCRUBBED = DASH_TASK_TEXT + ", Caleb has the list"
 HAND_EDIT = "Hand edit: call Caleb on Monday"
 W9_NOTE = "Asked Caleb for the W-9"
 
 TITLES = {
-    2: ("Under a heading tagged @Quillstream I type three indented bullets: all three show on the Quillstream record, "
-        "and within about 10 seconds Vendors\\Quillstream\\Quillstream_Notes.md holds them. A before-and-after listing "
+    2: ("Under a heading tagged @Voxmere I type three indented bullets: all three show on the Voxmere record, "
+        "and within about 10 seconds Vendors\\Voxmere\\Voxmere_Notes.md holds them. A before-and-after listing "
         "of that folder (names, sizes, modified times) shows no other change, and the other two fake vendors "
         "have no notes file."),
     3: ("Indented under the same heading, `[ ] send revised form due:fri wait:[Caleb Nwosu]` appears under "
@@ -145,7 +145,7 @@ TITLES = {
     7: ("The Coming up strip shows tracker notice-by and end dates from a test copy of the tracker; that "
         "file's hash and modified time are unchanged after a refresh."),
     8: "The weekly recap copies as plain text with no em dashes.",
-    9: ("Hand-editing Quillstream_Notes.md pauses that vendor with a clear banner; Overwrite restores the app "
+    9: ("Hand-editing Voxmere_Notes.md pauses that vendor with a clear banner; Overwrite restores the app "
         "version."),
     10: ("Quit from the menu and relaunch: everything persists, and a dated backup exists in the profile's "
          "_backups folder."),
@@ -160,7 +160,7 @@ LIMIT_SEARCH_MS = 200.0             # keystroke to result on screen, the input d
 PRIVATE_WATCH_S = 15.0
 QUIT_PORT_S = 15.0
 MIRROR_REWRITE_S = 40.0             # a mirror file rewritten after a change (10 s debounce, then the write)
-RECONCILE_WAIT_S = 60.0             # the relaunched app's startup reconcile of Quillstream
+RECONCILE_WAIT_S = 60.0             # the relaunched app's startup reconcile of Voxmere
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -445,12 +445,12 @@ def shortcut_problems(info: Dict[str, Any]) -> List[str]:
     return problems
 
 
-def profile_problems(root: Path, settings: Dict[str, Any], quillstream_folder: Optional[str], evidence: Path,
+def profile_problems(root: Path, settings: Dict[str, Any], voxmere_folder: Optional[str], evidence: Path,
                      is_acceptance: bool, real_dbs: Iterable[Any] = ()) -> List[str]:
     """Why the server's profile is not safe to drive (empty when it is).
 
     First by text: vendors_root, mirror_root, the data and logs folders, and the tracker, matrix and people
-    seed files (when set) must be inside --root, the Quillstream folder inside vendors_root, and none of them
+    seed files (when set) must be inside --root, the Voxmere folder inside vendors_root, and none of them
     may touch the never-touch list. Only when all of that holds are real paths (links followed) worked out:
     the real path of --root must stay where it should (the acceptance folder itself, or inside the
     scratch folder), and the real path of every one of those paths must be inside the real path of --root and
@@ -471,10 +471,10 @@ def profile_problems(root: Path, settings: Dict[str, Any], quillstream_folder: O
             problems.append(f"the server's {key} is not set")
     for key in SETTINGS_FILES:              # empty: that source is not read at all
         named.append((key, s.get(key)))
-    if quillstream_folder:
-        named.append(("Quillstream folder", quillstream_folder))
-        if s.get("vendors_root") and not is_inside(quillstream_folder, s["vendors_root"], allow_same=False):
-            problems.append(f"the Quillstream folder ({quillstream_folder}) is not inside the Vendors root ({s['vendors_root']})")
+    if voxmere_folder:
+        named.append(("Voxmere folder", voxmere_folder))
+        if s.get("vendors_root") and not is_inside(voxmere_folder, s["vendors_root"], allow_same=False):
+            problems.append(f"the Voxmere folder ({voxmere_folder}) is not inside the Vendors root ({s['vendors_root']})")
     for key, value in named:
         if not value:
             continue
@@ -513,9 +513,9 @@ def profile_problems(root: Path, settings: Dict[str, Any], quillstream_folder: O
         hit = never_touch_hit(rp, never)
         if hit:
             problems.append(f"the server's {key} ({value}) leads to {rp}, which touches {hit}")
-    if quillstream_folder and "vendors_root" in real_of and not is_inside(real_of["Quillstream folder"], real_of["vendors_root"],
+    if voxmere_folder and "vendors_root" in real_of and not is_inside(real_of["Voxmere folder"], real_of["vendors_root"],
                                                                       allow_same=False):
-        problems.append(f"the Quillstream folder leads to {real_of['Quillstream folder']}, outside the Vendors root "
+        problems.append(f"the Voxmere folder leads to {real_of['Voxmere folder']}, outside the Vendors root "
                         f"{real_of['vendors_root']}")
     real_evidence = real_path(evidence)
     hit = never_touch_hit(real_evidence, never)
@@ -997,7 +997,7 @@ class Run:
         self.t_last_typed: Optional[float] = None          # time.monotonic() when the last type() call ended
         self.relaunch_wall: Optional[dt.datetime] = None   # naive local time of item 10's relaunch
         self.vendors_before: Optional[List[Dict[str, Any]]] = None
-        self.quillstream: Optional[Dict[str, Any]] = None
+        self.voxmere: Optional[Dict[str, Any]] = None
         self.ids: Dict[str, str] = {}
         self.page = None
         self.context = None
@@ -1159,14 +1159,14 @@ class Run:
         status = self.server.get("/api/sync/status")
         return next((v for v in status.get("vendors") or [] if int(v.get("category_id")) == int(cat_id)), None)
 
-    def recap_quillstream_notes(self) -> Tuple[Optional[int], Dict[str, Any]]:
+    def recap_voxmere_notes(self) -> Tuple[Optional[int], Dict[str, Any]]:
         recap = self.server.get("/api/recap", {"start": self.week_start.isoformat(), "end": self.today.isoformat()})
-        m = re.search(r"^- Quillstream: (\d+) notes?\.$", recap.get("text") or "", re.M)
+        m = re.search(r"^- Voxmere: (\d+) notes?\.$", recap.get("text") or "", re.M)
         return (int(m.group(1)) if m else None), recap
 
-    def expected_quillstream_notes(self) -> int:
-        """Non-private, non-empty blocks tagged Quillstream (own or inherited) from Monday to today."""
-        cat_id = self.quillstream["id"]
+    def expected_voxmere_notes(self) -> int:
+        """Non-private, non-empty blocks tagged Voxmere (own or inherited) from Monday to today."""
+        cat_id = self.voxmere["id"]
         n = 0
         d = self.week_start
         while d <= self.today:
@@ -1309,7 +1309,7 @@ class Run:
             self.page.wait_for_timeout(50)
         return last if last is not None else "(no list open)"
 
-    def open_record(self, name: str = "Quillstream") -> None:
+    def open_record(self, name: str = "Voxmere") -> None:
         """Library, then the vendor's row, as a user opens a record."""
         self.close_overlays()
         self.nav("library")
@@ -1346,7 +1346,7 @@ class Run:
                 try:
                     self.open_app()
                     cats = self.server.get("/api/categories")["items"]
-                    self.quillstream = next((c for c in cats if c["name"] == "Quillstream"), None)
+                    self.voxmere = next((c for c in cats if c["name"] == "Voxmere"), None)
                 except Exception as exc:
                     self.run_notes.append(f"the app did not open in headless Edge: {type(exc).__name__}: {str(exc)[:500]}")
                     for num in range(2, 11):
@@ -1406,7 +1406,7 @@ class Run:
         return next((it for it in self.items if it.id == num), None)
 
     def recheck_private(self, after: int) -> None:
-        """Item 4 again after items 8 and 9 rewrite Quillstream_Notes.md and after item 10's relaunch reconciles it:
+        """Item 4 again after items 8 and 9 rewrite Voxmere_Notes.md and after item 10's relaunch reconciles it:
         neither the notes file nor any other file under the Vendors root holds the private bullet's text.
         The checks are added to item 4; a failed one fails item 4."""
         it = self.item_by_id(4)
@@ -1425,7 +1425,7 @@ class Run:
                 hits, files = find_in_tree(self.vendors_root, PRIVATE_NEEDLES)
                 found = [n for n in PRIVATE_NEEDLES if text and n.lower() in text.lower()]
                 it.numbers[f"recheck_{after}_files_read"] = files
-                it.check(f"{stage}: Quillstream_Notes.md holds neither '60k' nor 'budget ceiling'",
+                it.check(f"{stage}: Voxmere_Notes.md holds neither '60k' nor 'budget ceiling'",
                          text is not None and not found,
                          "the file is missing or unreadable" if text is None else f"it holds {found}",
                          passed=f"{len(text or '')} characters read")
@@ -1435,7 +1435,7 @@ class Run:
                 rechecks.append({"after_item": after, "at": now_text(), "notes_file_chars": len(text or ""),
                                  "vendors_files_read": files, "hits": hits})
                 if hits or found:
-                    self.save_text(it, f"item04_recheck_after_item{after:02d}_Quillstream_Notes.md", text or "(missing)\n")
+                    self.save_text(it, f"item04_recheck_after_item{after:02d}_Voxmere_Notes.md", text or "(missing)\n")
         except Exception as exc:
             it.check(f"{stage}: re-check the Vendors tree for the private bullet", False, f"{type(exc).__name__}: {exc}")
         failed = [c for c in it.checks if not c["ok"] and c["check"].startswith(stage + ":")]
@@ -1447,14 +1447,14 @@ class Run:
                  else "the private bullet is in no file under the Vendors root"), flush=True)
 
     def wait_reconcile_after_relaunch(self, it: Item, stage: str) -> None:
-        """Wait until the relaunched app has synced Quillstream (a sync event after the relaunch: its startup
+        """Wait until the relaunched app has synced Voxmere (a sync event after the relaunch: its startup
         reconcile), so the re-check reads the file after the app had its chance to rewrite it."""
         since = self.relaunch_wall
         if since is None or not self.server.ping():
             it.check(f"{stage}: the relaunched app answers and has a relaunch time", False,
                      {"relaunch": wall_text(since.timestamp()) if since else None, "answers": bool(self.server.ping())})
             return
-        cat_id = int(self.quillstream["id"])
+        cat_id = int(self.voxmere["id"])
 
         def event():
             for e in self.server.get("/api/sync/status").get("events") or []:
@@ -1470,8 +1470,8 @@ class Run:
                 break
             time.sleep(0.5)
         it.numbers["recheck_10_reconcile_event"] = seen
-        it.check(f"{stage}: the relaunched app synced Quillstream (a sync event after the relaunch)", seen,
-                 f"no Quillstream sync event after {since.isoformat(timespec='seconds')} within {RECONCILE_WAIT_S:g} s",
+        it.check(f"{stage}: the relaunched app synced Voxmere (a sync event after the relaunch)", seen,
+                 f"no Voxmere sync event after {since.isoformat(timespec='seconds')} within {RECONCILE_WAIT_S:g} s",
                  passed=f"{seen['action']} {seen['result']} at {seen['at']}" if seen else None)
 
     def summary(self, it: Item) -> str:
@@ -1495,8 +1495,8 @@ class Run:
             7: lambda: f"{n.get('tracker_items_expected')} tracker dates expected, {n.get('tracker_items_matched')} shown; "
                        f"hash and mtime unchanged: {n.get('tracker_unchanged')}",
             8: lambda: f"{n.get('copied_chars')} chars copied, em dashes {n.get('em_dashes_in_copy')}; closed task line "
-                       f"{n.get('recap_closed_line')!r}; Quillstream notes {n.get('quillstream_notes_before')} -> "
-                       f"{n.get('quillstream_notes_after')}",
+                       f"{n.get('recap_closed_line')!r}; Voxmere notes {n.get('voxmere_notes_before')} -> "
+                       f"{n.get('voxmere_notes_after')}",
             9: lambda: f"paused {n.get('paused_api_seconds')} s (API), banner {n.get('banner_seconds')} s after the save; "
                        f"overwrite restored: {n.get('overwrite_restored')}; file is the app's version: planned "
                        f"{n.get('planned_after_overwrite')!r}, logged hash matches {n.get('logged_hash_matches')}",
@@ -1586,30 +1586,30 @@ class Run:
     # -- item 2 ---------------------------------------------------------------------
 
     def notes_path(self) -> Path:
-        folder = Path(self.quillstream["folder_path"])
+        folder = Path(self.voxmere["folder_path"])
         if not is_inside(folder, self.vendors_root, allow_same=False):
-            raise CheckFailed(f"the Quillstream folder {folder} is not inside the Vendors root")
+            raise CheckFailed(f"the Voxmere folder {folder} is not inside the Vendors root")
         never = paths_never_touch(self.args.real_db)
         if never_touch_hit(folder, never):
-            raise CheckFailed(f"the Quillstream folder {folder} touches the never-touch list")
+            raise CheckFailed(f"the Voxmere folder {folder} touches the never-touch list")
         real = real_path(folder)
         if not is_inside(real, real_path(self.root), allow_same=False) or never_touch_hit(real, never):
-            raise CheckFailed(f"the Quillstream folder {folder} leads to {real}, outside --root or into the never-touch list")
-        return folder / "Quillstream_Notes.md"
+            raise CheckFailed(f"the Voxmere folder {folder} leads to {real}, outside --root or into the never-touch list")
+        return folder / "Voxmere_Notes.md"
 
     def tree_checks(self, it: Item, ch: Dict[str, Any], rel_notes: str, prefix: str) -> None:
         """Item 2's checks on one after-listing of the Vendors tree (tree_changes against the before-listing)."""
-        it.check(prefix + "the only new entry is Quillstream\\Quillstream_Notes.md", ch["added"] == [rel_notes], ch["added"])
+        it.check(prefix + "the only new entry is Voxmere\\Voxmere_Notes.md", ch["added"] == [rel_notes], ch["added"])
         it.check(prefix + "nothing was removed", not ch["removed"], ch["removed"])
         it.check(prefix + "no other file changed (size, modified time, file id)", not ch["changed_files"], ch["changed_files"])
-        it.check(prefix + "no folder changed except Quillstream's modified time (a file was added in it)",
+        it.check(prefix + "no folder changed except Voxmere's modified time (a file was added in it)",
                  not ch["other_dirs"], ch["other_dirs"])
         it.check(prefix + "nothing at the Vendors root changed (no entry added, removed or renamed there; the root "
                  "folder itself unchanged)", not ch["at_root"], ch["at_root"])
 
     def other_vendor_notes(self, it: Item, prefix: str) -> Dict[str, List[str]]:
         others: Dict[str, List[str]] = {}
-        for name in ("Kestrelware", "Mossgate (Talmere)"):
+        for name in ("Lowmoor", "Mossgate (Talmere)"):
             folder = self.vendors_root / name
             found = sorted(p.name for p in folder.glob("*_Notes.md")) if folder.is_dir() else ["(folder missing)"]
             others[name] = found
@@ -1618,9 +1618,9 @@ class Run:
 
     def item2(self, it: Item) -> None:
         page = self.page
-        it.require("Quillstream is a vendor category", self.quillstream and self.quillstream["kind"] == "vendor", self.quillstream)
+        it.require("Voxmere is a vendor category", self.voxmere and self.voxmere["kind"] == "vendor", self.voxmere)
         notes = self.notes_path()
-        it.require("Quillstream_Notes.md does not exist before typing", not notes.exists(), notes)
+        it.require("Voxmere_Notes.md does not exist before typing", not notes.exists(), notes)
 
         self.goto_today()
         if self.day_blocks(self.today):
@@ -1630,8 +1630,8 @@ class Run:
         else:
             self.edit_empty_day()
         self.type(HEADING)
-        offered = self.ac_active("category", "Quillstream")
-        it.check("typing @Quillstream opens the tag list with Quillstream highlighted", offered == "Quillstream", offered)
+        offered = self.ac_active("category", "Voxmere")
+        it.check("typing @Voxmere opens the tag list with Voxmere highlighted", offered == "Voxmere", offered)
         head = self.edit_state()
         since = len(self.ops)
         st = self.enter_new(it)
@@ -1647,14 +1647,14 @@ class Run:
         heading = next((b for b in blocks if b["body"] == HEADING), None)
         it.require("the heading is saved as typed", heading, [b["body"] for b in blocks])
         self.ids["heading"] = heading["id"]
-        it.require("the heading carries the Quillstream tag",
-                   any(int(c["id"]) == int(self.quillstream["id"]) and not c["inherited"] for c in heading["categories"]),
+        it.require("the heading carries the Voxmere tag",
+                   any(int(c["id"]) == int(self.voxmere["id"]) and not c["inherited"] for c in heading["categories"]),
                    heading["categories"])
         kids = sorted((b for b in blocks if b["parent_id"] == heading["id"]), key=lambda b: b["position"])
         it.require("the three bullets are saved under the heading in order", [k["body"] for k in kids] == BULLETS,
                    [k["body"] for k in kids])
-        it.check("the bullets inherit Quillstream",
-                 all(any(int(c["id"]) == int(self.quillstream["id"]) for c in k["categories"]) for k in kids),
+        it.check("the bullets inherit Voxmere",
+                 all(any(int(c["id"]) == int(self.voxmere["id"]) for c in k["categories"]) for k in kids),
                  [k["categories"] for k in kids])
 
         # the notes file, polled every 100 ms
@@ -1671,7 +1671,7 @@ class Run:
         t_file = time.monotonic()
         secs = t_file - t_save
         secs_key = t_file - t_last_key
-        it.require("Quillstream_Notes.md holds the three bullets", text, "not within 40 s of the save")
+        it.require("Voxmere_Notes.md holds the three bullets", text, "not within 40 s of the save")
         mtime_secs = os.stat(notes).st_mtime_ns / 1e9 - save["wall"]
         it.numbers["file_seconds_after_last_key"] = r1(secs_key)
         it.numbers["file_seconds_after_save"] = r1(secs)
@@ -1681,13 +1681,13 @@ class Run:
                  secs_key <= LIMIT_ITEM2_FILE_S,
                  f"{secs_key:.1f} s after the last keystroke ({secs:.1f} s after the save)", passed=f"{secs_key:.1f} s")
         lines = text.splitlines()
-        head_line = next((i for i, l in enumerate(lines) if l.startswith("- **Quillstream renewal")), None)
-        it.check("the file shows the heading", head_line is not None, "no line starts with '- **Quillstream renewal'")
+        head_line = next((i for i, l in enumerate(lines) if l.startswith("- **Voxmere renewal")), None)
+        it.check("the file shows the heading", head_line is not None, "no line starts with '- **Voxmere renewal'")
         if head_line is not None:
             kid_lines = lines[head_line + 1:head_line + 4]
             it.check("the file shows the three bullets indented under the heading",
                      kid_lines == [f"  - {b}" for b in BULLETS], kid_lines)
-        self.save_text(it, "item02_Quillstream_Notes.md", text)
+        self.save_text(it, "item02_Voxmere_Notes.md", text)
 
         # the Vendors tree right after, then again after a settle (a late stray file shows in the second)
         rel_notes = os.path.relpath(str(notes), str(self.vendors_root))
@@ -1734,16 +1734,16 @@ class Run:
                       f"{len(between['changed'])} changed.", "",
                       f"Expected: {rel_notes} added; folder {parent_rel} gets a newer modified time because a file "
                       "was created in it; nothing else changes, nothing at the root, and nothing more after the settle.",
-                      f"Notes files in Kestrelware: {others['Kestrelware'] or 'none'}; in Mossgate (Talmere): "
-                      f"{others['Mossgate (Talmere)'] or 'none'}. After the settle: Kestrelware {others_settled['Kestrelware'] or 'none'}; "
+                      f"Notes files in Lowmoor: {others['Lowmoor'] or 'none'}; in Mossgate (Talmere): "
+                      f"{others['Mossgate (Talmere)'] or 'none'}. After the settle: Lowmoor {others_settled['Lowmoor'] or 'none'}; "
                       f"Mossgate (Talmere) {others_settled['Mossgate (Talmere)'] or 'none'}."]
         self.save_text(it, "item02_diff.txt", "\n".join(lines_out) + "\n")
 
         # the record page
         self.open_record()
-        self.poll(lambda: page.evaluate(JS_RECORD_CHILDREN_OF, "Quillstream renewal"), 10, "the heading on the record")
-        kids_shown = page.evaluate(JS_RECORD_CHILDREN_OF, "Quillstream renewal")
-        it.check("the Quillstream record shows the three bullets under the heading",
+        self.poll(lambda: page.evaluate(JS_RECORD_CHILDREN_OF, "Voxmere renewal"), 10, "the heading on the record")
+        kids_shown = page.evaluate(JS_RECORD_CHILDREN_OF, "Voxmere renewal")
+        it.check("the Voxmere record shows the three bullets under the heading",
                  kids_shown is not None and all(any(b in k for k in kids_shown) for b in BULLETS), kids_shown)
         self.shot(it, "item02.png", scroll_to=".rec-body section[aria-label='Timeline']")
 
@@ -1757,7 +1757,7 @@ class Run:
         self.goto_today()
         self.edit_row(BULLETS[2])
         st = self.enter_new(it)
-        it.require("the new block is indented under the Quillstream heading", st["parent"] == heading_id, st)
+        it.require("the new block is indented under the Voxmere heading", st["parent"] == heading_id, st)
         self.type("[ ] send revised form due:fri")
         offered = self.ac_active("due", fmt_short(self.friday))
         it.numbers["due_picker_offered"] = offered
@@ -1818,7 +1818,7 @@ class Run:
             lines = section(text, "Open tasks") if text else None
             return text if lines and any(TASK_TEXT in l and f"due {fmt_date(self.friday)}" in l and "waiting on Caleb Nwosu" in l
                                          for l in lines) else None
-        self.poll(open_in_file, 40, "the open task in Quillstream_Notes.md", interval=0.2)
+        self.poll(open_in_file, 40, "the open task in Voxmere_Notes.md", interval=0.2)
         it.numbers["open_in_file_seconds"] = r1(time.monotonic() - t_save)
 
         # check it in the panel
@@ -1844,12 +1844,12 @@ class Run:
             opened = section(text, "Open tasks") or []
             ok = any(l.startswith("- [x] ") and TASK_TEXT in l and f"closed {fmt_date(self.today)}" in l for l in closed)
             return text if ok and not any(TASK_TEXT in l for l in opened) else None
-        text = self.poll(closed_in_file, 40, "the task in the closed section of Quillstream_Notes.md", interval=0.1)
+        text = self.poll(closed_in_file, 40, "the task in the closed section of Voxmere_Notes.md", interval=0.1)
         secs = time.monotonic() - t_done
         it.numbers["closed_in_file_seconds"] = r1(secs)
         it.check(f"the notes file moves it to Closed within about 10 to 15 s (limit {LIMIT_ITEM3_FILE_S:g} s)",
                  secs <= LIMIT_ITEM3_FILE_S, r1(secs))
-        self.save_text(it, "item03_Quillstream_Notes.md", text)
+        self.save_text(it, "item03_Voxmere_Notes.md", text)
 
         self.open_record()
         rec = page.evaluate(JS_RECORD)
@@ -1889,7 +1889,7 @@ class Run:
         self.ids["private"] = b["id"]
         it.check("saved as typed, top level, private",
                  b["body"] == PRIVATE_NOTE and b["parent_id"] is None and b["private"] is True and b["eff_private"] is True, b)
-        it.check("tagged to Quillstream", any(int(c["id"]) == int(self.quillstream["id"]) for c in b["categories"]), b["categories"])
+        it.check("tagged to Voxmere", any(int(c["id"]) == int(self.voxmere["id"]) for c in b["categories"]), b["categories"])
 
         def locked():          # the lock fades in (CSS transition), so wait for it to be fully shown
             s = page.evaluate(JS_BLOCK_STATE, b["id"])
@@ -1903,7 +1903,7 @@ class Run:
         self.shot(it, "item04.png")
 
         day_file = self.mirror_root / "Daily" / self.today.strftime("%Y-%m") / f"{self.today.isoformat()}.md"
-        lib_file = self.mirror_root / "Library" / "Vendors" / "Quillstream.md"
+        lib_file = self.mirror_root / "Library" / "Vendors" / "Voxmere.md"
 
         def marked(path: Path) -> bool:
             text = read_text(path)
@@ -1914,8 +1914,8 @@ class Run:
             vendor_text = read_text(notes)
             reads += 1
             if vendor_text is not None and "60k" in vendor_text:
-                self.save_text(it, "item04_Quillstream_Notes.md", vendor_text)
-                it.require("Quillstream_Notes.md never holds 60k", False, f"found {time.monotonic() - t_save:.1f} s after the save")
+                self.save_text(it, "item04_Voxmere_Notes.md", vendor_text)
+                it.require("Voxmere_Notes.md never holds 60k", False, f"found {time.monotonic() - t_save:.1f} s after the save")
             elapsed = time.monotonic() - t_save
             if seen_day is None and marked(day_file):
                 seen_day = elapsed
@@ -1931,10 +1931,10 @@ class Run:
         it.numbers["vendor_file_watched_seconds"] = r1(time.monotonic() - t_save)
         it.numbers["vendor_file_reads"] = reads
         it.check("the mirror day file holds it, marked (private)", seen_day is not None, str(day_file))
-        it.check("the mirror's Quillstream library file holds it, marked (private)", seen_lib is not None, str(lib_file))
+        it.check("the mirror's Voxmere library file holds it, marked (private)", seen_lib is not None, str(lib_file))
         final = read_text(notes) or ""
         watched = time.monotonic() - t_save
-        it.check(f"Quillstream_Notes.md does not hold 60k {PRIVATE_WATCH_S:g} s or more after the save",
+        it.check(f"Voxmere_Notes.md does not hold 60k {PRIVATE_WATCH_S:g} s or more after the save",
                  watched >= PRIVATE_WATCH_S and "60k" not in final and "budget ceiling" not in final,
                  f"watched {watched:.1f} s; the file holds {[n for n in PRIVATE_NEEDLES if n in final]}",
                  passed=f"watched {watched:.1f} s, {reads} reads")
@@ -1942,14 +1942,14 @@ class Run:
         it.numbers["vendors_files_read"] = files
         it.check("no file under the Vendors root holds '60k' or 'budget ceiling'", not hits, hits,
                  passed=f"{files} files read")
-        self.save_text(it, "item04_Quillstream_Notes.md", final)
+        self.save_text(it, "item04_Voxmere_Notes.md", final)
         self.save_text(it, "item04_mirror_day.md", read_text(day_file) or "(missing)\n")
-        self.save_text(it, "item04_mirror_library_Quillstream.md", read_text(lib_file) or "(missing)\n")
+        self.save_text(it, "item04_mirror_library_Voxmere.md", read_text(lib_file) or "(missing)\n")
 
         self.open_record()
         rec = page.evaluate(JS_RECORD)
         line = next((l for l in rec["timelineLines"] if "budget ceiling is 60k" in l["text"]), None)
-        it.check("the Quillstream record shows it with a lock", line and line["lock"], line)
+        it.check("the Voxmere record shows it with a lock", line and line["lock"], line)
         self.shot(it, "item04_record.png", scroll_to=".rec-body section[aria-label='Timeline']")
 
     # -- item 5 ---------------------------------------------------------------------
@@ -2335,8 +2335,8 @@ class Run:
         page = self.page
         it.require("item 2's bullets exist", self.ids.get("heading"), "")
         notes = self.notes_path()
-        n0, _ = self.recap_quillstream_notes()
-        it.numbers["quillstream_notes_before"] = n0
+        n0, _ = self.recap_voxmere_notes()
+        it.numbers["voxmere_notes_before"] = n0
         self.goto_today()
         st = self.new_top_level_after(BULLETS[2])
         it.require("a new top-level block that is not private", st["parent"] is None and not st["private"], st)
@@ -2348,24 +2348,24 @@ class Run:
         b = self.block_by_text(self.today, "call went well")
         it.require("the note is saved", b, "")
         self.ids["dash"] = b["id"]
-        quillstream_id = int(self.quillstream["id"])
+        voxmere_id = int(self.voxmere["id"])
         it.check("the database keeps the note's em dash as typed", b["body"] == DASH_NOTE, b["body"].encode("unicode_escape").decode())
-        it.check("the note is top level, not private, tagged Quillstream",
-                 b["parent_id"] is None and not b["eff_private"] and any(int(c["id"]) == quillstream_id for c in b["categories"]), b)
+        it.check("the note is top level, not private, tagged Voxmere",
+                 b["parent_id"] is None and not b["eff_private"] and any(int(c["id"]) == voxmere_id for c in b["categories"]), b)
         t = self.block_by_text(self.today, DASH_TASK_TEXT)
         it.require("the task with an em dash is saved", t and t.get("task"), t)
         self.ids["dash_task"] = t["id"]
         it.check("the database keeps the task's em dash as typed", t["body"] == DASH_TASK, t["body"].encode("unicode_escape").decode())
-        it.check("the task is open, top level, not private, tagged Quillstream",
+        it.check("the task is open, top level, not private, tagged Voxmere",
                  t["task"]["status"] == "open" and t["parent_id"] is None and not t["eff_private"]
-                 and any(int(c["id"]) == quillstream_id for c in t["categories"]), t)
+                 and any(int(c["id"]) == voxmere_id for c in t["categories"]), t)
 
         # check it off in the Radar panel, as a user closes a task
         self.poll(lambda: DASH_TASK_TEXT in " ".join(self.radar_texts()), 10, "the task in the Now radar")
         since = len(self.ops)
         row = page.locator("#radar .radar-row", has=page.locator(".radar-text", has_text=DASH_TASK_TEXT)).first
         row.locator(".radar-check").click()
-        self.wait_ops("[x] @Quillstream " + DASH_TASK_TEXT, since)
+        self.wait_ops("[x] @Voxmere " + DASH_TASK_TEXT, since)
         done = self.find_block(self.today, lambda x: x["id"] == self.ids["dash_task"])
         it.check("checked off in the radar: done, closed today",
                  done and done.get("task") and done["task"]["status"] == "done" and done["task"]["closed_on"] == self.today.isoformat(),
@@ -2394,23 +2394,23 @@ class Run:
         sections = recap_sections(copied)
         closed = sections.get("Closed") or {"count": None, "groups": {}}
         it.numbers["recap_closed"] = closed
-        line = next((x for x in closed["groups"].get("Quillstream") or [] if DASH_TASK_TEXT in x), None)
+        line = next((x for x in closed["groups"].get("Voxmere") or [] if DASH_TASK_TEXT in x), None)
         it.numbers["recap_closed_line"] = line
-        it.check("the copy's Closed section lists the task with the em dash, under Quillstream", line is not None,
+        it.check("the copy's Closed section lists the task with the em dash, under Voxmere", line is not None,
                  {"Closed": closed}, passed=line)
         it.check("its line holds no em dash: the app writes a comma",
                  line is not None and EM_DASH not in line and DASH_TASK_SCRUBBED in line
                  and f"closed {fmt_date(self.today)}" in line, (line or "").encode("unicode_escape").decode())
-        m = re.search(r"^- Quillstream: (\d+) notes?\.$", copied, re.M)
+        m = re.search(r"^- Voxmere: (\d+) notes?\.$", copied, re.M)
         n1 = int(m.group(1)) if m else None
-        expected = self.expected_quillstream_notes()
-        it.numbers["quillstream_notes_after"] = n1
-        it.numbers["quillstream_notes_expected"] = expected
-        it.check("the copy counts the call note and the task (Notes logged: two more Quillstream notes)",
+        expected = self.expected_voxmere_notes()
+        it.numbers["voxmere_notes_after"] = n1
+        it.numbers["voxmere_notes_expected"] = expected
+        it.check("the copy counts the call note and the task (Notes logged: two more Voxmere notes)",
                  n1 is not None and n0 is not None and n1 == n0 + 2 and n1 == expected,
                  {"before": n0, "after": n1, "expected_from_the_notes": expected}, passed=f"{n0} -> {n1}")
         it.note("The recap's Notes logged section counts notes by category (SPEC 11) and quotes none, so the call note "
-                "and the task show as two more in 'Quillstream: N notes.'; the task's own text reaches the copy in the "
+                "and the task show as two more in 'Voxmere: N notes.'; the task's own text reaches the copy in the "
                 "Closed section, once it is checked off.")
         self.shot(it, "item08.png")
 
@@ -2423,15 +2423,15 @@ class Run:
                 return None
             closed_v = section(v, "Closed tasks") or []
             return (v, d) if any(x.startswith("- [x] ") and DASH_TASK_SCRUBBED in x for x in closed_v) else None
-        both = self.poll(files_ready, 40, "the call note and the closed task in Quillstream_Notes.md and the mirror day file",
+        both = self.poll(files_ready, 40, "the call note and the closed task in Voxmere_Notes.md and the mirror day file",
                          interval=0.2)
         it.numbers["files_rewritten_seconds"] = r1(time.monotonic() - t0)
         vendor_text, day_text = both
-        it.check("Quillstream_Notes.md has the note and the closed task with a comma and no em dash",
+        it.check("Voxmere_Notes.md has the note and the closed task with a comma and no em dash",
                  EM_DASH not in vendor_text and not has_spaced_en_dash(vendor_text), vendor_text.count(EM_DASH))
         it.check("the mirror day file has them with a comma and no em dash",
                  EM_DASH not in day_text and not has_spaced_en_dash(day_text), day_text.count(EM_DASH))
-        self.save_text(it, "item08_Quillstream_Notes.md", vendor_text)
+        self.save_text(it, "item08_Voxmere_Notes.md", vendor_text)
         self.save_text(it, "item08_mirror_day.md", day_text)
 
     # -- item 9 ---------------------------------------------------------------------
@@ -2439,7 +2439,7 @@ class Run:
     def item9(self, it: Item) -> None:
         page = self.page
         notes = self.notes_path()
-        it.require("Quillstream_Notes.md exists", notes.is_file(), notes)
+        it.require("Voxmere_Notes.md exists", notes.is_file(), notes)
         raw = notes.read_bytes()
         self.save_bytes(it, "item09_before.md", raw)
         newline = b"\r\n" if b"\r\n" in raw else b"\n"
@@ -2455,7 +2455,7 @@ class Run:
         self.goto_today()
         self.edit_row(BULLETS[2])
         st = self.enter_new(it)
-        it.require("the new bullet is under the Quillstream heading", st["parent"] == self.ids.get("heading"), st)
+        it.require("the new bullet is under the Voxmere heading", st["parent"] == self.ids.get("heading"), st)
         since = len(self.ops)
         self.type(W9_NOTE)
         save = self.escape_and_wait_save(W9_NOTE, since)
@@ -2469,7 +2469,7 @@ class Run:
         deadline = t_save + 60
         while time.monotonic() < deadline and (t_api is None or t_banner is None):
             if t_api is None:
-                v = self.sync_vendor(self.quillstream["id"])
+                v = self.sync_vendor(self.voxmere["id"])
                 if v and v.get("status") == "paused_edited":
                     t_api = time.monotonic() - t_save
             if t_banner is None:
@@ -2480,12 +2480,12 @@ class Run:
             page.wait_for_timeout(200)
         it.numbers["paused_api_seconds"] = r1(t_api)
         it.numbers["banner_seconds"] = r1(t_banner)
-        it.require("Quillstream is paused: edited outside the app", t_api is not None, "status never became paused_edited in 60 s")
+        it.require("Voxmere is paused: edited outside the app", t_api is not None, "status never became paused_edited in 60 s")
         it.require("the record shows the paused banner", banner is not None, "no banner in 60 s")
         it.check(f"paused with a banner within about 20 s (limit {LIMIT_ITEM9_PAUSE_S:g} s)",
                  max(t_api, t_banner) <= LIMIT_ITEM9_PAUSE_S, {"api": r1(t_api), "banner": r1(t_banner)})
-        it.check("the banner names Quillstream and says the file was changed outside SAM Daybook",
-                 "Quillstream" in banner["text"] and "changed outside SAM Daybook" in banner["text"], banner["text"])
+        it.check("the banner names Voxmere and says the file was changed outside SAM Daybook",
+                 "Voxmere" in banner["text"] and "changed outside SAM Daybook" in banner["text"], banner["text"])
         it.check("the banner offers Open file, Overwrite with app version, Stop syncing this vendor",
                  banner["buttons"] == ["Open file", "Overwrite with app version", "Stop syncing this vendor"], banner["buttons"])
         held = read_text(notes) or ""
@@ -2498,7 +2498,7 @@ class Run:
         it.note("the confirm dialog asked: " + " / ".join(x.strip() for x in (page.inner_text(".modal") or "").splitlines()
                                                            if x.strip())[:300])
         t_overwrite = dt.datetime.now().replace(microsecond=0)
-        with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith(f"/api/sync/{self.quillstream['id']}/overwrite"),
+        with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith(f"/api/sync/{self.voxmere['id']}/overwrite"),
                                   timeout=30000) as info:
             page.click(".modal .modal-actions button:text-is('Overwrite file')")
         it.require("Overwrite answered 200", info.value.status == 200, info.value.status)
@@ -2516,9 +2516,9 @@ class Run:
         # the file is the app's own version: what a live sync would write now is byte for byte on disk, and the
         # sync log's record of the overwrite has the file's hash
         planned = self.server.get("/api/sync/planned")
-        plan = next((p for p in planned.get("items") or [] if int(p.get("category_id")) == int(self.quillstream["id"])), None)
+        plan = next((p for p in planned.get("items") or [] if int(p.get("category_id")) == int(self.voxmere["id"])), None)
         it.numbers["planned_after_overwrite"] = (f"{plan.get('action')}: {plan.get('reason')}" if plan else None)
-        it.check("in Live mode, Planned writes shows no change for Quillstream (the file equals what the app would write)",
+        it.check("in Live mode, Planned writes shows no change for Voxmere (the file equals what the app would write)",
                  planned.get("mode") == "live" and plan is not None and plan.get("action") == "skip"
                  and plan.get("reason") == "No change", {"mode": planned.get("mode"), "plan": plan},
                  passed=it.numbers["planned_after_overwrite"])
@@ -2545,7 +2545,7 @@ class Run:
                  EM_DASH not in after and HAND_EDIT not in after and not any(n in after.lower() for n in PRIVATE_NEEDLES),
                  {"em dashes": after.count(EM_DASH), "hand edit": HAND_EDIT in after,
                   "private": [n for n in PRIVATE_NEEDLES if n in after.lower()]})
-        v = self.sync_vendor(self.quillstream["id"])
+        v = self.sync_vendor(self.voxmere["id"])
         it.check("the vendor's sync status is ok", v and v.get("status") == "ok", v)
         rec = page.evaluate(JS_RECORD)
         it.check("the record says Synced", rec["sync"].startswith("Synced"), rec["sync"])
@@ -2565,7 +2565,7 @@ class Run:
 
         def tasks(lst):
             return sorted((t["id"], t["status"], t.get("due"), t.get("waiting_name"), t.get("closed_on")) for t in lst)
-        rec = self.server.get(f"/api/categories/{self.quillstream['id']}/record") if self.quillstream else {}
+        rec = self.server.get(f"/api/categories/{self.voxmere['id']}/record") if self.voxmere else {}
         radar = self.server.get("/api/radar")
         return {
             "today": day(self.today), "yesterday": day(self.yesterday), "last_week": day(self.last_week),
@@ -2722,7 +2722,7 @@ class Run:
         blocks = self.day_blocks(self.today)
         by_body = {b["body"]: b for b in blocks}
         heading = by_body.get(HEADING)
-        it.check("Today holds the Quillstream heading", heading, "")
+        it.check("Today holds the Voxmere heading", heading, "")
         if heading:
             kids = [b["body"] for b in sorted((b for b in blocks if b["parent_id"] == heading["id"]), key=lambda b: b["position"])]
             it.check("its bullets, the W-9 bullet and the closed task are under it",
@@ -2734,7 +2734,7 @@ class Run:
                  {"note": DASH_NOTE in by_body, "task": DASH_TASK_DONE in by_body})
         flat = self.flatten(page.evaluate(JS_DAY_OUTLINE))
         shown = " | ".join(n["text"] for n in flat)
-        it.check("the day view shows them", all(t in shown for t in ["Quillstream renewal"] + BULLETS + [W9_NOTE, TASK_TEXT,
+        it.check("the day view shows them", all(t in shown for t in ["Voxmere renewal"] + BULLETS + [W9_NOTE, TASK_TEXT,
                                                                                                     "budget ceiling is 60k", "call went well"]), shown)
         pnode = next((n for n in flat if "budget ceiling is 60k" in n["text"]), None)
         it.check("the day view shows the private block as private (lock)", pnode and "is-private" in pnode["cls"], pnode)
@@ -2748,13 +2748,13 @@ class Run:
         self.goto_day_by_picker(self.last_week)
         w = " | ".join(n["text"] for n in self.flatten(page.evaluate(JS_DAY_OUTLINE)))
         it.check("Oct 28 shows the Glasswing note", GLASSWING_NOTE in w, w)
-        it.check("the Quillstream record answers as before", api_before["record"] == api_after["record"], "")
+        it.check("the Voxmere record answers as before", api_before["record"] == api_after["record"], "")
         it.check("the radar answers as before", api_before["radar"] == api_after["radar"],
                  {"before": api_before["radar"]["counts"], "after": api_after["radar"]["counts"]})
         ui_after = self.ui_snapshot()
         it.check("the radar panel looks as before", ui_before["radar"] == ui_after["radar"]
                  and ui_before["radar_counts"] == ui_after["radar_counts"], {"before": ui_before["radar"], "after": ui_after["radar"]})
-        it.check("the Quillstream record page looks as before", ui_before["record"] == ui_after["record"], "")
+        it.check("the Voxmere record page looks as before", ui_before["record"] == ui_after["record"], "")
         self.shot(it, "item10_record.png", scroll_to=".rec-body section[aria-label='Timeline']")
 
         self.close_overlays()
@@ -2898,8 +2898,8 @@ def preflight(args: argparse.Namespace) -> Tuple[Server, Dict[str, Any], Dict[st
         raise Refuse(f"the server on {args.port} runs profile {ping.get('profile')!r}, not {ACCEPTANCE_PROFILE!r}")
     settings = server.get("/api/settings")
     cats = server.get("/api/categories").get("items") or []
-    quillstream = next((c for c in cats if c.get("name") == "Quillstream"), None)
-    problems = profile_problems(root, settings, (quillstream or {}).get("folder_path"), evidence, is_acceptance,
+    voxmere = next((c for c in cats if c.get("name") == "Voxmere"), None)
+    problems = profile_problems(root, settings, (voxmere or {}).get("folder_path"), evidence, is_acceptance,
                                 args.real_db)
     if problems:
         raise Refuse("; ".join(problems))

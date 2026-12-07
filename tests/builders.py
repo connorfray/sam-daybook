@@ -4,7 +4,7 @@ Everything here writes only under the folder it is given. Nothing reads or
 writes the real Vendors root, tracker, matrix, or people seed.
 
     build_profile_sources(root, today)  creates, under root:
-        Vendors/Quillstream, Vendors/Kestrelware, Vendors/Mossgate (Talmere)   (fake vendor folders)
+        Vendors/Voxmere, Vendors/Lowmoor, Vendors/Mossgate (Talmere)   (fake vendor folders)
         sources/Renewals_Tracker_TEST.xlsx  (tracker, sheet Renewals)
         sources/Contract_Matrix_TEST.xlsx                     (sheets Deadlines, Contacts)
         sources/People_File_TEST.md                     (section 4 people table)
@@ -18,7 +18,7 @@ from typing import Dict, Iterable, List, Optional
 TRACKER_FILE = "Renewals_Tracker_TEST.xlsx"
 MATRIX_FILE = "Contract_Matrix_TEST.xlsx"
 CORE_FILE = "People_File_TEST.md"
-VENDOR_FOLDERS = ("Quillstream", "Kestrelware", "Mossgate (Talmere)")
+VENDOR_FOLDERS = ("Voxmere", "Lowmoor", "Mossgate (Talmere)")
 
 TRACKER_HEADERS = [
     "Renewal Status", "Quarter Due", "Business Owner", "Title", "Reseller", "PO", "PO Issued?",
@@ -38,14 +38,14 @@ def default_tracker_rows(today: date) -> List[Dict]:
     d = lambda n: _dt(today, n)  # noqa: E731
     return [
         {"Renewal Status": "Within 60 days", "Quarter Due": "FY27 Q2", "Business Owner": "Marcus Oyelaran",
-         "Title": "Quillstream", "Reseller": "Corvane", "PO": None, "PO Issued?": None,
+         "Title": "Voxmere", "Reseller": "Corvane", "PO": None, "PO Issued?": None,
          "Start Date": d(-325), "End Date": d(40), "Notice Required for Non-renewal?": "Yes",
          "Non-renewal Notice By": d(10), "Previous $": 52000, "Renewal $": 54600,
          "Buyer": "Priyanka Raman", "Contract Owner": "Dana Whitlock",
          "Intake Ticket": "RITM0012345", "Notes / Next Steps": "Three quotes in; 36-month anchor",
          "Ticket Updated?": None},
         {"Renewal Status": "Within 30 days", "Quarter Due": "FY27 Q2", "Business Owner": "Stefan Gallo",
-         "Title": "Kestrelware Archive", "Reseller": None, "PO": None, "PO Issued?": None,
+         "Title": "Lowmoor Whiteboard", "Reseller": None, "PO": None, "PO Issued?": None,
          "Start Date": d(-345), "End Date": d(20), "Notice Required for Non-renewal?": "Yes",
          "Non-renewal Notice By": d(-5), "Previous $": 88000, "Renewal $": 91000,
          "Buyer": "Ingrid Solheim", "Contract Owner": "Dana Whitlock",
@@ -80,26 +80,26 @@ def default_tracker_rows(today: date) -> List[Dict]:
 def default_deadline_rows(today: date) -> List[List]:
     d = lambda n: _dt(today, n)  # noqa: E731
     return [
-        ["Quillstream", "Q-21219", "quote expiry", d(5), "once", "SAM", "Open", "Larkfield 36 mos.pdf"],
-        ["Quillstream", "Quillstream|Order Form|2023-10-30", "term end", d(40), "once", "SAM", "Open", "Order Form.pdf"],
-        ["Quillstream", "Quillstream|Order Form|2023-10-30", "non-renewal notice", d(10), "once", "SAM", "Open", "Order Form.pdf"],
-        ["Kestrelware", "Kestrelware|MSA|2021-07-01", "PO cut", d(12), "once", "SAM", "Unknown", "Kestrelware MSA.pdf"],
+        ["Voxmere", "Q-21219", "quote expiry", d(5), "once", "SAM", "Open", "Larkfield 36 mos.pdf"],
+        ["Voxmere", "Voxmere|Order Form|2023-10-30", "term end", d(40), "once", "SAM", "Open", "Order Form.pdf"],
+        ["Voxmere", "Voxmere|Order Form|2023-10-30", "non-renewal notice", d(10), "once", "SAM", "Open", "Order Form.pdf"],
+        ["Lowmoor", "Lowmoor|MSA|2021-07-01", "PO cut", d(12), "once", "SAM", "Unknown", "Lowmoor MSA.pdf"],
         ["Mossgate", "Mossgate|Quote|Q-9", "payment due", d(3), "once", "SAM", "Done", "Mossgate invoice.pdf"],
-        ["Kestrelware", "Kestrelware|MSA|2021-07-01", "true-up report", d(70), "annual", "SAM", "Open", "Kestrelware MSA.pdf"],
+        ["Lowmoor", "Lowmoor|MSA|2021-07-01", "true-up report", d(70), "annual", "SAM", "Open", "Lowmoor MSA.pdf"],
     ]
 
 
 def default_contact_rows(today: date) -> List[List]:
     d = lambda n: _dt(today, n)  # noqa: E731
     return [
-        ["Quillstream", "Caleb Nwosu", "Account Manager, issued the three renewal quotes", "caleb.nwosu@quillstream.example",
-         "Vendor", d(-76), "Re Fw Larkfield Quillstream Renewal.eml"],
-        ["Quillstream", "Hannah Lindqvist", "Senior Customer Success Manager", "hannah.lindqvist@quillstream.example",
-         "Vendor", d(-83), "Re Fw Larkfield Quillstream Renewal.eml"],
-        ["Kestrelware", "Bram de Vries", "Account Executive", "bram.devries@kestrelware.example",
-         "Vendor", d(-20), "Kestrelware renewal thread.eml"],
-        ["Quillstream", "Marcus Oyelaran", "Quillstream deciding stakeholder", "marcus.oyelaran@larkfield.example",
-         "Customer", d(-30), "Re Fw Larkfield Quillstream Renewal.eml"],
+        ["Voxmere", "Caleb Nwosu", "Account Manager, issued the three renewal quotes", "caleb.nwosu@voxmere.example",
+         "Vendor", d(-76), "Re Fw Larkfield Voxmere Renewal.eml"],
+        ["Voxmere", "Hannah Lindqvist", "Senior Customer Success Manager", "hannah.lindqvist@voxmere.example",
+         "Vendor", d(-83), "Re Fw Larkfield Voxmere Renewal.eml"],
+        ["Lowmoor", "Bram de Vries", "Account Executive", "bram.devries@lowmoor.example",
+         "Vendor", d(-20), "Lowmoor renewal thread.eml"],
+        ["Voxmere", "Marcus Oyelaran", "Voxmere deciding stakeholder", "marcus.oyelaran@larkfield.example",
+         "Customer", d(-30), "Re Fw Larkfield Voxmere Renewal.eml"],
         ["Mossgate", "Corvane orders and billing", "Reseller order desk mailbox", "orders@corvane.example",
          "Reseller", d(-10), "Mossgate quote.eml"],
     ]
@@ -117,7 +117,7 @@ Negotiate from what was paid last term.
 |---|---|
 | Priyanka Raman | Senior Sourcing Manager, Procurement; signatory on most SAM instruments |
 | Amara Diallo | Director, IT Operations; Dana's manager |
-| Marcus Oyelaran | Email platform; Quillstream deciding stakeholder; Cinderpath sizing |
+| Marcus Oyelaran | Email platform; Voxmere deciding stakeholder; Cinderpath sizing |
 | Ingrid Solheim, Tomas Reyes | Procurement buyers and request owners |
 | Elena Brandt; Rosa Mendel | Privacy review; Legal AI and Data Services |
 
@@ -168,10 +168,10 @@ def make_vendors_root(root: Path, names: Iterable[str] = VENDOR_FOLDERS) -> Path
     for name in names:
         (root / name).mkdir(parents=True, exist_ok=True)
     # pre-existing files the app must never touch
-    (root / "Quillstream" / "Quillstream_Brief_2026-10-01.md").write_text(
-        "# Quillstream brief\n\nWritten by another tool.\n", encoding="utf-8")
-    (root / "Quillstream" / "Order Form 2023.pdf").write_bytes(b"%PDF-1.4 fake order form\n")
-    (root / "Kestrelware" / "Kestrelware MSA.pdf").write_bytes(b"%PDF-1.4 fake msa\n")
+    (root / "Voxmere" / "Voxmere_Brief_2026-10-01.md").write_text(
+        "# Voxmere brief\n\nWritten by another tool.\n", encoding="utf-8")
+    (root / "Voxmere" / "Order Form 2023.pdf").write_bytes(b"%PDF-1.4 fake order form\n")
+    (root / "Lowmoor" / "Lowmoor MSA.pdf").write_bytes(b"%PDF-1.4 fake msa\n")
     return root
 
 

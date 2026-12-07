@@ -43,7 +43,7 @@ def add_person(ctx, name, role=None, org=None, email=None):
     (None, None),
     ("   ", None),
     ("- -- ,;", None),
-    ("kestrelware counts", '"kestrelware"* "counts"*'),
+    ("lowmoor counts", '"lowmoor"* "counts"*'),
     ('"annual invoicing" rep', '"annual invoicing" "rep"*'),
     ('"  spaced   phrase " x', '"spaced phrase" "x"'),
     ('"unbalanced quote', '"""unbalanced"* "quote"*'),
@@ -64,8 +64,8 @@ def test_fts_query_keeps_the_first_terms_only():
 
 
 def test_hits_within_a_day_follow_document_order(ctx, store):
-    store.apply_ops(DAY, [up("h1", "## Quillstream call"), up("k1", "kiwi pricing", "h1"), up("k2", "kiwi terms", "h1", 2.0),
-                          up("h2", "## Kestrelware call", None, 2.0), up("k3", "kiwi counts", "h2"),
+    store.apply_ops(DAY, [up("h1", "## Voxmere call"), up("k1", "kiwi pricing", "h1"), up("k2", "kiwi terms", "h1", 2.0),
+                          up("h2", "## Lowmoor call", None, 2.0), up("k3", "kiwi counts", "h2"),
                           up("k0", "kiwi first", None, 0.5)], "w1")
     store.apply_ops(PAST, [up("p1", "kiwi older")], "w1")
     assert [n["block_id"] for n in search.search(ctx, "kiwi")["notes"]] == ["k0", "k1", "k2", "k3", "p1"]
@@ -117,20 +117,20 @@ def test_search_never_raises_with_odd_filters(ctx, store):
 
 def test_results_are_grouped(ctx, store):
     categories.first_run(ctx)
-    pid = add_person(ctx, "Caleb Nwosu", "Account Manager", "Quillstream", "caleb.nwosu@quillstream.example")
-    store.apply_ops(DAY, [up("h", "## @Quillstream call"), up("n", "annual invoicing confirmed", "h"),
+    pid = add_person(ctx, "Caleb Nwosu", "Account Manager", "Voxmere", "caleb.nwosu@voxmere.example")
+    store.apply_ops(DAY, [up("h", "## @Voxmere call"), up("n", "annual invoicing confirmed", "h"),
                           up("t", "[ ] send invoicing form wait:[Caleb Nwosu]", "h", 2.0)], "w1")
     res = search.search(ctx, "invoicing")
     assert [n["block_id"] for n in res["notes"]] == ["n"]                  # task blocks are not notes
     note = res["notes"][0]
-    val = store.category_id_for("Quillstream")
+    val = store.category_id_for("Voxmere")
     assert note["day"] == DAY and note["kind"] == "bullet" and note["categories"] == [val]
     assert note["eff_private"] is False and "<mark>invoicing</mark>" in note["snippet"]
     assert [t["id"] for t in res["tasks"]] == ["t"]
     assert res["tasks"][0]["status"] == "open" and "<mark>" in res["tasks"][0]["snippet"]
     by_alias = search.search(ctx, "osprey")
-    assert [c["name"] for c in by_alias["categories"]] == ["Quillstream"]
-    assert by_alias["categories"][0]["token"] == "@Quillstream"
+    assert [c["name"] for c in by_alias["categories"]] == ["Voxmere"]
+    assert by_alias["categories"][0]["token"] == "@Voxmere"
     people = search.search(ctx, "account manager")
     assert [p["id"] for p in people["people"]] == [pid]
     assert people["people"][0]["locked_fields"] == [] and people["people"][0]["active"] is True
@@ -147,9 +147,9 @@ def test_snippets_are_html_escaped(ctx, store):
 
 def test_filters(ctx, store):
     categories.first_run(ctx)
-    store.apply_ops(PAST, [up("a", "@Kestrelware renewal quote"), up("t1", "[x] renewal signed @Kestrelware", None, 2.0)], "w1")
-    store.apply_ops(DAY, [up("b", "@Quillstream renewal quote"), up("t2", "[ ] renewal follow up", None, 2.0)], "w1")
-    hy = store.category_id_for("Kestrelware")
+    store.apply_ops(PAST, [up("a", "@Lowmoor renewal quote"), up("t1", "[x] renewal signed @Lowmoor", None, 2.0)], "w1")
+    store.apply_ops(DAY, [up("b", "@Voxmere renewal quote"), up("t2", "[ ] renewal follow up", None, 2.0)], "w1")
+    hy = store.category_id_for("Lowmoor")
     assert [n["block_id"] for n in search.search(ctx, "renewal", category_id=hy)["notes"]] == ["a"]
     assert [n["block_id"] for n in search.search(ctx, "renewal", date_from="2026-11-01")["notes"]] == ["b"]
     assert [n["block_id"] for n in search.search(ctx, "renewal", date_to="2026-10-31")["notes"]] == ["a"]
@@ -189,7 +189,7 @@ def test_tags_and_dates_are_searchable_as_text(ctx, store):
 
 
 def test_people_rows_can_be_removed_and_everything_rebuilt(ctx, store):
-    pid = add_person(ctx, "Bram de Vries", "Account Executive", "Kestrelware")
+    pid = add_person(ctx, "Bram de Vries", "Account Executive", "Lowmoor")
     assert search.search(ctx, "vries")["people"][0]["id"] == pid
     with ctx.db.tx() as c:
         search.remove_person(c, pid)

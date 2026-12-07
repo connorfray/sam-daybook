@@ -91,8 +91,8 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert boot["sync"] == {"mode": "live", "global": "ok"} and boot["feed"] == {"as_of": None, "warnings": []}
     assert boot["settings"]["user_name"] == "Dana Whitlock" and "seed_v1_done" not in boot["settings"]
     names = {c["name"]: c for c in boot["categories"]}
-    assert {"Quillstream", "Kestrelware", "Mossgate", "Helpdesk"} <= set(names)
-    val, hyl, mossgate, sn = (names[n]["id"] for n in ("Quillstream", "Kestrelware", "Mossgate", "Helpdesk"))
+    assert {"Voxmere", "Lowmoor", "Mossgate", "Helpdesk"} <= set(names)
+    val, kes, mossgate, sn = (names[n]["id"] for n in ("Voxmere", "Lowmoor", "Mossgate", "Helpdesk"))
     caleb = next(p for p in boot["people"] if p["name"] == "Caleb Nwosu")
 
     # -- categories -----------------------------------------------------------
@@ -101,7 +101,7 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     topic = ok(client.post("/api/categories", json={"name": "Runehall"}))
     assert (topic["kind"], topic["source"], topic["token"]) == ("topic", "user", "@Runehall")
     assert client.post("/api/categories", json={"name": "runehall"}).status_code == 409
-    assert client.post("/api/categories", json={"name": "Osprey"}).status_code == 409     # Quillstream's alias
+    assert client.post("/api/categories", json={"name": "Osprey"}).status_code == 409     # Voxmere's alias
     assert client.post("/api/categories", json={"name": "bad [name]"}).status_code == 400
     runehall = ok(client.patch(f"/api/categories/{topic['id']}", json={"aliases": ["Runehall Workforce"], "pinned": True}))
     assert runehall["aliases"] == ["Runehall Workforce"] and runehall["pinned"] is True
@@ -119,7 +119,7 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert sn in [r["id"] for r in topics] and all(r["sync_status"] is None for r in topics)
 
     # -- a day of notes -------------------------------------------------------
-    ops = [up("h1", "## @Quillstream renewal call", pos=1.0),
+    ops = [up("h1", "## @Voxmere renewal call", pos=1.0),
            up("c1", "Rep confirmed annual invoicing in writing", "h1", 1.0),
            up("c2", "Domain allowance unchanged", "h1", 2.0),
            up("c3", "Three quotes in; the 36-month one is the anchor", "h1", 3.0),
@@ -161,10 +161,10 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert ok(client.post("/api/tasks/t1/waiting", json={"name": "Hannah Lindqvist"}))["task"]["waiting_name"] == "Hannah Lindqvist"
     back = ok(client.post("/api/tasks/t1/waiting", json={"name": "caleb nwosu"}))
     assert back["task"]["waiting_name"] == "Caleb Nwosu" and back["task"]["waiting_on"] == caleb["id"]
-    quick = ok(client.post("/api/tasks/quick", json={"text": "call AP about the invoice @kestrelware due:tomorrow"}))
-    assert quick["body"] == "[ ] call AP about the invoice @Kestrelware due:2026-11-04" and quick["day"] == DAY
+    quick = ok(client.post("/api/tasks/quick", json={"text": "call AP about the invoice @lowmoor due:tomorrow"}))
+    assert quick["body"] == "[ ] call AP about the invoice @Lowmoor due:2026-11-04" and quick["day"] == DAY
     assert client.post("/api/tasks/quick", json={"text": "  "}).status_code == 400
-    private = ok(client.post(f"/api/days/{DAY}/append", json={"body": "@Quillstream private pricing view", "private": True}))
+    private = ok(client.post(f"/api/days/{DAY}/append", json={"body": "@Voxmere private pricing view", "private": True}))
     assert private["private"] is True and private["eff_private"] is True and private["parent_id"] is None
 
     done = ok(client.post("/api/tasks/t1/status", json={"status": "done"}))
@@ -174,9 +174,9 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert radar["closed"][0]["status"] == "done" and radar["closed"][0]["closed_on"] == DAY
     assert client.post("/api/tasks/t1/status", json={"status": "finished"}).status_code == 400
 
-    # -- the Quillstream record --------------------------------------------------
+    # -- the Voxmere record --------------------------------------------------
     rec = ok(client.get(f"/api/categories/{val}/record"))
-    assert rec["category"]["name"] == "Quillstream" and rec["sync"]["category_id"] == val
+    assert rec["category"]["name"] == "Voxmere" and rec["sync"]["category_id"] == val
     assert "t1" in [t["id"] for t in rec["closed_tasks"]] and "t1" not in [t["id"] for t in rec["open_tasks"]]
     entries = rec["timeline"][0]["entries"]
     assert rec["timeline"][0]["day"] == DAY and entries[0]["block"]["id"] == "h1"
@@ -188,11 +188,11 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert client.get("/api/categories/999/record").status_code == 404
 
     note = ok(client.post(f"/api/categories/{val}/note", json={"text": "Quote came in at 3% uplift"}))
-    assert note["body"] == "@Quillstream Quote came in at 3% uplift" and note["parent_id"] is None
+    assert note["body"] == "@Voxmere Quote came in at 3% uplift" and note["parent_id"] is None
     note = ok(client.post(f"/api/categories/{val}/note", json={"text": "[ ] chase the PO due:+2"}))
-    assert note["body"] == "[ ] @Quillstream chase the PO due:2026-11-05" and note["kind"] == "task"
+    assert note["body"] == "[ ] @Voxmere chase the PO due:2026-11-05" and note["kind"] == "task"
     note = ok(client.post(f"/api/categories/{val}/note", json={"text": "Renewal call with @osprey"}))
-    assert note["body"] == "Renewal call with @Quillstream"
+    assert note["body"] == "Renewal call with @Voxmere"
     assert client.post(f"/api/categories/{val}/note", json={"text": " "}).status_code == 400
 
     # -- search, dates, history -----------------------------------------------
@@ -217,12 +217,12 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert ok(client.get("/api/feed/status"))["as_of"] == refreshed["as_of"]
     coming = ok(client.get("/api/coming-up", params={"days": 60, "past": 14}))
     by_key = {i["key"]: i for i in coming["items"]}
-    notice = by_key["tracker:quillstream#1|notice"]
+    notice = by_key["tracker:voxmere#1|notice"]
     assert notice["date"] == "2026-11-13" and val in notice["category_ids"] and notice["feed_key"] == notice["key"]
-    assert by_key["tracker:kestrelware archive#1|notice"]["past_due"] is True
+    assert by_key["tracker:lowmoor whiteboard#1|notice"]["past_due"] is True
     assert by_key[f"task:{quick['id']}"]["date"] == "2026-11-04"
     assert client.get("/api/coming-up", params={"days": "soon"}).status_code == 400
-    rows = ok(client.get("/api/feed/rows", params={"q": "quillstream"}))["rows"]
+    rows = ok(client.get("/api/feed/rows", params={"q": "voxmere"}))["rows"]
     row_key = next(r["row_key"] for r in rows if r["source"] == "tracker")
     unlinked = ok(client.post(f"/api/categories/{val}/feed-links", json={"row_key": row_key, "action": "unlink"}))
     assert row_key not in {i["row_key"] for i in unlinked["key_dates"]}
@@ -232,15 +232,15 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert client.post(f"/api/categories/{val}/feed-links",
                        json={"row_key": "tracker:nope#1", "action": "link"}).status_code == 404
     made = ok(client.post("/api/feed/make-task", json={"key": notice["feed_key"]}))
-    assert made["body"] == "[ ] Quillstream: non-renewal notice by @Quillstream due:2026-11-13" and made["day"] == DAY
+    assert made["body"] == "[ ] Voxmere: non-renewal notice by @Voxmere due:2026-11-13" and made["day"] == DAY
     assert client.post("/api/feed/make-task", json={"key": "tracker:nope#1|end"}).status_code == 404
     rec = ok(client.get(f"/api/categories/{val}/record"))
     assert rec["key_dates"] and rec["feed_as_of"] == refreshed["as_of"]
 
     vendors = {r["name"]: r for r in ok(client.get("/api/library", params={"kind": "vendor"}))["items"]}
-    assert vendors["Quillstream"]["next_date"]["date"] == "2026-11-08"          # matrix quote expiry
-    assert vendors["Quillstream"]["open_tasks"] == 2 and vendors["Quillstream"]["last_note_day"] == DAY
-    assert isinstance(vendors["Quillstream"]["sync_status"], str)
+    assert vendors["Voxmere"]["next_date"]["date"] == "2026-11-08"          # matrix quote expiry
+    assert vendors["Voxmere"]["open_tasks"] == 2 and vendors["Voxmere"]["last_note_day"] == DAY
+    assert isinstance(vendors["Voxmere"]["sync_status"], str)
     assert client.get("/api/library", params={"kind": "people"}).status_code == 400
 
     # -- people ---------------------------------------------------------------
@@ -277,24 +277,24 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert recap_path.read_text(encoding="utf-8").startswith("# Recap, Nov 2, 2026 to Nov 3, 2026")
 
     # -- vendor sync on the fake Vendors root ---------------------------------
-    notes_file = vendors_root / "Quillstream" / "Quillstream_Notes.md"
+    notes_file = vendors_root / "Voxmere" / "Voxmere_Notes.md"
     status = ok(client.get("/api/sync/status"))
-    assert status["mode"] == "live" and {"Quillstream", "Kestrelware", "Mossgate", "Runehall"} <= {v["name"] for v in status["vendors"]}
+    assert status["mode"] == "live" and {"Voxmere", "Lowmoor", "Mossgate", "Runehall"} <= {v["name"] for v in status["vendors"]}
     planned = ok(client.get("/api/sync/planned"))
     plan = {p["name"]: p for p in planned["items"]}
     assert planned["mode"] == "live" and planned["generated_at"].startswith(DAY)
-    assert plan["Quillstream"]["action"] == "create" and Path(plan["Quillstream"]["path"]).name == "Quillstream_Notes.md"
+    assert plan["Voxmere"]["action"] == "create" and Path(plan["Voxmere"]["path"]).name == "Voxmere_Notes.md"
     assert plan["Mossgate"]["action"] == "skip" and not notes_file.exists()
 
     dry = ok(client.post("/api/sync/mode", json={"mode": "dry_run"}))
     assert (dry["mode"], dry["global"]) == ("dry_run", "dry_run")
-    assert {v["name"]: v["status"] for v in dry["vendors"]}["Quillstream"] == "planned" and not notes_file.exists()
+    assert {v["name"]: v["status"] for v in dry["vendors"]}["Voxmere"] == "planned" and not notes_file.exists()
     refused = client.post(f"/api/sync/{val}/overwrite")
     assert refused.status_code == 403 and "Live" in refused.json()["error"]
     live = ok(client.post("/api/sync/mode", json={"mode": "live"}))
-    assert {v["name"]: v["status"] for v in live["vendors"]}["Quillstream"] == "ok"
+    assert {v["name"]: v["status"] for v in live["vendors"]}["Voxmere"] == "ok"
     text = notes_file.read_text(encoding="utf-8")
-    assert text.startswith("# Quillstream notes") and "Rep confirmed annual invoicing in writing" in text
+    assert text.startswith("# Voxmere notes") and "Rep confirmed annual invoicing in writing" in text
     assert "private pricing" not in text and not (vendors_root / "Mossgate (Talmere)" / "Mossgate_Notes.md").exists()
     notes_file.write_text(text + "\nHand edit\n", encoding="utf-8")
     assert ok(client.post(f"/api/sync/{val}/resume"))["status"] == "paused_edited"
@@ -310,11 +310,11 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     opened = []
     monkeypatch.setattr(os, "startfile", lambda path: opened.append(path), raising=False)
     sneaky = {"target": "folder", "category_id": val, "path": r"C:\Windows", "folder_path": r"C:\Windows"}
-    assert same(ok(client.post("/api/open", json=sneaky))["path"], vendors_root / "Quillstream")
+    assert same(ok(client.post("/api/open", json=sneaky))["path"], vendors_root / "Voxmere")
     ok(client.post("/api/open", json={"target": "notes_file", "category_id": val}))
     for target in ("mirror", "logs", "data"):
         ok(client.post("/api/open", json={"target": target}))
-    expected = [vendors_root / "Quillstream", notes_file, mirror_root, ctx.profile.logs_dir, ctx.profile.data_dir]
+    expected = [vendors_root / "Voxmere", notes_file, mirror_root, ctx.profile.logs_dir, ctx.profile.data_dir]
     assert len(opened) == len(expected) and all(same(a, b) for a, b in zip(opened, expected))
     for body, code in (({"target": r"C:\Windows\System32\cmd.exe"}, 400), ({"target": "file", "path": str(notes_file)}, 400),
                        ({"path": str(notes_file)}, 400), ({"target": "folder"}, 400),
@@ -338,7 +338,7 @@ def test_scenario_calls_every_endpoint(client, ctx, seen, monkeypatch, tmp_path)
     assert changed["settings"]["vendors_root"] == str(new_root) and changed["settings"]["sync_mode"] == "dry_run"
     assert changed["restart_required"] == []
     after = {c["name"]: c for c in ok(client.get("/api/categories"))["items"]}
-    assert after["Tessaly"]["kind"] == "vendor" and after["Quillstream"]["folder_missing"] is True
+    assert after["Tessaly"]["kind"] == "vendor" and after["Voxmere"]["folder_missing"] is True
 
     # -- recently deleted ---------------------------------------------------------
     c3 = next(b for b in ok(client.get(f"/api/days/{DAY}"))["blocks"] if b["id"] == "c3")
@@ -386,7 +386,7 @@ def test_errors_map_to_status_codes(client, ctx, monkeypatch):
     error_of(client.post("/api/people", json={"name": "pat jones"}), 409)               # people.NameTaken
     categories.rescan_vendors(ctx)
     ctx.settings.set("sync_mode", "dry_run")
-    val = next(c["id"] for c in categories.list_categories(ctx) if c["name"] == "Quillstream")
+    val = next(c["id"] for c in categories.list_categories(ctx) if c["name"] == "Voxmere")
     error_of(client.post(f"/api/sync/{val}/overwrite"), 403)                             # PermissionError
     assert error_of(client.get("/api/nothing"), 404) == "Not found"
     assert error_of(client.delete("/api/ping"), 405) == "Method not allowed"
@@ -679,7 +679,7 @@ def test_settings_values_are_checked(client, ctx, monkeypatch, caplog):
                  {"hidden_folders": {"a": 1}}, {"user_name": "  "}, {"servicenow_base_url": "larkfield.service-now.example"},
                  {"mirror_root": 5}, {"vendors_root": "Vendors"}, {"tracker_path": "C:tracker.xlsx"},
                  {"day_template": "x" * 20001}, {"feed_state": {}}, {"seed_v1_done": False},
-                 {"people_former_names": {}}, {"mirror_root": str(Path(ctx.settings.get("vendors_root")) / "Quillstream")}):
+                 {"people_former_names": {}}, {"mirror_root": str(Path(ctx.settings.get("vendors_root")) / "Voxmere")}):
         error_of(client.patch("/api/settings", json=body), 400)
     assert ctx.settings.get("theme") == "system" and not ctx.settings.is_stored("seed_v1_done")
 
@@ -772,9 +772,9 @@ def test_open_errors_say_how_to_fix(client, ctx, monkeypatch):
     ctx.settings.set("mirror_root", "")
     message = error_of(client.post("/api/open", json={"target": "mirror"}), 404)
     assert message == "No folder for Claude is set. Pick one in Settings, Paths."
-    lowmoor = ok(client.post("/api/categories", json={"name": "Lowmoor", "kind": "vendor"}))
-    message = error_of(client.post("/api/open", json={"target": "folder", "category_id": lowmoor["id"]}), 404)
-    assert message == "Lowmoor has no vendor folder. Use Remap folder on its page to link one."
+    quartzline = ok(client.post("/api/categories", json={"name": "Quartzline", "kind": "vendor"}))
+    message = error_of(client.post("/api/open", json={"target": "folder", "category_id": quartzline["id"]}), 404)
+    assert message == "Quartzline has no vendor folder. Use Remap folder on its page to link one."
 
     def refused(path):
         raise PermissionError(13, "Access is denied")
@@ -785,7 +785,7 @@ def test_open_errors_say_how_to_fix(client, ctx, monkeypatch):
 
 
 def test_a_vendor_can_be_made_without_a_folder(client):
-    cat = client.post("/api/categories", json={"name": "Lowmoor", "kind": "vendor"}).json()
+    cat = client.post("/api/categories", json={"name": "Quartzline", "kind": "vendor"}).json()
     assert cat["kind"] == "vendor" and cat["folder_path"] is None
 
 
@@ -793,7 +793,7 @@ def test_a_vendor_with_a_folder_cannot_become_a_topic(client):
     """PATCH kind: a topic becomes a vendor, a vendor with no folder goes back to topic, and a vendor with a folder
     stays a vendor (the answer says to hide it instead); anything else is refused."""
     ok(client.post("/api/categories/rescan"))
-    val = next(c for c in ok(client.get("/api/categories"))["items"] if c["name"] == "Quillstream")
+    val = next(c for c in ok(client.get("/api/categories"))["items"] if c["name"] == "Voxmere")
     assert val["kind"] == "vendor" and val["folder_path"]
     message = error_of(client.patch(f"/api/categories/{val['id']}", json={"kind": "topic"}), 400)
     assert message == "A vendor with a folder stays a vendor. Hide it instead."

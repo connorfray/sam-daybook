@@ -1,6 +1,6 @@
 """Build or reset the acceptance profile folder, <app>\\_acceptance.
 
-Creates a fake Vendors root (Quillstream, Kestrelware, Mossgate (Talmere)) and test copies of
+Creates a fake Vendors root (Voxmere, Lowmoor, Mossgate (Talmere)) and test copies of
 the tracker, contract matrix, and people seed with tests/builders.py. Nothing
 outside _acceptance is read or written.
 

@@ -164,7 +164,7 @@ def _category_index(conn) -> Dict[str, Tuple[int, str]]:
 
 
 def _resolve_category(index: Dict[str, Tuple[int, str]], value: str) -> Optional[int]:
-    """Token value -> category id, with the possessive fallback ("Quillstream's")."""
+    """Token value -> category id, with the possessive fallback ("Voxmere's")."""
     def lookup(v: str) -> Optional[str]:
         hit = index.get(name_key(v))
         return hit[1] if hit else None

@@ -64,7 +64,7 @@ def test_body_normalized_on_save(ctx, store, cats):
     with ctx.db.tx() as c:
         c.execute("INSERT INTO people(name, created_at, updated_at) VALUES('Caleb Nwosu', ?, ?)", (now, now))
     res = store.apply_ops(DAY, [up("a", "[X] call @osprey due:fri wait:[caleb nwosu]")], "w1")
-    assert res["blocks"][0]["body"] == "[x] call @Quillstream due:2026-11-06 wait:[Caleb Nwosu]"
+    assert res["blocks"][0]["body"] == "[x] call @Voxmere due:2026-11-06 wait:[Caleb Nwosu]"
 
 
 def test_unchanged_write_is_skipped(store, changes):
@@ -124,14 +124,14 @@ def test_half_an_emoji_never_fails_a_batch(ctx, store):
 def test_changes_are_published_after_commit(ctx, store, cats):
     seen = []
     ctx.events.subscribe(lambda ch: seen.append(ctx.db.in_tx))
-    store.apply_ops(PAST, [up("t", "[ ] task @Quillstream")], "w1")
+    store.apply_ops(PAST, [up("t", "[ ] task @Voxmere")], "w1")
     store.append_block(DAY, "appended")
     store.set_task_status("t", "done")
     store.add_task_update("t")
     b = store.get_block("t")
     store.apply_ops(PAST, [delete("t", base=b["updated_at"])], "w1")
     store.restore_block("t")
-    categories.update_category(ctx, cats["Quillstream"], {"name": "Quillstream Corp"})
+    categories.update_category(ctx, cats["Voxmere"], {"name": "Voxmere Corp"})
     categories.create_category(ctx, "Tessaly")
     assert len(seen) >= 8 and not any(seen)
 
@@ -425,13 +425,13 @@ def test_days_rows_follow_live_blocks(ctx, store):
 
 
 def test_change_lists_categories_before_and_after(store, cats, changes):
-    store.apply_ops(DAY, [up("a", "@Quillstream quote in")], "w1")
+    store.apply_ops(DAY, [up("a", "@Voxmere quote in")], "w1")
     changes.clear()
-    store.apply_ops(DAY, [up("a", "@Kestrelware quote in", base="x")], "w1")
+    store.apply_ops(DAY, [up("a", "@Lowmoor quote in", base="x")], "w1")
     assert len(changes) == 1
     ch = changes[0]
     assert ch.days == {DAY}
-    assert ch.category_ids == {cats["Quillstream"], cats["Kestrelware"]}
+    assert ch.category_ids == {cats["Voxmere"], cats["Lowmoor"]}
     assert ch.tasks is False
 
 
@@ -443,9 +443,9 @@ def test_response_counts_are_for_now(store):
 
 def test_append_block_top_level_and_child(store, cats):
     store.apply_ops(DAY, [up("a", "first", None, 3.0), up("p", "parent", None, 4.0), up("c", "kid", "p", 9.0)], "w1")
-    top = store.append_block(DAY, "note on @quillstream")
+    top = store.append_block(DAY, "note on @voxmere")
     assert top["parent_id"] is None and top["position"] == 5.0
-    assert top["body"] == "note on @Quillstream"
+    assert top["body"] == "note on @Voxmere"
     child = store.append_block(DAY, "another kid", parent_id="p")
     assert child["parent_id"] == "p" and child["position"] == 10.0
     first = store.append_block(PAST, "empty day")
@@ -500,14 +500,14 @@ def test_day_outline_forest_and_private(store):
 
 
 def test_category_content_timeline_tasks_and_privacy(clock, store, cats):
-    val = cats["Quillstream"]
-    store.apply_ops(PAST, [up("h", "## @Quillstream call", None, 1.0), up("n1", "annual invoicing", "h", 1.0),
+    val = cats["Voxmere"]
+    store.apply_ops(PAST, [up("h", "## @Voxmere call", None, 1.0), up("n1", "annual invoicing", "h", 1.0),
                            up("p1", "pricing secret", "h", 2.0, private=True), up("p2", "under secret", "p1"),
                            up("t1", "[ ] send form due:2026-11-06", "h", 3.0),
                            up("x", "unrelated", None, 2.0), up("s", "## Side", None, 3.0),
-                           up("deep", "nested @quillstream mention", "s"),
-                           up("t2", "[x] confirm scope @Quillstream", None, 4.0),
-                           up("t3", "[ ] private ask @Quillstream", None, 5.0, private=True)], "w1")
+                           up("deep", "nested @voxmere mention", "s"),
+                           up("t2", "[x] confirm scope @Voxmere", None, 4.0),
+                           up("t3", "[ ] private ask @Voxmere", None, 5.0, private=True)], "w1")
     upd = store.add_task_update("t1")
     store.apply_ops(DAY, [up(upd["id"], "rep confirmed", base=upd["updated_at"], task_ref="t1",
                              position=upd["position"]), up("u1", "domain allowance", upd["id"])], "w1")
@@ -521,7 +521,7 @@ def test_category_content_timeline_tasks_and_privacy(clock, store, cats):
     assert [e["block"]["id"] for e in past[0]["children"]] == ["n1", "p1", "t1"]
     assert {t["id"] for t in full["open_tasks"]} == {"t1", "t3"}
     assert [t["id"] for t in full["closed_tasks"]] == ["t2"]
-    assert full["category"]["name"] == "Quillstream" and full["last_change"]
+    assert full["category"]["name"] == "Voxmere" and full["last_change"]
 
     public = store.category_content(val, include_private=False, closed_within_days=90)
     past = public["timeline"][1]["entries"]
@@ -535,13 +535,13 @@ def test_category_content_timeline_tasks_and_privacy(clock, store, cats):
 
 
 def test_library_rows(store, cats):
-    store.apply_ops(PAST, [up("a", "@Kestrelware population basis"), up("t", "[ ] pull counts @Kestrelware", None, 2.0)], "w1")
-    store.apply_ops(DAY, [up("b", "@Kestrelware follow up")], "w1")
+    store.apply_ops(PAST, [up("a", "@Lowmoor population basis"), up("t", "[ ] pull counts @Lowmoor", None, 2.0)], "w1")
+    store.apply_ops(DAY, [up("b", "@Lowmoor follow up")], "w1")
     rows = {r["name"]: r for r in store.library("vendor")}
-    assert set(rows) == {"Kestrelware", "Mossgate", "Quillstream"}
-    assert rows["Kestrelware"]["open_tasks"] == 1 and rows["Kestrelware"]["last_note_day"] == DAY
-    assert rows["Quillstream"]["open_tasks"] == 0 and rows["Quillstream"]["last_note_day"] is None
-    assert set(rows["Kestrelware"]) == {"id", "name", "kind", "aliases", "color", "pinned", "hidden",
+    assert set(rows) == {"Lowmoor", "Mossgate", "Voxmere"}
+    assert rows["Lowmoor"]["open_tasks"] == 1 and rows["Lowmoor"]["last_note_day"] == DAY
+    assert rows["Voxmere"]["open_tasks"] == 0 and rows["Voxmere"]["last_note_day"] is None
+    assert set(rows["Lowmoor"]) == {"id", "name", "kind", "aliases", "color", "pinned", "hidden",
                                    "folder_missing", "open_tasks", "last_note_day"}
     assert "Helpdesk" in {r["name"] for r in store.library("topic")}
     with pytest.raises(ValueError):
@@ -550,8 +550,8 @@ def test_library_rows(store, cats):
 
 def test_lookups(ctx, store, cats):
     look = store.category_lookup()
-    assert look("osprey") == "Quillstream" and look("TALMERE") == "Mossgate" and look("nope") is None
-    assert store.category_id_for("Quillstream's") == cats["Quillstream"]
+    assert look("osprey") == "Voxmere" and look("TALMERE") == "Mossgate" and look("nope") is None
+    assert store.category_id_for("Voxmere's") == cats["Voxmere"]
     assert store.category_id_for("Nobody") is None
     now = dates.now_iso()
     with ctx.db.tx() as c:
@@ -560,10 +560,10 @@ def test_lookups(ctx, store, cats):
 
 
 def test_recompute_all_rebuilds_derived_state(ctx, store, cats):
-    store.apply_ops(DAY, [up("a", "@Quillstream note"), up("b", "child", "a")], "w1")
+    store.apply_ops(DAY, [up("a", "@Voxmere note"), up("b", "child", "a")], "w1")
     with ctx.db.tx() as c:
         c.execute("DELETE FROM block_categories")
         c.execute("DELETE FROM search_fts")
     store.recompute_all()
-    assert store.get_block("b")["categories"] == [{"id": cats["Quillstream"], "inherited": True}]
+    assert store.get_block("b")["categories"] == [{"id": cats["Voxmere"], "inherited": True}]
     assert search.search(ctx, "child")["notes"][0]["block_id"] == "b"

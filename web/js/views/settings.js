@@ -96,7 +96,7 @@ const PATH_FIELDS = [
   },
   {
     key: "vendors_root", source: "vendors", name: "the Vendors folder", label: "Vendors folder (optional)",
-    help: "A folder with one subfolder per vendor, like Vendors\\Quillstream. Changing it puts vendor notes files in Dry run.",
+    help: "A folder with one subfolder per vendor, like Vendors\\Voxmere. Changing it puts vendor notes files in Dry run.",
   },
   {
     key: "tracker_path", source: "tracker", name: "the renewals tracker", label: "Renewals tracker (optional)",
@@ -853,7 +853,7 @@ export async function mount(el) {
       return h(
         "div",
         { class: "set-explain" },
-        h("p", { text: "Live sync keeps one notes file current in each vendor folder, named like Quillstream_Notes.md, so you and Claude can read your notes beside the contracts." }),
+        h("p", { text: "Live sync keeps one notes file current in each vendor folder, named like Voxmere_Notes.md, so you and Claude can read your notes beside the contracts." }),
         h(
           "ul",
           {},
@@ -871,7 +871,7 @@ export async function mount(el) {
 
     const refresh = iconButton("refresh-cw", "Refresh planned writes", () => loadPlanned(), { small: true });
 
-    /** Where a notes file goes: its path under the Vendors folder (Quillstream\Quillstream_Notes.md), else in full. */
+    /** Where a notes file goes: its path under the Vendors folder (Voxmere\Voxmere_Notes.md), else in full. */
     function shownPath(path) {
       const p = String(path || "");
       const root = String(S.vendors_root || "").replace(/[\\/]+$/, "");

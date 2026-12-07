@@ -21,7 +21,7 @@ Tokens (anywhere after the prefix; mirrored exactly in web/js/tokens.js):
     with a letter or digit ("@B&K", "@T-Works", "@Tide.io"). A category token
     must not follow a letter, digit, "_", "@", or "." (so e-mail addresses are not
     tags). Keywords "wait:" and "due:" are case-insensitive. Tokens inside URLs
-    and `code` spans are ignored. A possessive "@Quillstream's" resolves as Quillstream.
+    and `code` spans are ignored. A possessive "@Voxmere's" resolves as Voxmere.
 """
 from __future__ import annotations
 
@@ -152,7 +152,7 @@ def is_word_name(name: str) -> bool:
 
 
 def format_category_token(name: str) -> str:
-    """'Quillstream' -> '@Quillstream'; 'Cloud suite rollout' -> '@[Cloud suite rollout]'."""
+    """'Voxmere' -> '@Voxmere'; 'Cloud suite rollout' -> '@[Cloud suite rollout]'."""
     return "@" + name if is_word_name(name) else "@[" + name + "]"
 
 
@@ -171,8 +171,8 @@ def resolve_category_value(value: str, lookup: Callable[[str], Optional[str]]) -
     """Resolve a category token value to (canonical name, leftover suffix).
 
     lookup(name) returns the canonical name for a name or alias (case-insensitive)
-    or None. A possessive "Quillstream's" that does not resolve falls back to
-    "Quillstream" and returns the suffix "'s" so callers keep it as plain text.
+    or None. A possessive "Voxmere's" that does not resolve falls back to
+    "Voxmere" and returns the suffix "'s" so callers keep it as plain text.
     """
     canonical = lookup(value)
     if canonical:

@@ -42,7 +42,7 @@ def seed_path(ctx) -> Path:
 
 @pytest.fixture
 def vendors(ctx):
-    """Map the fake vendor folders (Quillstream, Kestrelware, Mossgate (Talmere)); name -> category id."""
+    """Map the fake vendor folders (Voxmere, Lowmoor, Mossgate (Talmere)); name -> category id."""
     categories.rescan_vendors(ctx)
     return {c["name"]: c["id"] for c in categories.list_categories(ctx)}
 
@@ -64,12 +64,12 @@ def test_core_table_rows_become_people():
                                          "Tomas Reyes", "Elena Brandt", "Rosa Mendel"]
     assert all(r["side"] == "Internal" and r["source"] == "core_md" for r in rows)
     assert all(r["org"] is None and r["email"] is None and r["vendor_category_id"] is None for r in rows)
-    raman, amara, greg = rows[:3]
+    raman, amara, person = rows[:3]
     # single-name rows: role is the text before the first ';', notes the whole cell
     assert raman["role"] == "Senior Sourcing Manager, Procurement"
     assert raman["notes"] == "Senior Sourcing Manager, Procurement; signatory on most SAM instruments"
     assert (amara["role"], amara["notes"]) == ("Director, IT Operations", "Director, IT Operations; Dana's manager")
-    assert greg["role"] == "Email platform"
+    assert person["role"] == "Email platform"
     # multi-name rows split on ',' and ';': role blank, the row text in notes
     for r in rows[3:5]:
         assert r["role"] is None and r["notes"] == "Ingrid Solheim, Tomas Reyes: Procurement buyers and request owners"
@@ -117,41 +117,41 @@ def test_contacts_come_from_the_matrix_and_link_to_vendors(ctx, vendors):
     found = {r["name"]: r for r in people.read_contacts(ctx)}
     assert set(found) == {"Caleb Nwosu", "Hannah Lindqvist", "Bram de Vries", "Marcus Oyelaran", "Corvane orders and billing"}
     caleb = found["Caleb Nwosu"]
-    assert caleb["vendor_category_id"] == vendors["Quillstream"]
-    assert (caleb["org"], caleb["side"], caleb["email"]) == ("Quillstream", "Vendor", "caleb.nwosu@quillstream.example")
+    assert caleb["vendor_category_id"] == vendors["Voxmere"]
+    assert (caleb["org"], caleb["side"], caleb["email"]) == ("Voxmere", "Vendor", "caleb.nwosu@voxmere.example")
     assert caleb["role"] == "Account Manager, issued the three renewal quotes"
-    assert caleb["notes"] == "Seen Aug 19, 2026 in Re Fw Larkfield Quillstream Renewal.eml"
+    assert caleb["notes"] == "Seen Aug 19, 2026 in Re Fw Larkfield Voxmere Renewal.eml"
     assert caleb["source"] == "matrix_contacts"
-    assert found["Bram de Vries"]["vendor_category_id"] == vendors["Kestrelware"]
+    assert found["Bram de Vries"]["vendor_category_id"] == vendors["Lowmoor"]
     ed = found["Corvane orders and billing"]                           # one mailbox, not split on "and"
     assert (ed["side"], ed["org"], ed["vendor_category_id"]) == ("Reseller", "Mossgate", vendors["Mossgate"])
-    greg = found["Marcus Oyelaran"]                    # the sheet's older name for the internal side: no vendor as org
-    assert (greg["side"], greg["org"], greg["vendor_category_id"]) == ("Internal", None, vendors["Quillstream"])
+    person = found["Marcus Oyelaran"]                    # the sheet's older name for the internal side: no vendor as org
+    assert (person["side"], person["org"], person["vendor_category_id"]) == ("Internal", None, vendors["Voxmere"])
 
 
 def test_contact_rows_split_only_when_they_clearly_list_people(ctx, vendors):
     rows = [
-        ["Quillstream", "Ann Lee; Bo Chen", "Account team", "ann@quillstream.example; bo@quillstream.example", "Vendor",
+        ["Voxmere", "Ann Lee; Bo Chen", "Account team", "ann@voxmere.example; bo@voxmere.example", "Vendor",
          datetime(2026, 10, 30), "thread.eml"],
-        ["Kestrelware", "Kestrelware support desk;", "Support mailbox", "support@kestrelware.example", "vendor", None, None],
-        ["Kestrelware", "Cy Dee; Eve Fox", None, "team@kestrelware.example", "Partner", "sometime", None],
+        ["Lowmoor", "Lowmoor support desk;", "Support mailbox", "support@lowmoor.example", "vendor", None, None],
+        ["Lowmoor", "Cy Dee; Eve Fox", None, "team@lowmoor.example", "Partner", "sometime", None],
         ["Unknown Co", "  ", "nobody", None, None, None, None],
     ]
     builders.make_matrix(matrix_path(ctx), [], rows)
     found = {r["name"]: r for r in people.read_contacts(ctx)}
-    assert set(found) == {"Ann Lee", "Bo Chen", "Kestrelware support desk", "Cy Dee", "Eve Fox"}
+    assert set(found) == {"Ann Lee", "Bo Chen", "Lowmoor support desk", "Cy Dee", "Eve Fox"}
     ann, bo = found["Ann Lee"], found["Bo Chen"]
     assert ann["role"] is None and bo["role"] is None
-    assert (ann["email"], bo["email"]) == ("ann@quillstream.example", "bo@quillstream.example")
-    assert ann["notes"] == bo["notes"] == ("Ann Lee; Bo Chen: Account team, ann@quillstream.example; bo@quillstream.example."
+    assert (ann["email"], bo["email"]) == ("ann@voxmere.example", "bo@voxmere.example")
+    assert ann["notes"] == bo["notes"] == ("Ann Lee; Bo Chen: Account team, ann@voxmere.example; bo@voxmere.example."
                                            " Seen Oct 30, 2026 in thread.eml")
-    assert (ann["org"], ann["vendor_category_id"]) == ("Quillstream", vendors["Quillstream"])
-    desk = found["Kestrelware support desk"]
+    assert (ann["org"], ann["vendor_category_id"]) == ("Voxmere", vendors["Voxmere"])
+    desk = found["Lowmoor support desk"]
     assert (desk["side"], desk["role"], desk["email"], desk["notes"]) == (
-        "Vendor", "Support mailbox", "support@kestrelware.example", None)
+        "Vendor", "Support mailbox", "support@lowmoor.example", None)
     cy = found["Cy Dee"]                     # one shared address for two people: kept in notes only
     assert cy["email"] is None and cy["side"] is None
-    assert cy["notes"] == "Cy Dee; Eve Fox: team@kestrelware.example. Seen sometime"
+    assert cy["notes"] == "Cy Dee; Eve Fox: team@lowmoor.example. Seen sometime"
 
 
 def test_seed_reads_a_copy_and_leaves_the_sources_untouched(ctx, monkeypatch):
@@ -188,12 +188,12 @@ def test_first_seed_adds_both_sources_and_dedupes_a_person_in_both(ctx, store, v
     everyone = {p["name"]: p for p in people.list_people(ctx)}
     assert len(everyone) == 11
     assert [n for n in everyone if name_key(n) == "marcus oyelaran"] == ["Marcus Oyelaran"]
-    greg = everyone["Marcus Oyelaran"]
+    person = everyone["Marcus Oyelaran"]
     # the core md record is kept; the matrix fills its empty fields
-    assert (greg["role"], greg["side"], greg["source"]) == ("Email platform", "Internal", "core_md")
-    assert greg["notes"] == "Email platform; Quillstream deciding stakeholder; Cinderpath sizing"
-    assert greg["email"] == "marcus.oyelaran@larkfield.example" and greg["vendor_category_id"] == vendors["Quillstream"]
-    assert greg["org"] is None and greg["locked_fields"] == []
+    assert (person["role"], person["side"], person["source"]) == ("Email platform", "Internal", "core_md")
+    assert person["notes"] == "Email platform; Voxmere deciding stakeholder; Cinderpath sizing"
+    assert person["email"] == "marcus.oyelaran@larkfield.example" and person["vendor_category_id"] == vendors["Voxmere"]
+    assert person["org"] is None and person["locked_fields"] == []
     assert everyone["Caleb Nwosu"]["source"] == "matrix_contacts"
     assert store.get_block("t")["task"]["waiting_on"] == everyone["Bram de Vries"]["id"]   # tasks relink
     assert [p["name"] for p in search.search(ctx, "account manager")["people"]] == ["Caleb Nwosu"]
@@ -204,23 +204,23 @@ def test_first_seed_adds_both_sources_and_dedupes_a_person_in_both(ctx, store, v
 
 
 def test_existing_people_only_get_their_empty_fields_filled(ctx, vendors):
-    mel = people.create_person(ctx, {"name": "hannah lindqvist", "role": "CSM"}, source="inline")
+    hannah = people.create_person(ctx, {"name": "hannah lindqvist", "role": "CSM"}, source="inline")
     res = people.seed(ctx)
     assert (res["added"], res["updated"], res["skipped"]) == (10, 2, 0)
-    after = people.get_person(ctx, mel["id"])
+    after = people.get_person(ctx, hannah["id"])
     assert (after["name"], after["role"], after["source"]) == ("hannah lindqvist", "CSM", "inline")
-    assert after["email"] == "hannah.lindqvist@quillstream.example" and after["vendor_category_id"] == vendors["Quillstream"]
-    assert (after["org"], after["side"]) == ("Quillstream", "Vendor")
-    assert after["notes"] == "Seen Aug 12, 2026 in Re Fw Larkfield Quillstream Renewal.eml"
+    assert after["email"] == "hannah.lindqvist@voxmere.example" and after["vendor_category_id"] == vendors["Voxmere"]
+    assert (after["org"], after["side"]) == ("Voxmere", "Vendor")
+    assert after["notes"] == "Seen Aug 12, 2026 in Re Fw Larkfield Voxmere Renewal.eml"
 
 
 def test_manual_edits_are_locked_and_never_overwritten_by_a_refresh(ctx, vendors):
     people.seed(ctx)
     caleb = people.find_by_name(ctx, "CALEB NWOSU")
     edited = people.update_person(ctx, caleb["id"], {
-        "role": "Renewals rep", "email": "  ", "org": "Quillstream", "side": "vendor", "id": 999, "source": "x"})
+        "role": "Renewals rep", "email": "  ", "org": "Voxmere", "side": "vendor", "id": 999, "source": "x"})
     assert edited["role"] == "Renewals rep" and edited["email"] is None
-    assert (edited["org"], edited["side"], edited["source"]) == ("Quillstream", "Vendor", "matrix_contacts")
+    assert (edited["org"], edited["side"], edited["source"]) == ("Voxmere", "Vendor", "matrix_contacts")
     assert sorted(edited["locked_fields"]) == ["email", "role"]    # values that did not change are not locked
     res = people.seed(ctx)
     assert (res["added"], res["updated"]) == (0, 0)
@@ -250,8 +250,8 @@ def test_missing_seed_file_warns_and_contacts_still_load(ctx, vendors):
     res = people.seed(ctx)
     assert res["warnings"] == ["People file not found: People_File_TEST.md. Check it in Settings, Paths."]
     assert (res["added"], res["updated"]) == (5, 0)
-    greg = people.find_by_name(ctx, "marcus oyelaran")
-    assert (greg["source"], greg["role"]) == ("matrix_contacts", "Quillstream deciding stakeholder")
+    person = people.find_by_name(ctx, "marcus oyelaran")
+    assert (person["source"], person["role"]) == ("matrix_contacts", "Voxmere deciding stakeholder")
     seed_path(ctx).write_text("# Notes\n\n## 4. People\n\nNo table yet.\n", encoding="utf-8")
     res = people.seed(ctx)
     assert res["warnings"] == ["No people table found in People_File_TEST.md. The app reads a Markdown "
@@ -396,14 +396,14 @@ def test_the_people_file_and_the_matrix_put_colleagues_on_the_internal_side(ctx,
     assert {r["side"] for r in people.parse_people_table(builders.CORE_MD)} == {"Internal"}
     ctx.settings.set("organization_name", "Acme Health")
     builders.make_matrix(matrix_path(ctx), [], [
-        ["Quillstream", "Ann Lee", "Buyer", None, "Acme Health", None, None],
-        ["Quillstream", "Bo Chen", "Buyer", None, "Customer", None, None],
-        ["Quillstream", "Cy Dee", "Rep", None, "Vendor", None, None],
-        ["Quillstream", "Di Eng", "Rep", None, "Partner", None, None],
+        ["Voxmere", "Ann Lee", "Buyer", None, "Acme Health", None, None],
+        ["Voxmere", "Bo Chen", "Buyer", None, "Customer", None, None],
+        ["Voxmere", "Cy Dee", "Rep", None, "Vendor", None, None],
+        ["Voxmere", "Di Eng", "Rep", None, "Partner", None, None],
     ])
     found = {r["name"]: r for r in people.read_contacts(ctx)}
     assert [(found[n]["side"], found[n]["org"]) for n in ("Ann Lee", "Bo Chen", "Cy Dee", "Di Eng")] == [
-        ("Internal", None), ("Internal", None), ("Vendor", "Quillstream"), (None, "Quillstream")]
+        ("Internal", None), ("Internal", None), ("Vendor", "Voxmere"), (None, "Voxmere")]
     people.seed(ctx)
     assert {stored_side(ctx, people.find_by_name(ctx, n)["id"]) for n in ("Ann Lee", "Bo Chen", "Amara Diallo")} == {
         "Internal"}
@@ -425,9 +425,9 @@ def test_create_person_checks_and_cleans_input(ctx, vendors, changes):
     with pytest.raises(ValueError):
         people.create_person(ctx, {"name": "Bo"}, source="robot")
     bo = people.create_person(ctx, {"name": "  Bo   Chen ", "side": "reseller", "email": " bo@corvane.example ",
-                                    "vendor_category_id": str(vendors["Kestrelware"]), "notes": "  line one\nline two "})
+                                    "vendor_category_id": str(vendors["Lowmoor"]), "notes": "  line one\nline two "})
     assert bo == {"id": bo["id"], "name": "Bo Chen", "role": None, "org": None, "side": "Reseller",
-                  "email": "bo@corvane.example", "vendor_category_id": vendors["Kestrelware"], "active": True,
+                  "email": "bo@corvane.example", "vendor_category_id": vendors["Lowmoor"], "active": True,
                   "notes": "line one\nline two", "source": "manual", "locked_fields": []}
     assert changes[-1].people is True
     with pytest.raises(people.NameTaken):
@@ -445,34 +445,34 @@ def test_creating_a_person_links_tasks_already_waiting_on_that_name(ctx, store):
 
 
 def test_rename_rewrites_wait_tokens_and_relinks_tasks(ctx, store, changes):
-    greg = people.create_person(ctx, {"name": "Priya Raman", "role": "Buyer"})
+    person = people.create_person(ctx, {"name": "Priya Raman", "role": "Buyer"})
     store.apply_ops(DAY, [up("t", "[ ] sign the PO wait:[Priya Raman]"),
                           up("n", "talked to wait:[priya raman] today", pos=2.0),
                           up("u", "[ ] countersign wait:[Priyanka Raman]", pos=3.0),
                           up("x", "note to delete wait:[Priya Raman]", pos=4.0)], "w1")
     delete(store, "x")
     assert store.get_block("n")["body"] == "talked to wait:[Priya Raman] today"   # canonical on save
-    assert store.get_block("t")["task"]["waiting_on"] == greg["id"]
+    assert store.get_block("t")["task"]["waiting_on"] == person["id"]
     assert store.get_block("u")["task"]["waiting_on"] is None
     changes.clear()
-    renamed = people.update_person(ctx, greg["id"], {"name": "Priyanka Raman"})
+    renamed = people.update_person(ctx, person["id"], {"name": "Priyanka Raman"})
     assert renamed["name"] == "Priyanka Raman" and renamed["locked_fields"] == ["name"]
     assert store.get_block("t")["body"] == "[ ] sign the PO wait:[Priyanka Raman]"
     assert store.get_block("n")["body"] == "talked to wait:[Priyanka Raman] today"
     assert store.get_block("x")["body"] == "note to delete wait:[Priyanka Raman]"  # deleted blocks too
     for bid in ("t", "u"):
         task = store.get_block(bid)["task"]
-        assert (task["waiting_name"], task["waiting_on"]) == ("Priyanka Raman", greg["id"])
+        assert (task["waiting_name"], task["waiting_on"]) == ("Priyanka Raman", person["id"])
     assert people.find_by_name(ctx, "priya raman") is None
-    assert people.find_by_name(ctx, "PRIYANKA RAMAN")["id"] == greg["id"]
-    assert [p["id"] for p in search.search(ctx, "priyanka")["people"]] == [greg["id"]]
+    assert people.find_by_name(ctx, "PRIYANKA RAMAN")["id"] == person["id"]
+    assert [p["id"] for p in search.search(ctx, "priyanka")["people"]] == [person["id"]]
     assert any(c.people for c in changes) and any(DAY in c.days for c in changes)
     people.create_person(ctx, {"name": "AP"})
     with pytest.raises(people.NameTaken):
-        people.update_person(ctx, greg["id"], {"name": "ap"})
-    assert people.update_person(ctx, greg["id"], {"name": "priyanka raman"})["name"] == "priyanka raman"
+        people.update_person(ctx, person["id"], {"name": "ap"})
+    assert people.update_person(ctx, person["id"], {"name": "priyanka raman"})["name"] == "priyanka raman"
     assert store.get_block("t")["body"] == "[ ] sign the PO wait:[priyanka raman]"
-    assert store.get_block("t")["task"]["waiting_on"] == greg["id"]
+    assert store.get_block("t")["task"]["waiting_on"] == person["id"]
 
 
 def test_inactive_people_sort_last(ctx):
@@ -489,22 +489,22 @@ def test_inactive_people_sort_last(ctx):
 
 
 def test_lookups_and_errors(ctx, changes):
-    greg = people.create_person(ctx, {"name": "Priya Raman"})
-    assert people.get_person(ctx, greg["id"]) == greg == people.get_person(ctx, str(greg["id"]))
+    person = people.create_person(ctx, {"name": "Priya Raman"})
+    assert people.get_person(ctx, person["id"]) == person == people.get_person(ctx, str(person["id"]))
     for missing in (999, "abc", None, True, 10 ** 30):
         assert people.get_person(ctx, missing) is None
-    assert people.find_by_name(ctx, "  Priya   Raman ")["id"] == greg["id"]
+    assert people.find_by_name(ctx, "  Priya   Raman ")["id"] == person["id"]
     assert people.find_by_name(ctx, "Priya") is None and people.find_by_name(ctx, "") is None
     with pytest.raises(LookupError):
         people.update_person(ctx, 999, {"role": "x"})
     with pytest.raises(LookupError):
         people.person_page(ctx, "nope")
     with pytest.raises(ValueError):
-        people.update_person(ctx, greg["id"], ["role"])
+        people.update_person(ctx, person["id"], ["role"])
     with pytest.raises(ValueError):
-        people.update_person(ctx, greg["id"], {"name": ""})
+        people.update_person(ctx, person["id"], {"name": ""})
     changes.clear()
-    assert people.update_person(ctx, greg["id"], {"name": "Priya  Raman", "unknown": 1}) == greg
+    assert people.update_person(ctx, person["id"], {"name": "Priya  Raman", "unknown": 1}) == person
     assert changes == []                                            # nothing changed, nothing published
 
 
@@ -514,21 +514,21 @@ def test_lookups_and_errors(ctx, changes):
 
 def test_person_page_lists_tasks_and_mentions(ctx, store, vendors):
     caleb = people.create_person(ctx, {"name": "Caleb Nwosu", "side": "Vendor",
-                                       "vendor_category_id": vendors["Quillstream"]})
+                                       "vendor_category_id": vendors["Voxmere"]})
     store.apply_ops("2026-10-20", [up("older", "[x] confirm the quote count wait:[Caleb Nwosu]"),
                                    up("head", "## Prep for the Caleb Nwosu call", pos=2.0)], "w1")
     store.apply_ops("2026-10-28", [up("old", "[ ] confirm scope wait:[Caleb Nwosu]"),
                                    up("plain", "Called Caleb Nwosu about the quote", pos=2.0),
                                    up("scottish", "Caleb Nwosuish is someone else", pos=3.0)], "w1")
     store.apply_ops(DAY, [up("open", "[ ] send revised form due:2026-11-06 wait:[Caleb Nwosu]"),
-                          up("chip", "@Quillstream call, wait:[caleb nwosu] sends terms", pos=2.0),
+                          up("chip", "@Voxmere call, wait:[caleb nwosu] sends terms", pos=2.0),
                           up("other", "[ ] pull counts wait:[Bram de Vries]", pos=3.0),
                           up("gone", "Caleb Nwosu said hello", pos=4.0)], "w1")
     store.set_task_status("old", "done")
     delete(store, "gone")
     page = people.person_page(ctx, caleb["id"])
     assert page["person"] == people.get_person(ctx, caleb["id"])
-    assert page["vendor"]["name"] == "Quillstream"
+    assert page["vendor"]["name"] == "Voxmere"
     assert [t["id"] for t in page["open_tasks"]] == ["open"]
     first = page["open_tasks"][0]
     assert (first["due"], first["age_days"], first["waiting_on"]) == ("2026-11-06", 0, caleb["id"])
@@ -536,7 +536,7 @@ def test_person_page_lists_tasks_and_mentions(ctx, store, vendors):
     # a wait chip or the whole name; newest day first; listed tasks, deleted blocks, and "Scottish" left out
     assert [(m["day"], m["block"]["id"]) for m in page["mentions"]] == [
         (DAY, "chip"), ("2026-10-28", "plain"), ("2026-10-20", "head")]
-    assert page["mentions"][0]["block"]["body"] == "@Quillstream call, wait:[Caleb Nwosu] sends terms"
+    assert page["mentions"][0]["block"]["body"] == "@Voxmere call, wait:[Caleb Nwosu] sends terms"
     # marking someone inactive keeps their history
     people.update_person(ctx, caleb["id"], {"active": False})
     again = people.person_page(ctx, caleb["id"])

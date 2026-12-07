@@ -619,7 +619,7 @@ function byDateThenUndated(a, b) {
 }
 
 /**
- * The conflict copies a paused vendor's detail names ("OneDrive conflict copy beside the file: Quillstream_Notes-
+ * The conflict copies a paused vendor's detail names ("OneDrive conflict copy beside the file: Voxmere_Notes-
  * LAPTOP-7Q2.md. Remove it, then resume."), as "a.md, b.md", or "" when it names none.
  */
 function conflictCopies(detail) {

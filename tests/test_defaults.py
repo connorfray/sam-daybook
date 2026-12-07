@@ -35,7 +35,7 @@ def load_script(name: str):
 FORBIDDEN = load_script("bundle_check").FORBIDDEN_TEXT + ("Dana Whitlock", "Whitlock")
 FORBIDDEN += ("Caleb Nwosu", "Hannah Lindqvist", "Bram de Vries", "Lindqvist", "de Vries")
 FORBIDDEN += ("Priya Raman", "Raman", "Ingrid Solheim", "Tomas Reyes", "Reyes", "Joon-ho")
-FORBIDDEN += ("Quillstream Renewal.eml",)
+FORBIDDEN += ("Voxmere Renewal.eml",)
 PATH_ERROR = "Vendors folder: use a full path that starts with a drive letter, like C:\\Notes, or a network path."
 NAME_AND_PATHS = config.PATH_KEYS + ("user_name",)
 WEB_TEXT = (".js", ".css", ".html")           # web\ also carries two icons, which are not text

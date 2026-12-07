@@ -160,12 +160,12 @@ def _cat(cid, name, kind, *, aliases=(), folder=None, pinned=False, hidden=False
 
 def _categories():
     return [
-        _cat(1, "Quillstream", "vendor", aliases=["Osprey"], folder="Quillstream", pinned=True, notes="Quillstream_Notes.md"),
-        _cat(2, "Kestrelware", "vendor", folder="Kestrelware", pinned=True, notes="Kestrelware_Notes.md"),
+        _cat(1, "Voxmere", "vendor", aliases=["Osprey"], folder="Voxmere", pinned=True, notes="Voxmere_Notes.md"),
+        _cat(2, "Lowmoor", "vendor", folder="Lowmoor", pinned=True, notes="Lowmoor_Notes.md"),
         _cat(3, "Driftline", "vendor", folder="Driftline", pinned=True),
         _cat(4, "Aldertree", "vendor", aliases=["Clover"], folder="Aldertree", pinned=True, notes="Aldertree_Notes.md"),
         _cat(5, "Emberwick - Hosting", "vendor", folder="Emberwick - Hosting"),
-        _cat(6, "Lumenfold", "vendor", aliases=["Fennick Software Supply"], folder="Lumenfold (Fennick Software Supply)", notes="Lumenfold_Notes.md"),
+        _cat(6, "Lumenfold", "vendor", aliases=["Corvane"], folder="Lumenfold (Corvane)", notes="Lumenfold_Notes.md"),
         _cat(7, "Mossgate", "vendor", aliases=["Talmere"], folder="Mossgate (Talmere)", notes="Mossgate_Notes.md"),
         _cat(8, "Cinderpath", "vendor", folder="Cinderpath", folder_missing=True, notes="Cinderpath_Notes.md"),
         _cat(9, "Cobaltine", "vendor", folder="Cobaltine"),
@@ -173,7 +173,7 @@ def _categories():
         _cat(11, "Cloud suite rollout", "topic", pinned=True),
         _cat(12, "AI tools intake", "topic"),
         _cat(13, "Helpdesk", "topic"),
-        _cat(14, "Receipts and purchasing card", "topic"),
+        _cat(14, "Receipts and expenses", "topic"),
         _cat(15, "Tooling and trackers", "topic"),
         _cat(16, "Team check-ins", "topic"),
     ]
@@ -190,21 +190,21 @@ def _people():
     return [
         _person(1, "Priya Raman", "Senior Sourcing Manager", "Procurement", email="priya.raman@larkfield.example",
                 notes="Signatory on most SAM instruments"),
-        _person(2, "Amara Diallo", "Director, IT Operations", "ITS", email="amara.diallo@larkfield.example", notes="Dana's manager"),
-        _person(3, "Marcus Oyelaran", "Email platform owner", "ITS", email="marcus.oyelaran@larkfield.example",
-                notes="Quillstream deciding stakeholder; Cinderpath sizing"),
+        _person(2, "Amara Diallo", "Director, IT Operations", "IT", email="amara.diallo@larkfield.example", notes="Dana's manager"),
+        _person(3, "Marcus Oyelaran", "Email platform owner", "IT", email="marcus.oyelaran@larkfield.example",
+                notes="Voxmere deciding stakeholder; Cinderpath sizing"),
         _person(4, "Ingrid Solheim", "Procurement buyer", "Procurement", email="ingrid.solheim@larkfield.example"),
         _person(5, "Tomas Reyes", "Procurement buyer", "Procurement", email="tomas.reyes@larkfield.example"),
         _person(6, "Elena Brandt", "Privacy review", "Privacy Office", email="elena.brandt@larkfield.example"),
         _person(7, "Rosa Mendel", "Legal, AI and Data Services", "Legal", email="rosa.mendel@larkfield.example"),
         _person(8, "Joon-ho Park", "Security architect", "Information Security", email="joonho.park@larkfield.example",
                 source="manual", locked=["role"]),
-        _person(9, "Stefan Gallo", "Archive business owner", "ITS", email="stefan.gallo@larkfield.example"),
-        _person(10, "Caleb Nwosu", "Account Manager", "Quillstream", side="Vendor", email="caleb.nwosu@quillstream.example",
-                vendor=1, source="matrix_contacts", notes="Seen Aug 19, 2026 in Re Fw Larkfield Quillstream Renewal.eml"),
-        _person(11, "Hannah Lindqvist", "Senior Customer Success Manager", "Quillstream", side="Vendor",
-                email="hannah.lindqvist@quillstream.example", vendor=1, source="matrix_contacts"),
-        _person(12, "Bram de Vries", "Account Executive", "Kestrelware", side="Vendor", email="bram.devries@kestrelware.example",
+        _person(9, "Stefan Gallo", "Archive business owner", "IT", email="stefan.gallo@larkfield.example"),
+        _person(10, "Caleb Nwosu", "Account Manager", "Voxmere", side="Vendor", email="caleb.nwosu@voxmere.example",
+                vendor=1, source="matrix_contacts", notes="Seen Aug 19, 2026 in Re Fw Larkfield Voxmere Renewal.eml"),
+        _person(11, "Hannah Lindqvist", "Senior Customer Success Manager", "Voxmere", side="Vendor",
+                email="hannah.lindqvist@voxmere.example", vendor=1, source="matrix_contacts"),
+        _person(12, "Bram de Vries", "Account Executive", "Lowmoor", side="Vendor", email="bram.devries@lowmoor.example",
                 vendor=2, source="matrix_contacts"),
         _person(13, "AP", "Accounts Payable team mailbox", "Larkfield", email="accounts.payable@larkfield.example", source="manual"),
         _person(14, "Aldertree AR", "Accounts receivable", "Aldertree", side="Vendor", email="ar@aldertree.example",
@@ -212,7 +212,7 @@ def _people():
         _person(15, "Procurement", "Procurement team mailbox", "Larkfield", email="procurement@larkfield.example", source="manual"),
         _person(16, "Corvane orders and billing", "Reseller order desk mailbox", "Mossgate", side="Reseller",
                 email="orders@corvane.example", vendor=7, source="matrix_contacts"),
-        _person(17, "Pat Morgan", "Former SAM analyst", "ITS", email=None, active=False, source="manual",
+        _person(17, "Pat Morgan", "Former SAM analyst", "IT", email=None, active=False, source="manual",
                 notes="Left Larkfield in September 2026"),
     ]
 
@@ -225,27 +225,27 @@ def B(body: str, id: Optional[str] = None, children=(), **opts) -> Dict[str, Any
 
 OUTLINE: Dict[str, List[Dict[str, Any]]] = {
     "2026-10-05": [
-        B("@Quillstream renewal notice from Corvane, quotes due in 3 weeks"),
+        B("@Voxmere renewal notice from Corvane, quotes due in 3 weeks"),
         B("@[Tooling and trackers] renewals tracker review with Amara"),
     ],
-    "2026-10-06": [B("@Kestrelware intake ticket RITM0011872 opened")],
+    "2026-10-06": [B("@Lowmoor intake ticket RITM0011872 opened")],
     "2026-10-08": [
         B("@Aldertree Knowledge Base Order Form countersigned"),
         B("@[Cloud suite rollout] wave 1: 60 seats live"),
     ],
     "2026-10-13": [B("@Driftline usage export pulled for Q1")],
     "2026-10-14": [
-        B("@[Receipts and purchasing card] September receipts filed"),
+        B("@[Receipts and expenses] September receipts filed"),
         B("@Cobaltine renewal intake: no changes this year"),
     ],
     "2026-10-15": [B("@[AI tools intake] intake triage for agent requests")],
     "2026-10-19": [B("@Mossgate PO-0098765 issued, renewal closed")],
     "2026-10-20": [B("@Lumenfold seat request from the Library: 15 more")],
     "2026-10-21": [
-        B("@Quillstream call with Caleb: three term options coming"),
+        B("@Voxmere call with Caleb: three term options coming"),
         B("Tracker sync stopped for a day after an outside write; keep the app read-only on it"),
     ],
-    "2026-10-22": [B("@Kestrelware Archive population basis question sent to Bram")],
+    "2026-10-22": [B("@Lowmoor Whiteboard population basis question sent to Bram")],
     "2026-10-26": [
         B("## @Driftline renewal kickoff", "d1026-driftline", [
             B("Usage review: 40 hosts over commit since August"),
@@ -261,18 +261,18 @@ OUTLINE: Dict[str, List[Dict[str, Any]]] = {
             B("[ ] Draft non-renewal notice due:2026-11-02", "t-cinderpath-notice"),
             B("Marcus Oyelaran says OneDrive covers the need"),
         ]),
-        B("@[Receipts and purchasing card] October", "d1027-receipts", [
+        B("@[Receipts and expenses] October", "d1027-receipts", [
             B("[ ] File October card receipts", "t-card-receipts"),
         ]),
-        B("[x] Book the @Kestrelware renewal call", "t-kestrelware-call", closed_on="2026-10-28"),
+        B("[x] Book the @Lowmoor renewal call", "t-lowmoor-call", closed_on="2026-10-28"),
     ],
     "2026-10-28": [
-        B("## @Quillstream renewal", "d1028-quillstream", [
+        B("## @Voxmere renewal", "d1028-voxmere", [
             B("Three quotes in; 36-month anchor at $54,600 a year"),
-            B("[ ] Send revised order form to the rep due:2026-10-30 wait:[Caleb Nwosu]", "t-quillstream-form"),
-            B("[x] Confirm scope with the business owner", "t-quillstream-scope", closed_on="2026-10-30"),
+            B("[ ] Send revised order form to the rep due:2026-10-30 wait:[Caleb Nwosu]", "t-voxmere-form"),
+            B("[x] Confirm scope with the business owner", "t-voxmere-scope", closed_on="2026-10-30"),
         ]),
-        B("@Kestrelware population basis: Finance and HR counts differ by 1,200", "d1028-kestrelware"),
+        B("@Lowmoor population basis: Finance and HR counts differ by 1,200", "d1028-lowmoor"),
         B("[ ] Review @Aldertree DPA redlines due:2026-11-09", "t-aldertree-baa"),
     ],
     "2026-10-29": [
@@ -280,15 +280,15 @@ OUTLINE: Dict[str, List[Dict[str, Any]]] = {
             B("[ ] Plan wave 3 seats due:2026-12-01", "t-claude-wave3"),
         ]),
         B("@[AI tools intake] intake for agent pilots", "d1029-aips"),
-        B("[ ] Countersign @Quillstream DPA wait:[Priya Raman]", "t-quillstream-dpa"),
+        B("[ ] Countersign @Voxmere DPA wait:[Priya Raman]", "t-voxmere-dpa"),
     ],
     "2026-10-30": [
-        B("## @Kestrelware renewal prep", "d1030-kestrelware", [
-            B("[ ] Prep renewal brief due:2026-11-20", "t-kestrelware-brief"),
+        B("## @Lowmoor renewal prep", "d1030-lowmoor", [
+            B("[ ] Prep renewal brief due:2026-11-20", "t-lowmoor-brief"),
             B("Bram offered a 3% cap if signed by Nov 20"),
         ]),
         B("@Lumenfold PO change order needed for 15 more seats", "d1030-lumenfold"),
-        B("Caleb sent the revised quote, still 36 months", "u1030-quillstream", task_ref="t-quillstream-form"),
+        B("Caleb sent the revised quote, still 36 months", "u1030-voxmere", task_ref="t-voxmere-form"),
     ],
     "2026-11-02": [
         B("@Aldertree invoice on compliance hold", "d1102-aldertree", [
@@ -304,16 +304,16 @@ OUTLINE: Dict[str, List[Dict[str, Any]]] = {
             ]),
             B("[ ] Approve co-term quote to Jun 30 wait:[Priya Raman]", "t-driftline-coterm"),
         ]),
-        B("@Kestrelware population basis still open", "d1103-kestrelware", [
+        B("@Lowmoor population basis still open", "d1103-lowmoor", [
             B("[ ] Pull Finance counts due:2026-11-06 wait:[Bram de Vries]", "t-fin-counts"),
             B("Basis is FTE headcount per Finance", "d1103-basis"),
             B("Basis is FTE headcount per Finance, confirm with Stefan", "d1103-basis-copy", conflict_of="d1103-basis"),
-            B("[ ] Confirm PO cut date due:2026-11-03", "t-kestrelware-po-cut"),
+            B("[ ] Confirm PO cut date due:2026-11-03", "t-lowmoor-po-cut"),
         ]),
         B("@Aldertree billing: compliance hold released", "d1103-aldertree", [
             B("Seats true-up for @[Cloud suite rollout] lands on the Dec invoice", "d1103-seats"),
         ]),
-        B("Caleb confirmed annual invoicing in writing", "u1103-quillstream", task_ref="t-quillstream-form"),
+        B("Caleb confirmed annual invoicing in writing", "u1103-voxmere", task_ref="t-voxmere-form"),
         B("### SAM sync notes", "d1103-sync", [
             B("RITM0012345 and PO-0098765 for @[Emberwick - Hosting]; see https://larkfield.service-now.example/now/nav/ui/search?q=RITM0012345", "d1103-ids"),
             B("**Renewal queue** at 14 titles; `Renewals_Tracker` refreshed _this morning_", "d1103-format"),
@@ -426,9 +426,9 @@ def _feed_items():
             items.append(_date_item(key, "tracker", "notice", None, title, cats, status=status, fields=fields,
                                     date_text=notice_text))
 
-    tracker("tracker:quillstream#1", "Quillstream", [1], "Within 60 days", d_(40), notice=d_(10), prev=52000, fy27=54600,
+    tracker("tracker:voxmere#1", "Voxmere", [1], "Within 60 days", d_(40), notice=d_(10), prev=52000, fy27=54600,
             owner="Marcus Oyelaran", assignee="Priya Raman", reseller="Corvane", notes="Three quotes in; 36-month anchor")
-    tracker("tracker:kestrelware archive#1", "Kestrelware Archive", [2], "Within 30 days", d_(20), notice=d_(-5), prev=88000,
+    tracker("tracker:lowmoor whiteboard#1", "Lowmoor Whiteboard", [2], "Within 30 days", d_(20), notice=d_(-5), prev=88000,
             fy27=91000, owner="Stefan Gallo", assignee="Ingrid Solheim", notes="Population basis still open")
     tracker("tracker:tidewell#1", "Tidewell", [], "Within 30 days", d_(30), notice_required="No", prev=1200, fy27=1250)
     tracker("tracker:driftline#1", "Driftline", [3], "Within 90 days", d_(73), notice=d_(43), prev=126000, fy27=139000,
@@ -446,9 +446,9 @@ def _feed_items():
     tracker("tracker:cinderpath#1", "Cinderpath", [8], "Within 180 days", d_(150), notice_text="", prev=21000,
             fy27=22500, owner="Marcus Oyelaran")
     matrix = [
-        ("matrix:Q-21219|quote expiry|" + d_(5), "Quillstream", [1], "quote expiry", d_(5), "Open"),
-        ("matrix:Kestrelware|MSA|2021-07-01|PO cut|" + d_(12), "Kestrelware", [2], "PO cut", d_(12), "Unknown"),
-        ("matrix:Kestrelware|MSA|2021-07-01|true-up report|" + d_(70), "Kestrelware", [2], "true-up report", d_(70), "Open"),
+        ("matrix:Q-21219|quote expiry|" + d_(5), "Voxmere", [1], "quote expiry", d_(5), "Open"),
+        ("matrix:Lowmoor|MSA|2021-07-01|PO cut|" + d_(12), "Lowmoor", [2], "PO cut", d_(12), "Unknown"),
+        ("matrix:Lowmoor|MSA|2021-07-01|true-up report|" + d_(70), "Lowmoor", [2], "true-up report", d_(70), "Open"),
         ("matrix:Driftline|Order|2025-01-15|rate change notice|" + d_(22), "Driftline", [3], "rate change notice", d_(22), "Open"),
     ]
     for row_key, vendor, cats, kind, when, status in matrix:
@@ -472,16 +472,16 @@ def _sync():
                 "last_written_at": last, "last_error": error}
 
     vendors = [
-        vendor(1, "Quillstream", "ok", last="2026-11-03T15:31:10.000000"),
+        vendor(1, "Voxmere", "ok", last="2026-11-03T15:31:10.000000"),
         # Pause details as daybook/vendor_sync.py writes them (they restate the reason the banner gives).
-        vendor(2, "Kestrelware", "paused_edited", detail="Edited outside the app", last="2026-11-02T17:02:44.000000"),
+        vendor(2, "Lowmoor", "paused_edited", detail="Edited outside the app", last="2026-11-02T17:02:44.000000"),
         vendor(3, "Driftline", "pending", detail="Writes in 10 seconds"),
         vendor(4, "Aldertree", "paused_conflict",
                detail="OneDrive conflict copy beside the file: Aldertree_Notes-LAPTOP-7Q2.md. Remove it, then resume.",
                last="2026-11-02T10:12:09.000000"),
         vendor(5, "Emberwick - Hosting", "none", detail="Nothing to write yet"),
         vendor(6, "Lumenfold", "paused_exists", detail="Lumenfold_Notes.md was already there, not written by the app",
-               folder="Lumenfold (Fennick Software Supply)"),
+               folder="Lumenfold (Corvane)"),
         vendor(7, "Mossgate", "error", error=f"{LOCKED_DETAIL} {RETRY_DETAIL}", folder="Mossgate (Talmere)",   # jobs._gave_up
                last="2026-10-19T14:40:00.000000"),
         vendor(8, "Cinderpath", "folder_missing", detail="Folder missing"),
@@ -490,10 +490,10 @@ def _sync():
     ]
     times = ["15:31:10", "15:20:02", "14:58:47", "14:12:30", "13:40:05", "12:02:19", "11:20:51", "10:44:03",
              "09:31:27", "09:05:12"]
-    names = [(1, "Quillstream", "write", "written"), (3, "Driftline", "write", "identical"),
-             (2, "Kestrelware", "pause", "edited"), (1, "Quillstream", "write", "written"), (7, "Mossgate", "error", "locked"),
+    names = [(1, "Voxmere", "write", "written"), (3, "Driftline", "write", "identical"),
+             (2, "Lowmoor", "pause", "edited"), (1, "Voxmere", "write", "written"), (7, "Mossgate", "error", "locked"),
              (6, "Lumenfold", "pause", "exists"), (4, "Aldertree", "pause", "conflict"), (9, "Cobaltine", "plan", "planned"),
-             (1, "Quillstream", "create", "created"), (8, "Cinderpath", "skip", "missing")]
+             (1, "Voxmere", "create", "created"), (8, "Cinderpath", "skip", "missing")]
     events = []
     for (cid, name, action, result), t in zip(names, times):
         v = next(x for x in vendors if x["category_id"] == cid)
@@ -502,7 +502,7 @@ def _sync():
                        "detail": v["detail"] or v["last_error"]})
     for i in range(10):
         day = iso(TODAY - timedelta(days=1 + i // 4))
-        cid, name = [(1, "Quillstream"), (2, "Kestrelware"), (3, "Driftline"), (4, "Aldertree")][i % 4]
+        cid, name = [(1, "Voxmere"), (2, "Lowmoor"), (3, "Driftline"), (4, "Aldertree")][i % 4]
         v = next(x for x in vendors if x["category_id"] == cid)
         events.append({"at": f"{day}T{16 - i % 4:02d}:{(i * 7) % 60:02d}:00.000000", "category_id": cid, "name": name,
                        "path": v["path"], "action": "write", "result": "written" if i % 3 else "identical",
@@ -512,8 +512,8 @@ def _sync():
 
 def _planned():
     rows = [
-        (1, "Quillstream", "update", 2412, "Content changed"),
-        (2, "Kestrelware", "pause", 3120, "Edited outside the app"),
+        (1, "Voxmere", "update", 2412, "Content changed"),
+        (2, "Lowmoor", "pause", 3120, "Edited outside the app"),
         (3, "Driftline", "update", 1980, "Content changed"),
         (4, "Aldertree", "pause", 2210, "Conflict copy beside the file"),
         (5, "Emberwick - Hosting", "create", 1204, "First notes for this vendor"),
@@ -523,7 +523,7 @@ def _planned():
     ]
     out = []
     for cid, name, action, size, reason in rows:
-        folder = {6: "Lumenfold (Fennick Software Supply)"}.get(cid, name)
+        folder = {6: "Lumenfold (Corvane)"}.get(cid, name)
         out.append({"category_id": cid, "name": name,
                     "path": f"{VENDORS_ROOT}\\{folder}\\{re.sub(r'[^A-Za-z0-9]+', '_', name).strip('_')}_Notes.md",
                     "bytes": size, "reason": reason, "action": action})

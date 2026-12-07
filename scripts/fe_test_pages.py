@@ -74,8 +74,8 @@ STUB_AUTOCOMPLETE = "export function attachTokenAutocomplete(input) { input.data
 FORCE_EDITOR_STUBS = False
 
 # Interface copy that the checks below read
-PAUSED_EDITED = ("Kestrelware_Notes.md was changed outside SAM Daybook, so the app stopped updating it. Open the file to "
-                 "check the change, then overwrite it with the app's version or stop syncing Kestrelware.")
+PAUSED_EDITED = ("Lowmoor_Notes.md was changed outside SAM Daybook, so the app stopped updating it. Open the file to "
+                 "check the change, then overwrite it with the app's version or stop syncing Lowmoor.")
 MOSSGATE_ERROR = ("Mossgate_Notes.md could not be written: The file is open in another program, or OneDrive is syncing it. "
               "Retrying on the next change or in 10 minutes.")
 NOT_SAVED_TOAST = "SAM Daybook is not running, so this did not save. Start it, then try again."
@@ -247,7 +247,7 @@ ROUTES = [
     ("#/person/17", ".per-card"),
     ("#/person/999", ".pg-failure"),
     ("#/recap", ".recap-section"),
-    ("#/search?q=quillstream", ".srch-hit"),
+    ("#/search?q=voxmere", ".srch-hit"),
     ("#/search", ".srch-input"),
     ("#/settings", ".set-section"),
 ]
@@ -293,7 +293,7 @@ def t_library(hz):
         names = page.locator(".lib-row .lib-name").all_inner_texts()
         # soonest next date first (Mossgate and Cinderpath by their End Date: their notice dates are not dates), then
         # the vendors without one
-        assert names == ["Quillstream", "Kestrelware", "Driftline", "Lumenfold", "Emberwick - Hosting", "Mossgate", "Cinderpath",
+        assert names == ["Voxmere", "Lowmoor", "Driftline", "Lumenfold", "Emberwick - Hosting", "Mossgate", "Cinderpath",
                          "Aldertree", "Cobaltine"], names
         page.fill(".lib-search", "talmere")
         assert page.locator(".lib-row .lib-name").all_inner_texts() == ["Mossgate"]
@@ -334,7 +334,7 @@ def t_library(hz):
 def t_record_composer(hz):
     with open_page(hz, "#/category/1") as (page, errors, requests):
         page.wait_for_selector(".rec-composer-input")
-        assert page.get_attribute(".rec-composer-input", "placeholder") == "Add a note to Quillstream"
+        assert page.get_attribute(".rec-composer-input", "placeholder") == "Add a note to Voxmere"
         page.fill(".rec-composer-input", "Asked Caleb for the signed DPA")
         page.press(".rec-composer-input", "Enter")
         assert wait_body(requests, "POST", "/api/categories/1/note") == {"text": "Asked Caleb for the signed DPA"}
@@ -343,7 +343,7 @@ def t_record_composer(hz):
         page.fill(".rec-composer-input", "[ ] Chase the countersigned DPA due:fri")
         page.click(".rec-composer-add")
         assert wait_body(requests, "POST", "/api/categories/1/note", count=2) == {
-            "text": "[ ] @Quillstream Chase the countersigned DPA due:fri"}
+            "text": "[ ] @Voxmere Chase the countersigned DPA due:fri"}
         page.wait_for_selector(".pg-task >> text=Chase the countersigned DPA")
         page.fill(".rec-composer-input", "@Osprey renewal call booked")       # alias: already tagged
         page.press(".rec-composer-input", "Enter")
@@ -360,15 +360,15 @@ def t_record_composer(hz):
         # With the real autocomplete: Enter picks a suggestion while the list is open, then Enter submits.
         with open_page(hz, "#/category/1") as (page, errors, requests):
             page.click(".rec-composer-input")
-            page.keyboard.type("Looped in @Kes")
+            page.keyboard.type("Looped in @Low")
             page.wait_for_selector("[id^='ac-list-']")
             page.keyboard.press("Enter")
-            page.wait_for_function("document.querySelector('.rec-composer-input').value.includes('@Kestrelware')")
+            page.wait_for_function("document.querySelector('.rec-composer-input').value.includes('@Lowmoor')")
             page.wait_for_timeout(150)
             assert not requests.find("POST", "/api/categories/1/note"), "Enter in the suggestion list must not submit"
             page.keyboard.press("Enter")
             body = wait_body(requests, "POST", "/api/categories/1/note")
-            assert body["text"].startswith("Looped in @Kestrelware"), body
+            assert body["text"].startswith("Looped in @Lowmoor"), body
             clean(errors)
     failing = {"POST /api/categories/{id}/note": lambda req: (500, {"error": "The note could not be saved"})}
     with open_page(hz, "#/category/1", overrides=failing) as (page, errors, requests):
@@ -417,19 +417,19 @@ def t_record_composer_one_enter_with_a_due_token(hz):
 
         # the list's own Enter: an @ name is completed, a date picked with the arrows goes in; nothing is sent
         page.click(".rec-composer-input")
-        page.keyboard.type("Ask @Kes", delay=5)
-        page.wait_for_selector(".ac-pop .ac-item.active >> text=Kestrelware")
+        page.keyboard.type("Ask @Low", delay=5)
+        page.wait_for_selector(".ac-pop .ac-item.active >> text=Lowmoor")
         page.keyboard.press("Enter")
-        after_enter("an @ name", "Ask @Kestrelware ")
+        after_enter("an @ name", "Ask @Lowmoor ")
         page.keyboard.type("due:tue", delay=5)
         page.wait_for_selector(".ac-pop.ac-due .ac-item.active")
         page.keyboard.press("ArrowDown")
         assert page.inner_text(".ac-pop .ac-item.active .ac-label") == "Today"
         page.keyboard.press("Enter")
-        after_enter("a date picked with the arrows", f"Ask @Kestrelware due:{today} ")
+        after_enter("a date picked with the arrows", f"Ask @Lowmoor due:{today} ")
         page.keyboard.press("Enter")                                   # the caret is past every token: Enter sends
         second = requests.wait_for("POST", "/api/categories/1/note", count=2)[1]
-        assert second["body"] == {"text": f"Ask @Kestrelware due:{today}"}, second["body"]
+        assert second["body"] == {"text": f"Ask @Lowmoor due:{today}"}, second["body"]
         clean(errors)
 
 
@@ -439,14 +439,14 @@ def t_record_dates(hz):
         quote = next(d for d in record["key_dates"] if d["kind"] == "quote expiry")
         page.locator(".rec-feed", has_text="Contract matrix").locator("button", has_text="Make task").click()
         assert wait_body(requests, "POST", "/api/feed/make-task") == {"key": quote["key"]}
-        page.wait_for_selector(".pg-task >> text=Quillstream: quote expiry")
+        page.wait_for_selector(".pg-task >> text=Voxmere: quote expiry")
         # unlink the tracker row, then Undo restores the automatic match
-        page.click("[data-fk='unlink-tracker:quillstream#1']")
-        assert wait_body(requests, "POST", "/api/categories/1/feed-links") == {"row_key": "tracker:quillstream#1", "action": "unlink"}
-        page.wait_for_selector(".rec-feed[data-row-key='tracker:quillstream#1']", state="detached")
+        page.click("[data-fk='unlink-tracker:voxmere#1']")
+        assert wait_body(requests, "POST", "/api/categories/1/feed-links") == {"row_key": "tracker:voxmere#1", "action": "unlink"}
+        page.wait_for_selector(".rec-feed[data-row-key='tracker:voxmere#1']", state="detached")
         toast_action(page, "Undo")
-        assert wait_body(requests, "POST", "/api/categories/1/feed-links", count=2) == {"row_key": "tracker:quillstream#1", "action": "clear"}
-        page.wait_for_selector(".rec-feed[data-row-key='tracker:quillstream#1']")
+        assert wait_body(requests, "POST", "/api/categories/1/feed-links", count=2) == {"row_key": "tracker:voxmere#1", "action": "clear"}
+        page.wait_for_selector(".rec-feed[data-row-key='tracker:voxmere#1']")
         # link a row by hand
         page.click("[data-fk='link-row']")
         page.wait_for_selector(".rec-link-pop .rec-link-row")
@@ -458,20 +458,20 @@ def t_record_dates(hz):
         page.wait_for_selector(".rec-feed[data-row-key='tracker:tidewell#1'] >> text=Linked by hand")
         assert requests.last("GET", "/api/feed/rows")["query"] == {"q": "tidewell"}
         # details list key fields
-        page.locator(".rec-feed[data-row-key='tracker:quillstream#1'] summary").click()
-        details = page.inner_text(".rec-feed[data-row-key='tracker:quillstream#1'] .rec-fields")
+        page.locator(".rec-feed[data-row-key='tracker:voxmere#1'] summary").click()
+        details = page.inner_text(".rec-feed[data-row-key='tracker:voxmere#1'] .rec-fields")
         assert "Previous $" in details and "$52,000" in details and "Priya Raman" in details, details
         clean(errors)
 
 
 def t_record_tasks_and_header(hz):
     with open_page(hz, "#/category/1") as (page, errors, requests):
-        page.wait_for_selector(".pg-task[data-task-id='t-quillstream-form']")
-        page.check(".pg-task[data-task-id='t-quillstream-form'] .pg-check")
-        assert wait_body(requests, "POST", "/api/tasks/t-quillstream-form/status") == {"status": "done"}
-        page.wait_for_selector(".rec-closed .pg-task[data-task-id='t-quillstream-form']", state="attached")
+        page.wait_for_selector(".pg-task[data-task-id='t-voxmere-form']")
+        page.check(".pg-task[data-task-id='t-voxmere-form'] .pg-check")
+        assert wait_body(requests, "POST", "/api/tasks/t-voxmere-form/status") == {"status": "done"}
+        page.wait_for_selector(".rec-closed .pg-task[data-task-id='t-voxmere-form']", state="attached")
         toast_action(page, "Undo")
-        assert wait_body(requests, "POST", "/api/tasks/t-quillstream-form/status", count=2) == {"status": "open"}
+        assert wait_body(requests, "POST", "/api/tasks/t-voxmere-form/status", count=2) == {"status": "open"}
         # open folder and notes file
         page.click("[data-fk='open-folder']")
         assert wait_body(requests, "POST", "/api/open") == {"target": "folder", "category_id": 1}
@@ -485,7 +485,7 @@ def t_record_tasks_and_header(hz):
         page.wait_for_timeout(150)
         assert page.evaluate("document.activeElement.dataset.fk") == "sync-switch"
         assert page.is_checked("[data-fk='sync-switch']") is False
-        # pin toggle (Quillstream starts pinned)
+        # pin toggle (Voxmere starts pinned)
         assert page.get_attribute("[data-fk='pin']", "aria-pressed") == "true"
         page.click("[data-fk='pin']")
         assert wait_body(requests, "PATCH", "/api/categories/1", count=2) == {"pinned": False}
@@ -493,10 +493,10 @@ def t_record_tasks_and_header(hz):
         # closed tasks are collapsed
         assert page.locator(".rec-closed").get_attribute("open") is None
         # jump to a timeline entry: the day view gets focusBlock(id, highlight)
-        page.locator(".rec-timeline .pg-node[data-block-id='d1028-quillstream'] .pg-jump").first.click()
+        page.locator(".rec-timeline .pg-node[data-block-id='d1028-voxmere'] .pg-jump").first.click()
         wait_hash(page, "#/day/2026-10-28")
         page.wait_for_function("(window.__focus || []).length > 0")
-        assert page.evaluate("window.__focus") == [["2026-10-28", "d1028-quillstream", True]]
+        assert page.evaluate("window.__focus") == [["2026-10-28", "d1028-voxmere", True]]
         clean(errors)
 
 
@@ -506,7 +506,7 @@ def t_record_sync_actions(hz):
         assert page.inner_text(".rec-banner .banner-text") == PAUSED_EDITED, page.inner_text(".rec-banner .banner-text")
         banner.locator("button", has_text="Overwrite with app version").click()
         page.wait_for_selector(".modal >> text=unless the folder keeps file history (OneDrive does)")
-        assert page.inner_text(".modal .modal-title") == "Overwrite Kestrelware_Notes.md?", page.inner_text(".modal .modal-title")
+        assert page.inner_text(".modal .modal-title") == "Overwrite Lowmoor_Notes.md?", page.inner_text(".modal .modal-title")
         assert page.locator(".modal .modal-actions .btn").all_inner_texts() == ["Leave as is", "Overwrite file"]
         page.click(".modal .btn.danger")
         requests.wait_for("POST", "/api/sync/2/overwrite")
@@ -592,7 +592,7 @@ def t_people(hz):
         assert "Inactive" in page.locator(".ppl-row").last.inner_text()
         page.fill(".ppl-search", "procurement")
         names = page.locator(".ppl-name").all_inner_texts()
-        assert names == ["Priya Raman", "Tomas Reyes", "Procurement", "Ingrid Solheim"], names
+        assert names == ["Ingrid Solheim", "Priya Raman", "Procurement", "Tomas Reyes"], names
         page.fill(".ppl-search", "")
         page.select_option(".ppl .toolbar select", "Reseller")
         assert page.locator(".ppl-name").all_inner_texts() == ["Corvane orders and billing"]
@@ -605,14 +605,14 @@ def t_people(hz):
         assert not requests.find("POST", "/api/people")
         page.fill("#add-name", "Jordan Lee")
         page.fill("#add-role", "Renewals manager")
-        page.fill("#add-org", "Quillstream")
+        page.fill("#add-org", "Voxmere")
         page.select_option("#add-side", "Vendor")
-        page.fill("#add-email", "jordan.lee@quillstream.example")
+        page.fill("#add-email", "jordan.lee@voxmere.example")
         page.select_option("#add-vendor", "1")
         page.press("#add-email", "Enter")
         body = wait_body(requests, "POST", "/api/people")
-        assert body == {"name": "Jordan Lee", "role": "Renewals manager", "org": "Quillstream", "side": "Vendor",
-                        "email": "jordan.lee@quillstream.example", "vendor_category_id": 1, "notes": None, "active": True}, body
+        assert body == {"name": "Jordan Lee", "role": "Renewals manager", "org": "Voxmere", "side": "Vendor",
+                        "email": "jordan.lee@voxmere.example", "vendor_category_id": 1, "notes": None, "active": True}, body
         page.wait_for_selector(".modal", state="detached")
         page.wait_for_selector(".ppl-name >> text=Jordan Lee")
         # a taken name shows the reason in the form
@@ -658,9 +658,9 @@ def t_person(hz):
         # open tasks waiting on Priya, without his own wait chip
         rows = page.locator(".per-section").first.locator(".pg-task")
         assert rows.count() == 2 and "Waiting on" not in rows.first.inner_text()
-        page.check(".pg-task[data-task-id='t-quillstream-dpa'] .pg-check")
-        assert wait_body(requests, "POST", "/api/tasks/t-quillstream-dpa/status") == {"status": "done"}
-        page.wait_for_selector(".per-closed .pg-task[data-task-id='t-quillstream-dpa']", state="attached")
+        page.check(".pg-task[data-task-id='t-voxmere-dpa'] .pg-check")
+        assert wait_body(requests, "POST", "/api/tasks/t-voxmere-dpa/status") == {"status": "done"}
+        page.wait_for_selector(".per-closed .pg-task[data-task-id='t-voxmere-dpa']", state="attached")
         # mentions jump to their block
         page.locator(".per-mentions .pg-node[data-block-id='t-driftline-coterm'] .pg-jump").click()
         wait_hash(page, "#/day/2026-11-03")
@@ -753,7 +753,7 @@ def t_search(hz):
         page.locator(".srch-hit", has_text="Oct 28, 2026").click()
         wait_hash(page, "#/day/2026-10-28")
         page.wait_for_function("(window.__focus || []).length > 0")
-        assert page.evaluate("window.__focus") == [["2026-10-28", "d1028-kestrelware", True]]
+        assert page.evaluate("window.__focus") == [["2026-10-28", "d1028-lowmoor", True]]
         page.go_back()
         page.wait_for_selector(".srch-hit")
         assert page.input_value(".srch-input") == "population basis"
@@ -857,13 +857,13 @@ def t_settings_categories(hz):
         page.wait_for_selector(".set-cat-row[data-category-id='9'] .set-color[aria-label*='Violet']")
         # a taken name is refused by the server and the field goes back
         name = page.locator(".set-cat-row[data-category-id='3'] input.set-cell").first
-        name.fill("Quillstream")
+        name.fill("Voxmere")
         name.press("Enter")
         requests.wait_for("PATCH", "/api/categories/3")
         page.wait_for_selector(".toast.error >> text=already a category")
         page.wait_for_function("document.querySelector(\".set-cat-row[data-category-id='3'] input.set-cell\").value === 'Driftline'")
         # filter and remap a missing folder
-        page.fill(".set-cat-filter", "crash")
+        page.fill(".set-cat-filter", "cinder")
         assert page.locator(".set-cat-row").count() == 1
         page.click(".set-cat-row[data-category-id='8'] button:has-text('Remap')")
         page.fill(".modal #remap-path", r"C:\Vendors\Cinderpath")
@@ -920,8 +920,8 @@ def t_settings_sync_feed_deleted(hz):
     with open_page(hz, "#/settings") as (page, errors, requests):
         rows = page.locator(".set-planned-table tbody tr")
         assert rows.count() == 8, rows.count()
-        assert "Quillstream_Notes.md" in rows.first.inner_text() and "Update" in rows.first.inner_text()
-        assert "Quillstream\\Quillstream_Notes.md" in rows.first.inner_text(), rows.first.inner_text()   # G8: where it goes
+        assert "Voxmere_Notes.md" in rows.first.inner_text() and "Update" in rows.first.inner_text()
+        assert "Voxmere\\Voxmere_Notes.md" in rows.first.inner_text(), rows.first.inner_text()   # G8: where it goes
         page.wait_for_selector("#set-sync .set-live-on >> text=Live sync is on.")
         page.click(".set-seg[aria-label='Sync mode'] button:has-text('Dry run')")
         assert wait_body(requests, "POST", "/api/sync/mode") == {"mode": "dry_run"}
@@ -1164,7 +1164,7 @@ PATH_ROWS = [
      "Plain-text copies of your notes and recaps, kept up to date. Point Claude at this folder. The app works fully "
      "without it."),
     ("vendors_root", "Vendors folder (optional)",
-     "A folder with one subfolder per vendor, like Vendors\\Quillstream. Changing it puts vendor notes files in Dry run."),
+     "A folder with one subfolder per vendor, like Vendors\\Voxmere. Changing it puts vendor notes files in Dry run."),
     ("tracker_path", "Renewals tracker (optional)",
      "An Excel renewals sheet. The app reads a copy and never changes the file."),
     ("matrix_path", "Contract matrix (optional)", "An Excel workbook with Deadlines and Contacts sheets. Read only."),
@@ -1372,7 +1372,7 @@ def t_record_sync_outcomes(hz):
         import fe_mocks
         v = fe_mocks.sync_vendor(req.db, req.params["category_id"])     # the server's state changes too
         v["status"] = "paused_conflict"
-        v["detail"] = "Conflict copy: Kestrelware_Notes (1).md"
+        v["detail"] = "Conflict copy: Lowmoor_Notes (1).md"
         return dict(v)
     over = {"POST /api/sync/{category_id}/overwrite": still_paused, "POST /api/sync/{category_id}/resume": still_paused}
     with open_page(hz, "#/category/2", overrides=over) as (page, errors, requests):
@@ -1447,7 +1447,7 @@ def t_outline_bullet_depths(hz):
     deep = node("deep-e", "", [deep])                       # empty: its child shows at its depth
     deep = node("deep-2", "Depth two", [deep])
     deep = node("deep-1", "Depth one", [deep])
-    deep = node("deep-0", "## @Quillstream deep outline", [deep], kind="heading", level=2)
+    deep = node("deep-0", "## @Voxmere deep outline", [deep], kind="heading", level=2)
     top = node("deep-r", "Top-level bullet")
 
     def rec(req):
@@ -1526,13 +1526,13 @@ def t_record_text_dates(hz):
     def rec(req):
         import fe_mocks
         r = fe_mocks.h_record(req)
-        items = [dict(it) for it in r["key_dates"] if not (it["row_key"] == "tracker:quillstream#1" and it["kind"] == "notice")]
+        items = [dict(it) for it in r["key_dates"] if not (it["row_key"] == "tracker:voxmere#1" and it["kind"] == "notice")]
         for it in items:
-            if it["row_key"] == "tracker:quillstream#1":
+            if it["row_key"] == "tracker:voxmere#1":
                 it["fields"] = dict(it["fields"], **{"Non-renewal Notice By": "TBD"})
         return dict(r, key_dates=items)
     with open_page(hz, "#/category/1", overrides={"GET /api/categories/{id}/record": rec}) as (page, errors, requests):
-        card = page.locator(".rec-feed[data-row-key='tracker:quillstream#1']")
+        card = page.locator(".rec-feed[data-row-key='tracker:voxmere#1']")
         card.locator("summary").click()
         text = card.inner_text()
         assert "Non-renewal Notice By" in text and "TBD" in text, text
@@ -1560,7 +1560,7 @@ def t_search_task_titles(hz):
 def t_palette_pages(hz):
     """Typing a page name in the palette and pressing Enter opens that page; Search for comes last (G10)."""
     for q, target in (("settings", "#/settings"), ("recap", "#/recap"), ("history", "#/history"), ("people", "#/people"),
-                      ("hyl", "#/category/2")):
+                      ("low", "#/category/2")):
         with open_page(hz, "#/library/vendors") as (page, errors, requests):
             page.keyboard.press("Control+k")
             page.wait_for_selector(".palette-input")
@@ -1866,7 +1866,7 @@ def t_library_without_vendors_folder(hz):
     with open_page(hz, "#/library/vendors") as (page, errors, requests):
         page.wait_for_selector(".lib-row")
         page.select_option(".lib-toolbar select", "next")
-        assert page.locator(".lib-row .lib-name").first.inner_text() == "Quillstream"
+        assert page.locator(".lib-row .lib-name").first.inner_text() == "Voxmere"
         page.evaluate(NO_RENEWAL_SOURCES_JS)
         # Each tab is its own page, mounted after the hash changes: wait for each one's own table, so the rows read
         # are the new Vendors page's (not the Topics rows still on screen, nor a page whose rows have not loaded)
@@ -1953,12 +1953,12 @@ def t_library_add_vendor(hz):
         page.press("#lib-add-name", "Enter")
         requests.wait_for("POST", "/api/categories")
         page.wait_for_selector(f".modal .pg-error >> text={KIND_TOPIC_TAKEN}")
-        page.fill("#lib-add-name", "Lowmoor")
+        page.fill("#lib-add-name", "Quartzline")
         page.press("#lib-add-name", "Enter")
-        assert wait_body(requests, "POST", "/api/categories", count=2) == {"name": "Lowmoor", "kind": "vendor"}
+        assert wait_body(requests, "POST", "/api/categories", count=2) == {"name": "Quartzline", "kind": "vendor"}
         page.wait_for_selector(".modal", state="detached")
-        page.wait_for_selector(".lib-row .lib-name >> text=Lowmoor")
-        page.wait_for_selector(".toast >> text=Added Lowmoor.")
+        page.wait_for_selector(".lib-row .lib-name >> text=Quartzline")
+        page.wait_for_selector(".toast >> text=Added Quartzline.")
         assert page.inner_text(".lib-count") == "1 vendor"
         assert page.evaluate("document.activeElement.textContent.trim()") == "Add vendor"
         added = requests.last("POST", "/api/categories")["response"]
@@ -1992,10 +1992,10 @@ def t_settings_category_kind(hz):
         row.locator("select").select_option("topic")
         assert wait_body(requests, "PATCH", "/api/categories/11", count=2) == {"kind": "topic"}
         page.wait_for_selector(".toast >> text=Cloud suite rollout is now a topic.")
-        page.locator("select[aria-label='Kind of Quillstream']").select_option("topic")
+        page.locator("select[aria-label='Kind of Voxmere']").select_option("topic")
         assert wait_body(requests, "PATCH", "/api/categories/1") == {"kind": "topic"}
         page.wait_for_selector(f".toast.error >> text={VENDOR_WITH_FOLDER}")
-        page.wait_for_function("document.querySelector(\"select[aria-label='Kind of Quillstream']\").value === 'vendor'")
+        page.wait_for_function("document.querySelector(\"select[aria-label='Kind of Voxmere']\").value === 'vendor'")
         assert [c["kind"] for c in requests.db["categories"] if c["id"] in (1, 11)] == ["vendor", "topic"]
         assert errors.http and "400 PATCH /api/categories/1" in errors.http[-1], errors.http
         text_rules(page)
@@ -2012,15 +2012,15 @@ def t_record_vendor_without_folder_needs_vendors_folder_to_remap(hz):
     folder). With a Vendors folder set up, the line, its button and the menu item are there, as before."""
     import fe_mocks
 
-    def with_lowmoor(req):
+    def with_quartzline(req):
         if fe_mocks.find_category(req.db, 17) is None:
-            req.db["categories"].append(fe_mocks._cat(17, "Lowmoor", "vendor", source="user"))
+            req.db["categories"].append(fe_mocks._cat(17, "Quartzline", "vendor", source="user"))
         return fe_mocks.h_bootstrap(req)
 
-    over = {"GET /api/bootstrap": with_lowmoor}
+    over = {"GET /api/bootstrap": with_quartzline}
     for settings, remap in (({"vendors_root": ""}, False), ({}, True)):
         with open_page(hz, "#/category/17", settings=settings, overrides=over) as (page, errors, requests):
-            page.wait_for_selector(".rec-title >> text=Lowmoor")
+            page.wait_for_selector(".rec-title >> text=Quartzline")
             page.wait_for_selector("section[aria-label='Timeline'] >> text=Nothing tagged yet.")
             assert requests.last("GET", "/api/categories/17/record")["response"]["category"]["folder_path"] is None
             head = page.inner_text(".rec-head")
@@ -2055,9 +2055,9 @@ def t_task_page_keeps_data_on_failed_reload(hz):
             raise MockError(answer["status"], "Task not found" if answer["status"] == 404 else "Service Unavailable")
         return fe_mocks.task_detail(req.db, req.params["id"])
 
-    path = "/api/tasks/t-quillstream-form"
+    path = "/api/tasks/t-voxmere-form"
     # task.js imports the Radar's task actions: the real radar.js, not this file's stub
-    with open_page(hz, "#/task/t-quillstream-form", isolate=False, overrides={"GET /api/tasks/{id}": task}) as (page, errors, requests):
+    with open_page(hz, "#/task/t-voxmere-form", isolate=False, overrides={"GET /api/tasks/{id}": task}) as (page, errors, requests):
         page.wait_for_selector(".task-page .task-title")
         page.wait_for_selector(".task-page .task-update-day")
         shown = page.evaluate(TASK_TEXT_JS)
@@ -2087,7 +2087,7 @@ def t_task_page_keeps_data_on_failed_reload(hz):
         page.unroute(f"**{path}")
         # the next answer draws the task again (here with its new due date)
         answer["status"] = 200
-        fe_mocks.h_task_due(fe_mocks.MockRequest("POST", path + "/due", {"id": "t-quillstream-form"}, {}, {"due": "2026-11-06"},
+        fe_mocks.h_task_due(fe_mocks.MockRequest("POST", path + "/due", {"id": "t-voxmere-form"}, {}, {"due": "2026-11-06"},
                                                  {}, requests.db))
         page.evaluate(EMIT_JS, "tasks-changed")
         page.wait_for_function("document.querySelector('.task-fields .chip-due').innerText === 'Fri, Nov 6'")

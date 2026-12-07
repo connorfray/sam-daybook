@@ -152,7 +152,7 @@ def read_file(path) -> Tuple[List[str], int, str]:
     SHA-256 in hex. The file is read CHUNK bytes at a time and compared in lower case (ASCII letters), so a text split
     across two reads, or written in other capitals, is still found. Raises OSError when it cannot be read."""
     needles = [(text, encoding, text.encode(encoding).lower()) for text in FORBIDDEN_TEXT for encoding in ENCODINGS]
-    keep = max(len(needle) for _, _, needle in needles) - 1            # the end of one read, kept for the next
+    keep = max((len(needle) for _, _, needle in needles), default=1) - 1           # the end of one read, kept for the next
     found: Set[Tuple[str, str]] = set()
     digest = hashlib.sha256()
     size = 0

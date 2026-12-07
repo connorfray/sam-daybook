@@ -127,7 +127,7 @@ export function catById(id) {
 
 /**
  * Category for a tag value (name or alias, case-insensitive), or null.
- * A possessive "Quillstream's" that does not match falls back to "Quillstream" (parse.resolve_category_value).
+ * A possessive "Voxmere's" that does not match falls back to "Voxmere" (parse.resolve_category_value).
  */
 export function resolveCategory(name) {
   return resolveCategoryToken(name).category;

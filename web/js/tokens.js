@@ -183,7 +183,7 @@ export function isWordName(name) {
   return NAME_WORD_FULL.test(String(name ?? ""));
 }
 
-/** "Quillstream" -> "@Quillstream"; "Cloud suite rollout" -> "@[Cloud suite rollout]". */
+/** "Voxmere" -> "@Voxmere"; "Cloud suite rollout" -> "@[Cloud suite rollout]". */
 export function formatCategoryToken(name) {
   return isWordName(name) ? `@${name}` : `@[${name}]`;
 }

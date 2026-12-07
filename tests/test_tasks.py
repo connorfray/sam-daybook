@@ -259,14 +259,14 @@ def test_status_change_from_another_window_does_not_conflict(store):
 
 def test_add_task_update_and_task_detail(clock, ctx, store):
     categories.first_run(ctx)
-    store.apply_ops(PAST, [up("h", "## @Kestrelware call"), up("t", "[ ] pull Finance counts", "h")], "w1")
+    store.apply_ops(PAST, [up("h", "## @Lowmoor call"), up("t", "[ ] pull Finance counts", "h")], "w1")
     store.apply_ops(DAY, [up("x", "already here", None, 4.0)], "w1")
     u1 = store.add_task_update("t")
     assert (u1["day"], u1["parent_id"], u1["position"], u1["body"]) == (DAY, None, 5.0, "")
     assert u1["task_ref"] == "t" and u1["ref_task"] == {"id": "t", "day": PAST, "text": "pull Finance counts",
                                                         "status": "open"}
-    kestrelware = store.category_id_for("Kestrelware")
-    assert u1["categories"] == [{"id": kestrelware, "inherited": True}]
+    lowmoor = store.category_id_for("Lowmoor")
+    assert u1["categories"] == [{"id": lowmoor, "inherited": True}]
     store.apply_ops(DAY, [up(u1["id"], "counts requested", None, 5.0, base=u1["updated_at"], task_ref="t"),
                           up("u1c", "from IR", u1["id"])], "w1")
     clock.advance(days=1)
@@ -353,11 +353,11 @@ def test_parent_task_is_the_nearest_task_ancestor(ctx, store):
     and tasks under no task get null."""
     categories.first_run(ctx)
     store.apply_ops(DAY, [
-        up("p", "[ ] Plan the @Quillstream counter due:2026-11-20 wait:[Caleb Nwosu]"),
+        up("p", "[ ] Plan the @Voxmere counter due:2026-11-20 wait:[Caleb Nwosu]"),
         up("pb", "pricing notes", "p"),
         up("c1", "[ ] Ask for the 3-year quote", "pb"),                 # a bullet between: still p
         up("c2", "[x] Pull last year's invoice", "p", 2.0),            # closed subtasks keep their parent
-        up("g", "[ ] Compare with @Kestrelware", "c1"),                      # nearest task ancestor: c1, not p
+        up("g", "[ ] Compare with @Lowmoor", "c1"),                      # nearest task ancestor: c1, not p
         up("h", "## Pricing", None, 2.0),
         up("hc", "[ ] Under a heading only", "h"),
         up("d", "[x] A done parent", None, 3.0),
@@ -367,8 +367,8 @@ def test_parent_task_is_the_nearest_task_ancestor(ctx, store):
     got = parents(store)
     assert got["p"] is None and got["s"] is None and got["d"] is None
     assert got["hc"] is None                                            # a heading is not a task
-    assert got["c1"] == {"id": "p", "text": "Plan the Quillstream counter"}   # display text: tag as name, no due or wait
-    assert got["c2"] == {"id": "p", "text": "Plan the Quillstream counter"}
+    assert got["c1"] == {"id": "p", "text": "Plan the Voxmere counter"}   # display text: tag as name, no due or wait
+    assert got["c2"] == {"id": "p", "text": "Plan the Voxmere counter"}
     assert got["g"] == {"id": "c1", "text": "Ask for the 3-year quote"}
     assert got["dc"] == {"id": "d", "text": "A done parent"}           # any status
     radar = {t["id"]: t for t in store.radar()["tasks"]}
@@ -378,7 +378,7 @@ def test_parent_task_is_the_nearest_task_ancestor(ctx, store):
     edit(store, "c1", "[ ] Ask Caleb for the 3-year quote")
     assert parents(store)["g"] == {"id": "c1", "text": "Ask Caleb for the 3-year quote"}
     edit(store, "c1", "Ask Caleb for the 3-year quote")
-    assert parents(store)["g"] == {"id": "p", "text": "Plan the Quillstream counter"}
+    assert parents(store)["g"] == {"id": "p", "text": "Plan the Voxmere counter"}
     assert "c1" not in parents(store)
     # tasks on another day never take a parent from this one
     store.apply_ops(PAST, [up("o", "[ ] On another day")], "w1")
@@ -456,13 +456,13 @@ def test_ancestors_and_outline_follow_the_note(store):
     assert [t["id"] for t in sorted(got.values(), key=lambda t: t["outline"])] == note
     # an ancestor's text and state are read now: edits and a reopen show in the tasks under it
     store.set_task_status("mid", "open")
-    edit(store, "top", "[ ] Plan the Quillstream renewal")
+    edit(store, "top", "[ ] Plan the Voxmere renewal")
     leaf = store.tasks_where("t.block_id = ?", ("leaf",))[0]
-    assert leaf["ancestors"] == [dict(top, text="Plan the Quillstream renewal"), dict(mid, status="open", closed_on=None)]
+    assert leaf["ancestors"] == [dict(top, text="Plan the Voxmere renewal"), dict(mid, status="open", closed_on=None)]
     # each Task of one list has its own entries: changing one never changes another
     both = {t["id"]: t for t in store.tasks_where("1")}
     both["side"]["ancestors"][0]["text"] = "changed"
-    assert both["leaf2"]["ancestors"][0]["text"] == "Plan the Quillstream renewal"
+    assert both["leaf2"]["ancestors"][0]["text"] == "Plan the Voxmere renewal"
 
 
 def test_a_deleted_missing_or_other_day_ancestor_ends_the_walk(ctx, store):

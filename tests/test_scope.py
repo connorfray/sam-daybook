@@ -44,8 +44,8 @@ def eff(store, bid):
 
 
 def test_parent_tag_applies_to_children_and_grandchildren(store, cats):
-    v = cats["Quillstream"]
-    store.apply_ops(DAY, [up("p", "@Quillstream renewal"), up("c", "child", "p"), up("g", "grandchild", "c"),
+    v = cats["Voxmere"]
+    store.apply_ops(DAY, [up("p", "@Voxmere renewal"), up("c", "child", "p"), up("g", "grandchild", "c"),
                           up("gg", "great grandchild", "g")], "w1")
     assert flags(store, "p") == [(v, False)]
     for bid in ("c", "g", "gg"):
@@ -53,8 +53,8 @@ def test_parent_tag_applies_to_children_and_grandchildren(store, cats):
 
 
 def test_heading_tag_applies_to_children(store, cats):
-    h = cats["Kestrelware"]
-    store.apply_ops(DAY, [up("h", "## @Kestrelware call with Procurement"), up("a", "population basis open", "h"),
+    h = cats["Lowmoor"]
+    store.apply_ops(DAY, [up("h", "## @Lowmoor call with Procurement"), up("a", "population basis open", "h"),
                           up("b", "[ ] pull Finance counts", "h", 2.0)], "w1")
     assert cat_ids(store, "a") == [h]
     assert store.get_block("b")["categories"] == [{"id": h, "inherited": True}]
@@ -62,23 +62,23 @@ def test_heading_tag_applies_to_children(store, cats):
 
 
 def test_explicit_plus_inherited_on_one_block(store, cats):
-    v, h, q = cats["Quillstream"], cats["Kestrelware"], cats["Mossgate"]
-    store.apply_ops(DAY, [up("h", "## @Quillstream call"), up("a", "compare with @Kestrelware and @Mossgate", "h")], "w1")
+    v, h, q = cats["Voxmere"], cats["Lowmoor"], cats["Mossgate"]
+    store.apply_ops(DAY, [up("h", "## @Voxmere call"), up("a", "compare with @Lowmoor and @Mossgate", "h")], "w1")
     assert flags(store, "a") == [(h, False), (q, False), (v, True)]      # explicit first, then inherited
-    store.apply_ops(DAY, [up("b", "@Quillstream again", "h", 2.0)], "w1")
+    store.apply_ops(DAY, [up("b", "@Voxmere again", "h", 2.0)], "w1")
     assert flags(store, "b") == [(v, False)]                             # explicit wins over inherited
 
 
 def test_unindented_siblings_inherit_nothing(store, cats):
-    store.apply_ops(DAY, [up("h", "## @Quillstream call", None, 1.0), up("a", "under it", "h"),
+    store.apply_ops(DAY, [up("h", "## @Voxmere call", None, 1.0), up("a", "under it", "h"),
                           up("s", "next top-level line", None, 2.0), up("s1", "its child", "s")], "w1")
-    assert cat_ids(store, "a") == [cats["Quillstream"]]
+    assert cat_ids(store, "a") == [cats["Voxmere"]]
     assert cat_ids(store, "s") == [] and cat_ids(store, "s1") == []
 
 
 def test_moving_a_block_out_from_under_a_tagged_heading_drops_the_tag(store, cats, changes):
-    v = cats["Quillstream"]
-    res = store.apply_ops(DAY, [up("h", "## @Quillstream call", None, 1.0), up("a", "note", "h", 1.0),
+    v = cats["Voxmere"]
+    res = store.apply_ops(DAY, [up("h", "## @Voxmere call", None, 1.0), up("a", "note", "h", 1.0),
                                 up("a1", "note child", "a")], "w1")
     a = {b["id"]: b for b in res["blocks"]}["a"]
     assert cat_ids(store, "a") == [v]
@@ -89,7 +89,7 @@ def test_moving_a_block_out_from_under_a_tagged_heading_drops_the_tag(store, cat
 
 
 def test_deleting_a_tagged_parent_leaves_children_untagged(store, cats):
-    res = store.apply_ops(DAY, [up("p", "@Quillstream thread"), up("c", "detail", "p")], "w1")
+    res = store.apply_ops(DAY, [up("p", "@Voxmere thread"), up("c", "detail", "p")], "w1")
     p = {b["id"]: b for b in res["blocks"]}["p"]
     store.apply_ops(DAY, [{"op": "delete", "id": "p", "base": p["updated_at"]}], "w1")
     assert store.get_block("c")["parent_id"] is None
@@ -98,8 +98,8 @@ def test_deleting_a_tagged_parent_leaves_children_untagged(store, cats):
 
 def test_alias_and_possessive_tags_resolve(store, cats):
     store.apply_ops(DAY, [up("a", "@Osprey's renewal"), up("b", "@talmere sizing", None, 2.0)], "w1")
-    assert cat_ids(store, "a") == [cats["Quillstream"]]
-    assert store.get_block("a")["body"] == "@Quillstream's renewal"         # alias normalized, suffix kept
+    assert cat_ids(store, "a") == [cats["Voxmere"]]
+    assert store.get_block("a")["body"] == "@Voxmere's renewal"         # alias normalized, suffix kept
     assert cat_ids(store, "b") == [cats["Mossgate"]]
 
 
@@ -122,14 +122,14 @@ def test_private_inherits_to_children_and_back(store):
 
 
 def test_private_inherits_to_update_blocks_of_a_private_task_and_back(store, cats):
-    res = store.apply_ops(PAST, [up("t", "[ ] negotiate discount @Quillstream", private=True)], "w1")
+    res = store.apply_ops(PAST, [up("t", "[ ] negotiate discount @Voxmere", private=True)], "w1")
     t = res["blocks"][0]
     upd = store.add_task_update("t")
     assert upd["day"] == DAY and upd["task_ref"] == "t"
     store.apply_ops(DAY, [up("u1", "detail under the update", upd["id"])], "w1")
     assert eff(store, upd["id"]) and eff(store, "u1")
-    assert cat_ids(store, upd["id"]) == [cats["Quillstream"]]               # the update takes the task's tags
-    store.apply_ops(PAST, [up("t", "[ ] negotiate discount @Quillstream", private=False, base=t["updated_at"])], "w1")
+    assert cat_ids(store, upd["id"]) == [cats["Voxmere"]]               # the update takes the task's tags
+    store.apply_ops(PAST, [up("t", "[ ] negotiate discount @Voxmere", private=False, base=t["updated_at"])], "w1")
     assert not eff(store, upd["id"]) and not eff(store, "u1")            # back when the task is not private
 
 
@@ -188,8 +188,8 @@ def test_restored_update_of_a_purged_private_task_stays_private(clock, store):
 
 
 def test_restoring_a_child_of_a_deleted_private_parent_keeps_it_private(store):
-    res = store.apply_ops(DAY, [up("h", "## @Quillstream renewal"), up("p", "internal", "h", private=True),
-                                up("c1", "budget", "p"), up("c2", "cap is 60k @Quillstream", "p", 2.0)], "w1")
+    res = store.apply_ops(DAY, [up("h", "## @Voxmere renewal"), up("p", "internal", "h", private=True),
+                                up("c1", "budget", "p"), up("c2", "cap is 60k @Voxmere", "p", 2.0)], "w1")
     got = {b["id"]: b for b in res["blocks"]}
     store.apply_ops(DAY, [{"op": "delete", "id": "c2", "base": got["c2"]["updated_at"]}], "w1")   # merged away
     p = store.get_block("p")
@@ -215,19 +215,19 @@ def test_task_private_through_its_parent_reaches_updates(store):
 
 
 def test_update_blocks_follow_their_task_across_days(store, cats, changes):
-    v, h = cats["Quillstream"], cats["Kestrelware"]
-    res = store.apply_ops(PAST, [up("h", "## @Quillstream call"), up("t", "[ ] send form", "h")], "w1")
+    v, h = cats["Voxmere"], cats["Lowmoor"]
+    res = store.apply_ops(PAST, [up("h", "## @Voxmere call"), up("t", "[ ] send form", "h")], "w1")
     head = {b["id"]: b for b in res["blocks"]}["h"]
     upd = store.add_task_update("t")
     assert flags(store, upd["id"]) == [(v, True)]
     changes.clear()
-    store.apply_ops(PAST, [up("h", "## @Kestrelware call", base=head["updated_at"])], "w1")    # retag on the task's day
+    store.apply_ops(PAST, [up("h", "## @Lowmoor call", base=head["updated_at"])], "w1")    # retag on the task's day
     assert flags(store, upd["id"]) == [(h, True)]
     assert DAY in changes[-1].days and {v, h} <= changes[-1].category_ids
 
 
 def test_task_ref_loops_do_not_hang(store, cats):
-    store.apply_ops(DAY, [up("a", "[ ] a @Quillstream", task_ref="b"), up("b", "[ ] b", None, 2.0, task_ref="a"),
+    store.apply_ops(DAY, [up("a", "[ ] a @Voxmere", task_ref="b"), up("b", "[ ] b", None, 2.0, task_ref="a"),
                           up("c", "self ref", None, 3.0, task_ref="c")], "w1")
-    assert cats["Quillstream"] in cat_ids(store, "b")
+    assert cats["Voxmere"] in cat_ids(store, "b")
     assert store.get_block("c")["task_ref"] is None                       # a block cannot update itself

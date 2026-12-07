@@ -18,7 +18,7 @@ PAST = "2026-10-28"
 
 def move_folder(src: Path, dst: Path) -> None:
     """os.rename, retried for up to 3 s: a virus scanner may still hold a file the test profile just
-    wrote (Kestrelware MSA.pdf), and Windows then refuses to rename its folder (access denied)."""
+    wrote (Lowmoor MSA.pdf), and Windows then refuses to rename its folder (access denied)."""
     deadline = time.monotonic() + 3
     while True:
         try:
@@ -78,12 +78,12 @@ def test_create_category_shape(ctx, changes):
 
 
 def test_names_and_aliases_are_unique_case_insensitively(ctx):
-    categories.create_category(ctx, "Quillstream", "vendor", aliases=["Osprey"])
-    for name, aliases in [("quillstream", ()), ("OSPREY", ()), ("Other", ["QUILLSTREAM"]), ("Other", ["osprey"])]:
+    categories.create_category(ctx, "Voxmere", "vendor", aliases=["Osprey"])
+    for name, aliases in [("voxmere", ()), ("OSPREY", ()), ("Other", ["VOXMERE"]), ("Other", ["osprey"])]:
         with pytest.raises(NameTaken):
             categories.create_category(ctx, name, aliases=aliases)
     assert issubclass(NameTaken, ValueError)
-    assert list(names(ctx)) == ["Quillstream"]
+    assert list(names(ctx)) == ["Voxmere"]
 
 
 def test_messages_built_from_user_text_have_no_em_dash(ctx):
@@ -129,31 +129,31 @@ def test_list_order_and_hidden(ctx):
 
 def test_rename_rewrites_tokens_and_the_timeline_still_shows_them(ctx, store, changes):
     categories.first_run(ctx)
-    val = names(ctx)["Quillstream"]
-    store.apply_ops(PAST, [up("h", "## @Quillstream call"), up("c", "annual invoicing", "h"),
-                           up("gone", "@Quillstream old note", None, 2.0)], "w1")
+    val = names(ctx)["Voxmere"]
+    store.apply_ops(PAST, [up("h", "## @Voxmere call"), up("c", "annual invoicing", "h"),
+                           up("gone", "@Voxmere old note", None, 2.0)], "w1")
     store.apply_ops(DAY, [up("d", "@Osprey's quote is in")], "w1")
     gone = store.get_block("gone")
     store.apply_ops(PAST, [{"op": "delete", "id": "gone", "base": gone["updated_at"]}], "w1")
     before = store.get_block("h")["updated_at"]
     changes.clear()
-    renamed = categories.update_category(ctx, val["id"], {"name": "Quillstream Corp"})
-    assert renamed["name"] == "Quillstream Corp" and renamed["token"] == "@[Quillstream Corp]"
+    renamed = categories.update_category(ctx, val["id"], {"name": "Voxmere Corp"})
+    assert renamed["name"] == "Voxmere Corp" and renamed["token"] == "@[Voxmere Corp]"
     assert renamed["aliases"] == ["Osprey"] and renamed["id"] == val["id"]
     h = store.get_block("h")
-    assert h["body"] == "## @[Quillstream Corp] call" and h["updated_at"] > before
-    assert store.get_block("d")["body"] == "@[Quillstream Corp]'s quote is in"
-    assert store.get_block("gone")["body"] == "@[Quillstream Corp] old note"      # deleted blocks too
+    assert h["body"] == "## @[Voxmere Corp] call" and h["updated_at"] > before
+    assert store.get_block("d")["body"] == "@[Voxmere Corp]'s quote is in"
+    assert store.get_block("gone")["body"] == "@[Voxmere Corp] old note"      # deleted blocks too
     content = store.category_content(val["id"], include_private=True)
     assert [g["day"] for g in content["timeline"]] == [DAY, PAST]
     assert content["timeline"][1]["entries"][0]["children"][0]["block"]["id"] == "c"
     assert changes[-1].categories_meta and val["id"] in changes[-1].category_ids
     assert {DAY, PAST} <= changes[-1].days
     with pytest.raises(NameTaken):
-        categories.update_category(ctx, val["id"], {"name": "kestrelware"})
-    assert categories.get_category(ctx, val["id"])["name"] == "Quillstream Corp"
-    store.apply_ops(DAY, [up("e", "@[quillstream corp] follow up", None, 2.0)], "w1")
-    assert store.get_block("e")["body"] == "@[Quillstream Corp] follow up"
+        categories.update_category(ctx, val["id"], {"name": "lowmoor"})
+    assert categories.get_category(ctx, val["id"])["name"] == "Voxmere Corp"
+    store.apply_ops(DAY, [up("e", "@[voxmere corp] follow up", None, 2.0)], "w1")
+    assert store.get_block("e")["body"] == "@[Voxmere Corp] follow up"
 
 
 def test_alias_edits_attach_and_detach_earlier_tags(ctx, store):
@@ -173,7 +173,7 @@ def test_alias_edits_attach_and_detach_earlier_tags(ctx, store):
 
 
 def test_rescan_rules_and_disk_untouched(ctx, vendors, tmp_path):
-    for folder in ["Lumenfold", "Lumenfold (Fennick Software Supply)", "Emberwick - Hosting", "_Archive", ".hidden", "Old Stuff"]:
+    for folder in ["Lumenfold", "Lumenfold (Corvane)", "Emberwick - Hosting", "_Archive", ".hidden", "Old Stuff"]:
         (vendors / folder).mkdir()
     (vendors / "Lumenfold" / "quote.pdf").write_bytes(b"%PDF fake")
     (vendors / "loose file.txt").write_text("not a folder", encoding="utf-8")
@@ -181,20 +181,20 @@ def test_rescan_rules_and_disk_untouched(ctx, vendors, tmp_path):
     before = snapshot(vendors)
     result = categories.rescan_vendors(ctx)
     assert snapshot(vendors) == before                                   # rescan only lists folders
-    assert result["added"] == ["Emberwick - Hosting", "Kestrelware", "Lumenfold", "Lumenfold (Fennick Software Supply)", "Mossgate",
-                               "Quillstream"]
+    assert result["added"] == ["Emberwick - Hosting", "Lowmoor", "Lumenfold", "Lumenfold (Corvane)", "Mossgate",
+                               "Voxmere"]
     assert result["skipped"] == [{"folder": ".hidden", "reason": "Starts with a period"},
                                  {"folder": "_Archive", "reason": "Starts with an underscore"},
                                  {"folder": "Old Stuff", "reason": "Hidden in Settings"}]
     assert result["missing"] == [] and result["converted"] == [] and result["restored"] == []
     cats = names(ctx)
-    assert cats["Lumenfold (Fennick Software Supply)"]["aliases"] == ["Fennick Software Supply"]
-    assert cats["Lumenfold (Fennick Software Supply)"]["folder_name"] == "Lumenfold (Fennick Software Supply)"
+    assert cats["Lumenfold (Corvane)"]["aliases"] == ["Corvane"]
+    assert cats["Lumenfold (Corvane)"]["folder_name"] == "Lumenfold (Corvane)"
     assert cats["Lumenfold"]["aliases"] == []
     assert cats["Mossgate"]["aliases"] == ["Talmere"] and cats["Mossgate"]["folder_name"] == "Mossgate (Talmere)"
-    val = cats["Quillstream"]
+    val = cats["Voxmere"]
     assert (val["kind"], val["source"], val["sync_enabled"], val["folder_missing"]) == ("vendor", "folder", True, False)
-    assert os.path.normcase(val["folder_path"]) == os.path.normcase(str(vendors / "Quillstream"))
+    assert os.path.normcase(val["folder_path"]) == os.path.normcase(str(vendors / "Voxmere"))
     assert val["notes_filename"] is None
     again = categories.rescan_vendors(ctx)                               # mapped folders are kept as they are
     assert again["added"] == [] and len(names(ctx)) == 6
@@ -202,21 +202,21 @@ def test_rescan_rules_and_disk_untouched(ctx, vendors, tmp_path):
 
 def test_folder_that_disappears_and_returns(ctx, vendors, tmp_path, store):
     categories.rescan_vendors(ctx)
-    store.apply_ops(DAY, [up("a", "@Kestrelware population basis")], "w1")
-    kestrelware = names(ctx)["Kestrelware"]
+    store.apply_ops(DAY, [up("a", "@Lowmoor population basis")], "w1")
+    lowmoor = names(ctx)["Lowmoor"]
     parked = tmp_path / "parked"
     parked.mkdir()
-    move_folder(vendors / "Kestrelware", parked / "Kestrelware")
+    move_folder(vendors / "Lowmoor", parked / "Lowmoor")
     result = categories.rescan_vendors(ctx)
-    assert result["missing"] == ["Kestrelware"]
-    assert categories.get_category(ctx, kestrelware["id"])["folder_missing"] is True
+    assert result["missing"] == ["Lowmoor"]
+    assert categories.get_category(ctx, lowmoor["id"])["folder_missing"] is True
     assert categories.rescan_vendors(ctx)["missing"] == []               # reported once
-    move_folder(parked / "Kestrelware", vendors / "Kestrelware")
+    move_folder(parked / "Lowmoor", vendors / "Lowmoor")
     result = categories.rescan_vendors(ctx)
-    assert result["restored"] == ["Kestrelware"] and result["added"] == []
-    back = categories.get_category(ctx, kestrelware["id"])
-    assert back["folder_missing"] is False and back["id"] == kestrelware["id"]
-    assert store.get_block("a")["categories"][0]["id"] == kestrelware["id"]
+    assert result["restored"] == ["Lowmoor"] and result["added"] == []
+    back = categories.get_category(ctx, lowmoor["id"])
+    assert back["folder_missing"] is False and back["id"] == lowmoor["id"]
+    assert store.get_block("a")["categories"][0]["id"] == lowmoor["id"]
 
 
 def test_rescan_with_a_missing_root(ctx, tmp_path):
@@ -246,20 +246,20 @@ def test_an_unreachable_root_does_not_mark_every_folder_missing(ctx, vendors, tm
         move_folder(parked, vendors)
     assert result["missing"] == []
     assert not any(c["folder_missing"] for c in categories.list_categories(ctx))
-    ctx.store.apply_ops(DAY, [up("a", "@Quillstream first note")], "w1")
-    assert ctx.sync.sync_one(names(ctx)["Quillstream"]["id"])["status"] == "ok"
+    ctx.store.apply_ops(DAY, [up("a", "@Voxmere first note")], "w1")
+    assert ctx.sync.sync_one(names(ctx)["Voxmere"]["id"])["status"] == "ok"
 
 
 def test_a_renamed_folder_with_the_same_display_name_keeps_its_vendor(ctx, vendors, store):
     categories.rescan_vendors(ctx)
-    store.apply_ops(DAY, [up("a", "@Quillstream renewal")], "w1")
-    val = names(ctx)["Quillstream"]
-    move_folder(vendors / "Quillstream", vendors / "Quillstream (Osprey)")
+    store.apply_ops(DAY, [up("a", "@Voxmere renewal")], "w1")
+    val = names(ctx)["Voxmere"]
+    move_folder(vendors / "Voxmere", vendors / "Voxmere (Osprey)")
     result = categories.rescan_vendors(ctx)
-    assert result["added"] == [] and result["missing"] == [] and result["restored"] == ["Quillstream"]
+    assert result["added"] == [] and result["missing"] == [] and result["restored"] == ["Voxmere"]
     cat = categories.get_category(ctx, val["id"])
-    assert (cat["folder_name"], cat["folder_missing"]) == ("Quillstream (Osprey)", False)
-    assert os.path.normcase(cat["folder_path"]) == os.path.normcase(str(vendors / "Quillstream (Osprey)"))
+    assert (cat["folder_name"], cat["folder_missing"]) == ("Voxmere (Osprey)", False)
+    assert os.path.normcase(cat["folder_path"]) == os.path.normcase(str(vendors / "Voxmere (Osprey)"))
     assert "Osprey" in cat["aliases"]
     assert categories.rescan_vendors(ctx) == {"added": [], "missing": [], "converted": [], "skipped": [],
                                               "restored": []}
@@ -267,7 +267,7 @@ def test_a_renamed_folder_with_the_same_display_name_keeps_its_vendor(ctx, vendo
 
 def test_a_moved_vendors_root_keeps_every_vendor(ctx, vendors, tmp_path, store):
     (vendors / "Lumenfold").mkdir()
-    (vendors / "Lumenfold (Fennick Software Supply)").mkdir()
+    (vendors / "Lumenfold (Corvane)").mkdir()
     categories.rescan_vendors(ctx)
     before = {n: c["id"] for n, c in names(ctx).items()}
     moved = tmp_path / "moved" / "Vendors"
@@ -276,7 +276,7 @@ def test_a_moved_vendors_root_keeps_every_vendor(ctx, vendors, tmp_path, store):
     ctx.settings.set("vendors_root", str(moved))
     result = categories.rescan_vendors(ctx)
     assert result["added"] == [] and result["missing"] == [] and result["skipped"] == []
-    assert sorted(result["restored"]) == ["Kestrelware", "Lumenfold", "Lumenfold (Fennick Software Supply)", "Mossgate", "Quillstream"]
+    assert sorted(result["restored"]) == ["Lowmoor", "Lumenfold", "Lumenfold (Corvane)", "Mossgate", "Voxmere"]
     after = names(ctx)
     assert {n: c["id"] for n, c in after.items()} == before
     for cat in after.values():
@@ -286,34 +286,34 @@ def test_a_moved_vendors_root_keeps_every_vendor(ctx, vendors, tmp_path, store):
 
 def test_remap_takes_a_renamed_folder_from_the_empty_category_rescan_made(ctx, vendors, store):
     categories.rescan_vendors(ctx)
-    store.apply_ops(DAY, [up("a", "@Kestrelware population basis")], "w1")
-    kestrelware = names(ctx)["Kestrelware"]
-    move_folder(vendors / "Kestrelware", vendors / "Kestrelware Software")
-    assert categories.rescan_vendors(ctx)["missing"] == ["Kestrelware"]
-    dup = names(ctx)["Kestrelware Software"]
+    store.apply_ops(DAY, [up("a", "@Lowmoor population basis")], "w1")
+    lowmoor = names(ctx)["Lowmoor"]
+    move_folder(vendors / "Lowmoor", vendors / "Lowmoor Software")
+    assert categories.rescan_vendors(ctx)["missing"] == ["Lowmoor"]
+    dup = names(ctx)["Lowmoor Software"]
     categories.update_category(ctx, dup["id"], {"hidden": True, "sync_enabled": False})   # what a user may try
-    cat = categories.remap_folder(ctx, kestrelware["id"], str(vendors / "Kestrelware Software"))
-    assert (cat["id"], cat["folder_name"], cat["folder_missing"]) == (kestrelware["id"], "Kestrelware Software", False)
-    assert "Kestrelware Software" not in names(ctx)
+    cat = categories.remap_folder(ctx, lowmoor["id"], str(vendors / "Lowmoor Software"))
+    assert (cat["id"], cat["folder_name"], cat["folder_missing"]) == (lowmoor["id"], "Lowmoor Software", False)
+    assert "Lowmoor Software" not in names(ctx)
     assert categories.rescan_vendors(ctx)["added"] == []
-    assert store.get_block("a")["categories"] == [{"id": kestrelware["id"], "inherited": False}]
+    assert store.get_block("a")["categories"] == [{"id": lowmoor["id"], "inherited": False}]
 
 
 def test_remap_never_takes_a_folder_from_a_category_with_content(ctx, vendors, store):
     categories.rescan_vendors(ctx)
-    kestrelware = names(ctx)["Kestrelware"]
-    move_folder(vendors / "Kestrelware", vendors / "Kestrelware Software")
+    lowmoor = names(ctx)["Lowmoor"]
+    move_folder(vendors / "Lowmoor", vendors / "Lowmoor Software")
     categories.rescan_vendors(ctx)
-    store.apply_ops(DAY, [up("a", "@[Kestrelware Software] call")], "w1")      # now it has a note
+    store.apply_ops(DAY, [up("a", "@[Lowmoor Software] call")], "w1")      # now it has a note
     with pytest.raises(ValueError, match="already mapped"):
-        categories.remap_folder(ctx, kestrelware["id"], str(vendors / "Kestrelware Software"))
+        categories.remap_folder(ctx, lowmoor["id"], str(vendors / "Lowmoor Software"))
     box = categories.create_category(ctx, "Tide", "vendor")                 # a vendor made by hand
     (vendors / "Tide").mkdir()
     assert categories.rescan_vendors(ctx)["converted"] == ["Tide"]
     with pytest.raises(ValueError, match="already mapped"):
-        categories.remap_folder(ctx, kestrelware["id"], str(vendors / "Tide"))
+        categories.remap_folder(ctx, lowmoor["id"], str(vendors / "Tide"))
     assert categories.get_category(ctx, box["id"])["folder_name"] == "Tide"
-    assert "Kestrelware Software" in names(ctx)
+    assert "Lowmoor Software" in names(ctx)
 
 
 def test_remap_accepts_a_path_copied_with_quotes(ctx, vendors):
@@ -340,7 +340,7 @@ def test_rescan_never_maps_a_folder_to_a_path_that_does_not_exist(ctx, vendors):
 
 def test_seed_topics_skip_collisions(ctx):
     categories.create_category(ctx, "helpdesk", "vendor")
-    categories.create_category(ctx, "Expenses", aliases=["Receipts and purchasing card"])
+    categories.create_category(ctx, "Expenses", aliases=["Receipts and expenses"])
     added = categories.seed_topics(ctx)
     assert added == ["Cloud suite rollout", "AI tools intake", "Tooling and trackers", "Team check-ins"]
     seeded = names(ctx)["Team check-ins"]
@@ -375,19 +375,19 @@ def test_first_run_order_means_folders_win(ctx, vendors):
 
 
 def test_alias_groups_add_only_when_exactly_one_category_matches(ctx, store):
-    categories.rescan_vendors(ctx)                                       # Quillstream, Kestrelware, Mossgate (Talmere)
+    categories.rescan_vendors(ctx)                                       # Voxmere, Lowmoor, Mossgate (Talmere)
     for name in ["Feldspar", "Feldspar Vault", "Driftline", "Bellwether Stats"]:
         categories.create_category(ctx, name, "vendor")
     store.apply_ops(PAST, [up("a", "@Osprey renewal"), up("b", "@Bellwether license", None, 2.0)], "w1")
     added = categories.seed_aliases(ctx)
     assert sorted(added) == ["Bellwether", "Osprey"]
     cats = names(ctx)
-    assert cats["Quillstream"]["aliases"] == ["Osprey"]
+    assert cats["Voxmere"]["aliases"] == ["Osprey"]
     assert cats["Bellwether Stats"]["aliases"] == ["Bellwether"]
     assert cats["Feldspar"]["aliases"] == [] and cats["Feldspar Vault"]["aliases"] == []     # two categories match
     assert cats["Driftline"]["aliases"] == []                                         # DriftLine is a case variant
     assert cats["Mossgate"]["aliases"] == ["Talmere"]
-    assert store.get_block("a")["categories"] == [{"id": cats["Quillstream"]["id"], "inherited": False}]
+    assert store.get_block("a")["categories"] == [{"id": cats["Voxmere"]["id"], "inherited": False}]
     assert store.get_block("b")["categories"] == [{"id": cats["Bellwether Stats"]["id"], "inherited": False}]
     assert categories.seed_aliases(ctx) == []
 
@@ -396,17 +396,17 @@ def test_remap_folder(ctx, vendors, tmp_path):
     categories.rescan_vendors(ctx)
     topic = categories.create_category(ctx, "Tide")
     (vendors / "Tide Inc").mkdir()
-    (vendors / "Kestrelware" / "Nested").mkdir()
+    (vendors / "Lowmoor" / "Nested").mkdir()
     (tmp_path / "Outside").mkdir()
     cat = categories.remap_folder(ctx, topic["id"], str(vendors / "Tide Inc"))
     assert (cat["kind"], cat["folder_name"]) == ("vendor", "Tide Inc")
     assert cat["sync_enabled"] is True and cat["folder_missing"] is False
     with pytest.raises(ValueError):
-        categories.remap_folder(ctx, topic["id"], str(vendors / "Kestrelware" / "Nested"))
+        categories.remap_folder(ctx, topic["id"], str(vendors / "Lowmoor" / "Nested"))
     with pytest.raises(ValueError):
         categories.remap_folder(ctx, topic["id"], str(tmp_path / "Outside"))
     with pytest.raises(ValueError):
-        categories.remap_folder(ctx, topic["id"], str(vendors / "Quillstream"))           # mapped to Quillstream
+        categories.remap_folder(ctx, topic["id"], str(vendors / "Voxmere"))           # mapped to Voxmere
     with pytest.raises(ValueError):
         categories.remap_folder(ctx, topic["id"], str(vendors / "Nope"))
     with pytest.raises(LookupError):
@@ -416,10 +416,10 @@ def test_remap_folder(ctx, vendors, tmp_path):
 
 def test_sync_flag_and_pin_patch(ctx, changes):
     categories.rescan_vendors(ctx)
-    val = names(ctx)["Quillstream"]
+    val = names(ctx)["Voxmere"]
     changes.clear()
     off = categories.update_category(ctx, val["id"], {"sync_enabled": False, "ignored_key": 1})
-    assert off["sync_enabled"] is False and off["name"] == "Quillstream"
+    assert off["sync_enabled"] is False and off["name"] == "Voxmere"
     assert changes[-1].categories_meta is True and changes[-1].category_ids == {val["id"]}
 
 
@@ -437,17 +437,17 @@ def test_kind_changes_from_topic_to_vendor_and_moves_the_library_file(ctx, mirro
     """A topic becomes a vendor with no folder (and syncs once it gets one, as a new vendor does). The change names
     the category, so its library file moves to Library\\Vendors and the old file says where it went. A vendor with
     no folder can go back to topic; any other kind is refused."""
-    topic = categories.create_category(ctx, "Lowmoor")
-    ctx.store.apply_ops(DAY, [up("a", "@Lowmoor quote came in at 3 percent")], "w1")
+    topic = categories.create_category(ctx, "Quartzline")
+    ctx.store.apply_ops(DAY, [up("a", "@Quartzline quote came in at 3 percent")], "w1")
     assert mirror.write_category(topic["id"])["result"] == "created"
     changes.clear()
     vendor = categories.update_category(ctx, topic["id"], {"kind": "vendor"})
     assert (vendor["kind"], vendor["folder_path"], vendor["sync_enabled"]) == ("vendor", None, True)
     assert changes[-1].categories_meta is True and changes[-1].category_ids == {topic["id"]}
     assert mirror.write_category(topic["id"])["result"] == "created"
-    assert (mroot / "Library" / "Vendors" / "Lowmoor.md").read_text(encoding="utf-8").startswith("# Lowmoor notes")
-    old = (mroot / "Library" / "Topics" / "Lowmoor.md").read_text(encoding="utf-8")
-    assert old.startswith("# Moved\n\nThis record is now Library\\Vendors\\Lowmoor.md."), old
+    assert (mroot / "Library" / "Vendors" / "Quartzline.md").read_text(encoding="utf-8").startswith("# Quartzline notes")
+    old = (mroot / "Library" / "Topics" / "Quartzline.md").read_text(encoding="utf-8")
+    assert old.startswith("# Moved\n\nThis record is now Library\\Vendors\\Quartzline.md."), old
     back = categories.update_category(ctx, topic["id"], {"kind": "topic"})
     assert (back["kind"], back["sync_enabled"]) == ("topic", False)
     for bad in ("planet", "", None, 5):
@@ -581,7 +581,7 @@ def test_a_moved_root_with_a_new_folder_named_like_a_parenthetical(ctx, vendors,
     ctx.settings.set("vendors_root", str(moved))
     result = categories.rescan_vendors(ctx)
     assert result["added"] == ["Meridian"] and result["missing"] == [] and result["skipped"] == []
-    assert sorted(result["restored"]) == sorted(["Kestrelware", "Mossgate", "Quillstream", vendor])
+    assert sorted(result["restored"]) == sorted(["Lowmoor", "Mossgate", "Voxmere", vendor])
     cats = names(ctx)
     cat = cats[vendor]
     assert (cat["id"], cat["folder_name"], cat["folder_missing"], cat["aliases"]) == (before["id"], folder, False, [])
@@ -606,11 +606,11 @@ def test_a_moved_root_gives_each_vendor_the_folder_with_its_own_folder_name_firs
     result = categories.rescan_vendors(ctx)
     assert result["added"] == [] and result["missing"] == []
     assert result["skipped"] == [{"folder": "Zeta", "reason": "Name already used by Zeta"}]
-    assert sorted(result["restored"]) == ["Kestrelware", "Mossgate", "Quillstream", "Zeta"]
+    assert sorted(result["restored"]) == ["Lowmoor", "Mossgate", "Voxmere", "Zeta"]
     cat = categories.get_category(ctx, zeta["id"])
     assert (cat["folder_name"], cat["folder_missing"]) == ("Zeta (Omega)", False)
     assert os.path.normcase(cat["folder_path"]) == os.path.normcase(str(moved / "Zeta (Omega)"))
-    assert sorted(names(ctx)) == ["Kestrelware", "Mossgate", "Quillstream", "Zeta"]
+    assert sorted(names(ctx)) == ["Lowmoor", "Mossgate", "Voxmere", "Zeta"]
 
 
 @pytest.mark.parametrize("vendor", ["Graniteview", "Zeta"])          # sorts before and after "Meridian"
