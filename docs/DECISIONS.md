@@ -26,9 +26,24 @@ SAM Daybook began as a private tool built for one team. This file records the ch
 14. **Comments name no plan.** References to the private plan (task numbers, decision numbers, review rounds, dated amendments) were taken out of comments, docstrings and docs. Dates that remain are test data under the pinned test clock.
 15. **Lint tests were generalized, not deleted.** The copy lint now checks developer jargon only. The check that no shipped file names an organization now looks for the fixture company's name. The check for personal text in shipped files now looks for the builder's private terms and the fixture company's people.
 
+## One story with SAM Runway
+
+An integration check found that this demo and SAM Runway's named the same 15 titles with different dates, amounts and statuses (Tessaly CRM ended 2026-12-24 at 96,000 with a PO issued here, and 2027-03-27 at 223,088 and open there). `docs/FAMILY.md` has the cross-check made after these changes.
+
+16. **SAM Runway's demo generator is the single source of truth.** `scripts/demo/portfolio.json` (per-title facts with no dates in them) and `scripts/demo/portfolio_resolve.py` (which dates them for a given day) are unchanged copies of the files in SAM Runway's `tools/demo/`, like `company.json`. They are copied, not imported from the sibling folder, so the demo builds when SAM Runway is not beside this folder. Tests compare the copies byte for byte with SAM Runway's and `company.json` with the shared `sam-demo-company` copy, and skip when those folders are absent.
+17. **The demo tracker is SAM Runway's tracker.** `seed_demo.py` writes all 74 titles in SAM Runway's own headers and cell format (`portfolio_resolve.tracker_cells`), under the demo's usual file name. The old 16-row tracker in this app's own headers is gone. The feed reads Runway's headers as aliases, so nothing in the app changed for it. Routine tracker notes that SAM Runway's generator picks at random are not in the shared file, so those Notes cells are empty here; dates, amounts and statuses are the same.
+18. **Every vendor on the tracker has a folder**, so every tracker row links to a vendor (44 vendors, up from 16). The demo's sidebar is longer; that is what a software asset manager's vendor list looks like.
+19. **Vendor aliases come from the product names.** Each vendor gets the first word of its own name and of each product as an alias where that word is not the name itself. This is how Kestrel Backup now links to Kestrelware (alias Kestrel); before, the seed only added the vendor's first word, which for Kestrelware is the name itself.
+20. **The notes were rewritten to the shared facts.** Every amount, date and status the notes, tasks and recap quote is worked out from the portfolio for the build day or taken from SAM Runway's demo documents (quotes Q-48213, Q-51877, Q-50412, Q-49955 and Q-50731, the Sablepoint phone estimate, the AI seat license's cap). Stories that contradicted SAM Runway's were dropped: the Tessaly true-down and its PO, the Quillstream quotes (SAM Runway holds the quote request for a seat review), the Brightwater true-up dispute, the Northgate invoice hold, a flat Voxmere renewal. A test checks that every dollar figure in the notes is a tracker figure of the day or one of the documented ones.
+21. **The contract matrix mirrors SAM Runway's open deadlines.** The deadlines other than term ends and notice dates (quote expiries, PO cuts, true-up reports, a payment) carry SAM Runway's agreement ids, dates and files. They are written out in `seed_demo.deadline_rows`, not taken from `portfolio.json`, which holds tracker facts only; a test runs SAM Runway's generator for the same day and finds each one in its matrix.
+22. **Vendor contacts follow SAM Runway's matrix.** The reseller's account manager is listed under Tessaly, and the people file describes each service owner by the vendor categories SAM Runway gives them.
+23. **Line ends of the shared files.** `.gitattributes` keeps `scripts/demo/company.json`, `portfolio.json` and `portfolio_resolve.py` at LF in every checkout, so the byte comparison holds whatever `core.autocrlf` is. No other file is affected.
+
 ## Open for the owner
 
 - **License.** None chosen, so there is no LICENSE file and the README says all rights are reserved.
 - **`pin_settings.py`** (item 13): keep or delete with its tests.
 - **Old data** (items 6 and 8): only matters if a database or tracker from the private copy is ever brought to this version.
 - **Signing.** A copy built with `build_usb.py` is not signed.
+- **Screenshots.** `docs/screenshots` show the demo before its notes and tracker were rewritten (item 20). Retake them from the demo profile when convenient.
+- **The shared company folder has no history.** `sam-demo-company/company.json` is not in any repository; the copies in the two demos are.

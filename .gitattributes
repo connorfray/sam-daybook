@@ -3,3 +3,8 @@
 # miss a goto label in a .cmd file with LF line ends.
 *.cmd text eol=crlf
 usb/*.txt text eol=crlf
+# The files the SAM family demos share (a copy of SAM Runway's tools/demo files) keep LF line ends in every checkout,
+# so a byte for byte comparison with the other repositories holds whatever core.autocrlf is on the PC.
+scripts/demo/company.json text eol=lf
+scripts/demo/portfolio.json text eol=lf
+scripts/demo/portfolio_resolve.py text eol=lf

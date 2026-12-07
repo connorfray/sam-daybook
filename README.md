@@ -33,7 +33,7 @@ py -3.12 -m venv .venv
 
 If there is no `py` launcher, use the full path of `python.exe` for the first line. If a pinned version in `requirements.lock` will not install, use `requirements.txt`.
 
-`seed_demo.py` builds the demo under `_demo\` in this folder: about three weeks of notes, tasks, a small tracker workbook, a contract matrix, vendor folders and a saved recap for Larkfield Group, a made-up company (`scripts\demo\company.json`). Every date is counted from the day you run it. `--reset` builds it again; `--remove` deletes it. The demo never opens the real profile's data.
+`seed_demo.py` builds the demo under `_demo\` in this folder: about three weeks of notes, tasks, a renewals tracker, a contract matrix, vendor folders and a saved recap for Larkfield Group, a made-up company (`scripts\demo\company.json`). The tracker's 74 titles, with their dates, amounts and statuses, come from `scripts\demo\portfolio.json`, the same facts SAM Runway's demo is built from, and the notes quote them. Every date is counted from the day you run it. `--reset` builds it again; `--remove` deletes it. The demo never opens the real profile's data.
 
 To use it for real, start it without `--profile`:
 
@@ -156,7 +156,7 @@ About 1,200 tests run against temp folders with a pinned clock and never touch t
 
 ## The SAM family
 
-SAM Daybook is part of a small family of local tools for software asset management. Its sibling, SAM Runway, is a local renewals dashboard that reads the same tracker workbook and vendor folders; SAM Daybook reads Runway's tracker format as is. The demos of the family share one made-up company, Larkfield Group.
+SAM Daybook is part of a small family of local tools for software asset management. Its sibling, SAM Runway, is a local renewals dashboard that reads the same tracker workbook and vendor folders; SAM Daybook reads Runway's tracker format as is. The demos of the family share one made-up company, Larkfield Group, and one portfolio: SAM Runway's demo generator writes the per-title facts (`portfolio.json`) and the code that dates them for a given day (`portfolio_resolve.py`), and this app keeps unchanged copies in `scripts\demo\`. Built on the same day, both demos show every title with the same term end, notice date, amount and status. `docs\FAMILY.md` says how the copies are kept in step and records the last cross-check.
 
 ## How it was built
 
