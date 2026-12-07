@@ -1,0 +1,383 @@
+/* editor.css: the day outliner (editor.js) and token autocomplete (autocomplete.js). Owned by fe-editor.
+   Builds on the app.css tokens: 8 px grid, 8 px radius, 1 px lines, popover shadows only, 140 ms transitions.
+   A row is: gutter (lock and collapse toggle, floating left of the bullet), marker (bullet, check box, or a plain
+   bullet's make-task button), and the text (rendered with chips, or the one textarea while editing). */
+
+.editor {
+  position: relative;
+  padding: 4px 0 96px 44px;
+  color: var(--text);
+}
+
+.ed-block { position: relative; border-radius: var(--radius); }
+
+.ed-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: 1px 0;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--t) ease, box-shadow var(--t) ease;
+}
+
+/* ------------------------------------------------------------------------
+   Gutter and marker
+   ------------------------------------------------------------------------ */
+
+/* 52 px: two 24 px buttons, 2 px apart. The editor's 44 px padding stays, so the text does not move; at the top level
+   the gutter reaches 8 px into the page's margin. */
+.ed-gutter {
+  position: absolute;
+  top: 1px;
+  left: -52px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 52px;
+  height: 1lh;
+  padding-right: 2px;
+}
+
+/* 24 by 24 px hit areas (WCAG 2.5.8) around 20 px glyphs: the 2 px padding keeps the hover fill to the glyph
+   (background-clip), with the 4 px corners it had. */
+.ed-toggle,
+.ed-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  background-clip: content-box;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--t) ease, background-color var(--t) ease, color var(--t) ease;
+}
+
+.ed-toggle svg { transition: transform var(--t) ease; }
+.ed-toggle:hover, .ed-lock:hover { background: var(--hover); color: var(--text); }
+.ed-row:hover .ed-toggle, .ed-row:hover .ed-lock { opacity: 1; }
+.editor.is-readonly .ed-lock { display: none; }
+
+.ed-block.is-collapsed > .ed-row .ed-toggle { opacity: 1; }
+.ed-block.is-collapsed > .ed-row .ed-toggle svg { transform: rotate(-90deg); }
+.ed-block.is-private > .ed-row .ed-lock { opacity: 1; color: var(--muted-strong); }
+.ed-block.is-eff-private > .ed-row .ed-lock { opacity: 0.6; }
+.ed-block.is-eff-private > .ed-row:hover .ed-lock { opacity: 1; }
+
+.ed-marker {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 1lh;
+}
+
+.ed-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: box-shadow var(--t) ease;
+}
+
+/* Nested lines get their own marker so each level reads at a glance: a dot at the top level, a ring one
+   level in, a small square two levels in, then the same three again at every depth. editor.js sets
+   data-depth on each block to its depth modulo 3 (0 keeps the dot above) whenever the outline changes. */
+.ed-block[data-depth="1"] > .ed-row .ed-bullet {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--muted);
+  background: transparent;
+}
+.ed-block[data-depth="2"] > .ed-row .ed-bullet {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+}
+
+.ed-block.is-collapsed > .ed-row .ed-bullet { box-shadow: 0 0 0 4px var(--active); }
+.ed-block.kind-heading:not(.is-collapsed) > .ed-row .ed-bullet { opacity: 0.45; }
+
+.ed-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--on-accent);
+  transition: background-color var(--t) ease, border-color var(--t) ease;
+}
+
+.ed-check:hover { border-color: var(--accent); }
+.ed-check.checked { border-color: var(--accent); background: var(--accent); }
+.ed-check.dropped { border-color: var(--muted); background: var(--surface-2); color: var(--muted-strong); }
+.ed-check:disabled { cursor: default; }
+
+/* A plain bullet's marker is a button that makes it a task (and the plain bullets under it subtasks): with the
+   pointer on the row, its dot gives way to an empty check box like an open task's. Ctrl+Enter is the keyboard way. */
+.ed-make {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ed-make-box {
+  display: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--muted);
+  border-radius: 4px;
+  background: var(--surface);
+  transition: border-color var(--t) ease;
+}
+
+.ed-row:hover > .ed-marker .ed-make .ed-bullet { display: none; }
+.ed-row:hover > .ed-marker .ed-make-box { display: block; }
+.ed-make:hover .ed-make-box { border-color: var(--accent); }
+
+/* ------------------------------------------------------------------------
+   Text
+   ------------------------------------------------------------------------ */
+
+.ed-main { flex: 1; min-width: 0; }
+
+.ed-text,
+.ed-input {
+  min-height: 1lh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ed-text { border-radius: 4px; cursor: text; }
+.editor.is-readonly .ed-text { cursor: default; }
+.ed-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ed-text[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--muted); }
+
+.ed-input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  resize: none;
+  field-sizing: content;
+}
+
+.ed-input::placeholder { color: var(--muted); opacity: 1; }
+.ed-input:focus-visible { outline: none; }
+
+/* The row being edited: a soft tint and a hairline in the accent (the caret is the main cue). */
+.ed-block.is-editing > .ed-row {
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Headings: the whole row takes the size, so the gutter and marker line up with the text. */
+.ed-block.kind-heading > .ed-row { font-weight: 600; letter-spacing: -0.005em; }
+.ed-block.kind-heading.level-1 > .ed-row { font-size: 22px; line-height: 1.35; }
+.ed-block.kind-heading.level-2 > .ed-row { font-size: 18px; line-height: 1.4; }
+.ed-block.kind-heading.level-3 > .ed-row { font-size: 16px; line-height: 1.45; }
+.ed-block.kind-heading:not(:first-child) { margin-top: 8px; }
+
+/* Done and dropped tasks: muted with a line through (muted, not --done, keeps AA contrast). */
+.ed-block.status-done > .ed-row .ed-text,
+.ed-block.status-dropped > .ed-row .ed-text {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+/* Private blocks (and so their children) sit on a soft tint; the lock stays visible. */
+.ed-block.is-private { background: color-mix(in srgb, var(--surface-2) 75%, transparent); }
+
+/* Children and indent guides */
+.ed-children { position: relative; margin-left: 24px; }
+.ed-children::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  left: -12px;
+  width: 1px;
+  background: var(--border);
+}
+.ed-children:empty::before { display: none; }
+
+/* ------------------------------------------------------------------------
+   Pills above the text: "re: task" for updates, "Conflicting copy"
+   ------------------------------------------------------------------------ */
+
+.ed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 1px 0 2px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+.ed-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted-strong);
+  text-decoration: none;
+  transition: background-color var(--t) ease;
+}
+
+.ed-ref:hover { background: var(--active); text-decoration: none; }
+.ed-ref .icon { color: var(--muted); }
+.ed-ref-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-ref.is-closed .ed-ref-text { text-decoration: line-through; }
+
+.ed-conflict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 2px 0 8px;
+  border-radius: 999px;
+  background: var(--soon-soft);
+  color: var(--soon-text);
+  font-weight: 500;
+}
+
+.ed-conflict-dismiss {
+  height: 18px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color var(--t) ease;
+}
+
+.ed-conflict-dismiss:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+
+/* A narrow window (under 760 CSS px, see app.css): the pill flows like text, so its words and Keep both wrap inside
+   the line instead of running past it (WCAG 1.4.10). */
+@media (max-width: 759px) {
+  .ed-conflict { display: block; height: auto; max-width: 100%; border-radius: 10px; }
+  .ed-conflict > * { vertical-align: middle; }
+  .ed-conflict > * + * { margin-left: 6px; }
+}
+
+/* With a pill above the text, the bullet and gutter line up with the text, not the pill. */
+.ed-block:is(.is-update, .is-conflict) > .ed-row > .ed-marker { margin-top: 23px; }
+.ed-block:is(.is-update, .is-conflict) > .ed-row > .ed-gutter { top: 24px; }
+
+/* ------------------------------------------------------------------------
+   Inline tokens (tokens.js renderInline)
+   ------------------------------------------------------------------------ */
+
+.ed-text .chip, .tok.chip { margin: 0 1px; }
+.ed-block.kind-heading > .ed-row .chip { font-weight: 500; letter-spacing: 0; }
+.chip-due.chip-invalid { box-shadow: inset 0 0 0 1px var(--border); font-family: var(--mono); font-weight: 400; }
+
+.tok-code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+
+.tok-link {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.tok-link:hover { text-decoration-color: currentColor; }
+
+/* ------------------------------------------------------------------------
+   Token autocomplete
+   ------------------------------------------------------------------------ */
+
+.ac-mirror { pointer-events: none; }
+
+.popover.ac-pop { min-width: 248px; max-width: min(380px, calc(100vw - 16px)); padding: 4px; }
+
+.ac-list { display: flex; flex-direction: column; gap: 1px; max-height: 288px; overflow-y: auto; }
+
+.ac-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ac-item .icon { color: var(--muted); }
+.ac-item .cat-dot { margin: 0 3px; }
+.ac-item.active { background: var(--active); }
+.ac-item.active .icon { color: var(--accent-text); }
+.ac-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-hint { flex: none; max-width: 52%; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ac-item.inactive .ac-label { color: var(--muted); }
+.ac-create .ac-label { color: var(--accent-text); font-weight: 500; }
+
+.ac-cal { margin-top: 4px; padding: 6px 2px 2px; border-top: 1px solid var(--border); }
+.ac-cal-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 4px; }
+.ac-cal-title { font-size: 13px; font-weight: 600; }
+.ac-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.ac-cal-wd { padding: 2px 0; color: var(--muted); font-size: 11.5px; font-weight: 500; text-align: center; }
+
+.ac-cal-day {
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--t) ease;
+}
+
+.ac-cal-day:hover { background: var(--hover); }
+.ac-cal-day.other { color: var(--muted); }
+.ac-cal-day.today { color: var(--accent-text); font-weight: 700; }
+.ac-cal-day.selected { background: var(--accent-strong); color: var(--on-accent); font-weight: 600; }

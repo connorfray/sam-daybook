@@ -1,0 +1,735 @@
+/* day.css: Day view, Coming up strip, Radar panel, people picker, and task detail.
+   Owned by fe-day. Builds on the tokens and components in app.css; the outline itself is styled
+   by editor.css. 8 px grid, 8 px radius, 1 px borders, no shadows outside popovers. */
+
+/* ------------------------------------------------------------------------
+   Day view
+   ------------------------------------------------------------------------ */
+
+.day-page { padding-top: 28px; }
+
+.day-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.day-heading { min-width: 0; }
+
+.day-titlebar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.day-title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* The quarter and the save status: one piece, beside the date when both fit there, else under it */
+.day-titlebar-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.day-fy {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* "Saving", "Saved 3:42 PM", or "Not saved" with Try again (views/day.js). Before the first change its place is
+   kept, as wide as the longest "Saved 10:44 AM" (digits are all one width), so the first save never adds a line to
+   the header and the note being typed does not move down. */
+.day-save-status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 7.2em;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+
+.day-save-status[hidden] { display: inline-flex !important; visibility: hidden; }
+
+.day-save-status.is-failed { color: var(--overdue-text); font-weight: 600; }
+
+.day-counts {
+  min-height: 20px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-counts .is-overdue { color: var(--overdue-text); font-weight: 600; }
+
+.day-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+
+.day-nav .day-today { margin: 0 2px; }
+.day-nav .day-today:disabled { opacity: 1; color: var(--muted); background: transparent; }
+
+/* Quiet "Viewing Oct 28, 2026. Edits save to that day." */
+.day-banner {
+  margin-bottom: 16px;
+  padding: 6px 12px;
+  border-color: transparent;
+  background: var(--surface-2);
+  color: var(--muted-strong);
+  font-size: var(--fs-meta);
+}
+
+.day-banner .banner-icon { width: 14px; height: 14px; }
+
+.day-editor { min-height: 240px; }
+
+.day-error { padding: 24px 0; }
+.day-error .empty { padding: 0 0 8px; }
+
+/* ------------------------------------------------------------------------
+   Coming up strip
+   ------------------------------------------------------------------------ */
+
+.coming {
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.coming-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px 0 4px;
+}
+
+.coming-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  transition: background-color var(--t) ease;
+}
+
+.coming-toggle:hover { background: var(--hover); }
+.coming-chevron { color: var(--muted); transition: transform var(--t) ease; }
+.coming.is-collapsed .coming-chevron { transform: rotate(-90deg); }
+
+.coming-count {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.coming-past {
+  color: var(--overdue-text);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+}
+
+.coming-past:empty, .coming-count:empty { display: none; }
+
+.coming-body { padding: 0 4px 6px; }
+
+.coming-list { list-style: none; margin: 0; padding: 0; }
+
+.coming-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto 84px;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-meta);
+  transition: background-color var(--t) ease;
+}
+
+.coming-row:hover, .coming-row:focus-within { background: var(--hover); }
+
+.coming-date {
+  color: var(--muted-strong);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.coming-what {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.coming-label { color: var(--muted-strong); }   /* wraps in a narrow column instead of running under the date */
+
+.coming-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.coming-title:hover { color: var(--accent-text); }
+
+.coming-flag { color: var(--soon-text); background: var(--soon-soft); }
+
+.coming-rel {
+  color: var(--muted-strong);
+  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.coming-row.past-due .coming-date,
+.coming-row.past-due .coming-label,
+.coming-row.past-due .coming-rel { color: var(--overdue-text); font-weight: 600; }
+
+.coming-make { justify-self: end; color: var(--accent-text); opacity: 0; transition: opacity var(--t) ease; }
+.coming-row:hover .coming-make, .coming-make:focus-visible { opacity: 1; }
+.coming-make-space { width: 1px; }
+
+.coming-empty { padding: 8px; color: var(--muted); font-size: 14px; }
+
+.coming-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 0;
+}
+
+.coming-foot .coming-more { color: var(--accent-text); }
+.coming-asof { margin-left: auto; padding-right: 4px; color: var(--muted); font-size: 12px; }
+.coming-more[hidden] + .coming-asof { padding-top: 4px; }
+
+.coming-warn { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 2px; color: var(--soon-text); font-size: var(--fs-meta); }
+.coming-warn-line { display: flex; align-items: center; gap: 6px; }
+
+/* ------------------------------------------------------------------------
+   Radar panel
+   ------------------------------------------------------------------------ */
+
+/* Cards on the panel: each group (By date, By category) and each task family (By task) is a card: --surface, a 1 px
+   outline (--edge, firmer than the --border dividers inside it) and the 8 px radius, on the --bg panel. In a family
+   card the top task's subtasks sit in a shaded tray (--tray); deeper levels hang from a guide (--guide) under their
+   parent's box. --muted on the light tray would fall just below AA, so the tray uses --muted-strong for it
+   (--tray-muted), as a hovered row does; plain chips there take --tray-chip, so they keep their shape. The colors are
+   plain hex, not color-mix(), so the contrast audit reads them: --edge is 1.7:1 on the light panel (2.3:1 dark), and
+   --guide 3.2:1 on the light tray (3.5:1 dark). */
+.radar {
+  --edge: #B7C2D1;
+  --tray: var(--surface-2);
+  --tray-muted: var(--muted-strong);
+  --tray-chip: var(--surface);
+  --guide: #7D8BA1;
+}
+
+[data-theme="dark"] .radar {
+  --edge: #445368;
+  --tray: #161F32;
+  --tray-muted: var(--muted);
+  --tray-chip: var(--surface-2);
+  --guide: #64748B;
+}
+
+.radar-panel { display: flex; flex-direction: column; min-height: 100%; }
+
+.radar-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 12px 16px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+}
+
+.radar-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.radar-title { font-size: 15px; font-weight: 600; }
+
+.radar-counts {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-late { color: var(--overdue-text); font-weight: 600; }
+
+.radar-hide { margin-right: -4px; }
+
+.radar-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.radar-asof .tab { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+
+.radar-add { position: relative; margin-top: 12px; }
+
+.radar-add-icon {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.radar-add .input { width: 100%; padding-left: 32px; background: var(--surface); }
+
+/* 6 px in from the panel's sides, the cards reach 10 px past the Add a task field (16 px in) on each side, while their
+   rows' check boxes and ages line up with the field's edges (1 px outline + 3 px padding + 6 px row padding). The
+   empty and error lines start at the field's edge too (6 + 10 px). */
+.radar-groups { flex: 1; padding: 0 6px 40px; }
+
+.radar-groups > .empty { padding: 16px 10px; }
+.radar-error { padding: 8px 10px; }
+.radar-error .empty { padding: 8px 0; }
+
+/* By date and By category: a group is a card, 6 px apart, its title the card's header over a divider. */
+.radar-group {
+  margin-top: 6px;
+  padding: 0 3px 3px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.radar-group:first-child { margin-top: 4px; }
+
+/* The header is set like the Coming up strip's (13 px, semibold, --text, the count --muted). A title takes a color
+   only where it means something: Overdue red, Today amber, Waiting on indigo, a category its palette color (the name
+   link carries the category's cat-N class); the rest stay --text, since teal would read as a link. */
+.radar-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin: 0 -3px 3px;
+  padding: 0 9px;                     /* the title starts over the rows' check boxes (3 + 6 px) */
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+}
+
+.radar-group.is-overdue .radar-group-title { color: var(--overdue-text); }
+.radar-group.is-today .radar-group-title { color: var(--soon-text); }
+.radar-group.is-waiting .radar-group-title { color: var(--waiting-text); }
+.radar-group-link { min-width: 0; color: var(--cat-fg); overflow-wrap: anywhere; }   /* a long name wraps in the card */
+.radar-group-link:hover { color: var(--text); }
+
+.radar-count {
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-group-title .radar-count { font-weight: 400; }
+.radar-group.is-overdue .radar-group-title .radar-count { color: var(--overdue-text); }
+
+/* Waiting on: one section per person, the name over the task text (6 px padding + 16 px box + 10 px gap), a hairline
+   between people. */
+.radar-person {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin-top: 4px;
+  padding: 0 6px 0 32px;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.radar-list + .radar-person {
+  margin: 3px 6px 0;
+  padding-top: 4px;
+  padding-left: 26px;
+  border-top: 1px solid var(--border);
+}
+
+.radar-person-name { color: var(--waiting-text); }
+a.radar-person-name:hover { color: var(--text); }
+
+.radar-list { list-style: none; margin: 0; padding: 0; }
+
+.radar-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--t) ease;
+}
+
+.radar-row:hover, .radar-row:focus-within { background: var(--hover); }
+.radar-row:has(.radar-text:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.radar-check { flex: none; cursor: pointer; }   /* no margin (app.css), so the box is level with the text's top */
+.radar-check:disabled { cursor: default; }   /* As of a past day: a snapshot, changed only in Now */
+
+.radar-body { flex: 1; min-width: 0; }
+
+.radar-text {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.radar-text:hover { text-decoration: none; color: var(--text); }
+.radar-text:focus-visible { outline: none; }
+
+/* Done and dropped: muted with a line through, like the note (--done text would fail AA contrast). */
+.radar-row.is-done .radar-text,
+.radar-row.is-dropped .radar-text { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--done); }
+
+.radar-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+
+.radar-meta:empty { display: none; }
+
+.radar-age, .radar-closed {
+  color: var(--muted-strong);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-age { margin-left: auto; }
+
+.radar-private { display: inline-flex; color: var(--muted); }
+
+/* A subtask's parent task, "in: <text>" (cut to about 40 characters; the title has all of it). */
+.radar-parent {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted-strong);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.radar-parent:hover { color: var(--text); }
+
+/* A subtask's corner mark, wherever its row has an "in:" line (the flat groups: By date, By category, and Closed that
+   day as of a past day): an L from just under its check box down the side of the task text, turning into the "in:"
+   line and ending before it, so a subtask shows at a glance in the boxes' column. The stroke is 1.5 px, which Edge
+   draws 1 px wide (it rounds border widths down to whole CSS pixels). The mark hangs from the task text, however many
+   lines that wraps to, and is out of the flow, so rows wrap and size as they would without it. Measured from the
+   text: the 16 px box sits level with its top, 26 px to its left (16 px box + 10 px gap); the "in:" line's middle is
+   14 px below its bottom (the meta line's 4 px margin + half of its 20 px line). */
+.radar-body:has(> .radar-meta > .radar-parent) > .radar-text { position: relative; }
+
+.radar-body:has(> .radar-meta > .radar-parent) > .radar-text::before {
+  content: "";
+  position: absolute;
+  top: 18px;                          /* 2 px under the box */
+  bottom: -14.75px;                   /* the lower stroke's middle on the "in:" line's middle */
+  left: -18.75px;                     /* the upright's middle under the box's middle (26 - 8 px back) */
+  width: 14.75px;                     /* ends 4 px before the "in:" text */
+  border: solid var(--muted);
+  border-width: 0 0 1.5px 1.5px;
+  border-bottom-left-radius: 4px;
+  pointer-events: none;
+}
+
+.radar-actions {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t) ease;
+}
+
+.radar-row:hover .radar-actions,
+.radar-row:focus-within .radar-actions { opacity: 1; pointer-events: auto; }
+
+.radar-actions .icon-btn:disabled { opacity: 0.35; }
+
+/* By task: one outline of nested lists. A family (a top-level task with listed tasks under it) is a card, matched
+   with :has(> .radar-sub), 6 px from its neighbors: its top task, semibold, is the card's heading, and its subtasks
+   sit in a shaded tray below a divider. A task with nothing listed under it stays a plain row, lined up with the
+   cards' rows (1 px outline + 3 px padding). Each level steps in by the check box and the gap after it (16 + 10 px),
+   so a subtask's box lines up with its parent's text. */
+.radar-outline { margin-top: 4px; }
+
+.radar-outline > .radar-node { padding: 0 4px; }
+
+.radar-outline > .radar-node:has(> .radar-sub) {
+  margin: 6px 0;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.radar-outline > .radar-node:first-child { margin-top: 0; }   /* the first card starts where By date's does */
+
+.radar-outline > .radar-node:has(> .radar-sub) > .radar-row .radar-text,
+.radar-outline > .radar-node:has(> .radar-sub) > .radar-context .radar-context-text { font-weight: 600; }
+
+/* The tray runs from the heading's row to the card's bottom edge (its negative margins cancel the card's padding):
+   the rows on both sides of the divider and the last row in the tray keep only their own 6 px padding there, not a
+   second one. It belongs to the card, so a browser without :has() shows a family as plain rows. */
+.radar-outline > .radar-node:has(> .radar-sub) > .radar-sub {
+  --muted: var(--tray-muted);
+  margin: 0 -3px -3px;
+  padding: 0 3px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 7px 7px;          /* inside the card's 8 px corners */
+  background: var(--tray);
+}
+
+/* The tray marks the first level; deeper levels hang from a guide under their parent's box. */
+.radar-outline > .radar-node > .radar-sub > .radar-node {
+  margin-left: 14px;                  /* 6 px row padding + half the 16 px box */
+  padding-left: 12px;                 /* 14 + 12 = 26 px per level */
+}
+
+.radar-outline .radar-sub .radar-sub {
+  margin-left: 13px;                  /* as above, less the 1 px guide */
+  padding-left: 12px;                 /* 13 + 1 + 12 = 26 px per level */
+  border-left: 1px solid var(--guide);
+}
+
+/* Plain chips would melt into the tray: they take --tray-chip there (the card's --surface in light, --surface-2 in
+   dark). */
+.radar-outline > .radar-node:has(> .radar-sub) > .radar-sub :is(.chip-due:not(.overdue):not(.soon), .chip-muted, .chip-private) {
+  background: var(--tray-chip);
+}
+
+/* A closed task above listed subtasks, kept for the outline's shape: one muted line, "Done Nov 4" after the text
+   (below it when the text is long), no box (its text stays on the task rows' text line), no hover tint or actions. */
+.radar-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 6px 6px 6px 32px;          /* 6 px padding + 16 px box + 10 px gap, as on a task row */
+}
+
+.radar-context-text {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+a.radar-context-text:hover { color: var(--text); }
+
+/* Windows contrast themes drop backgrounds (the tray) and keep borders: the first level takes a guide as well. */
+@media (forced-colors: active) {
+  .radar-outline > .radar-node > .radar-sub > .radar-node { margin-left: 13px; border-left: 1px solid; }
+}
+
+/* ------------------------------------------------------------------------
+   People picker (waiting on)
+   ------------------------------------------------------------------------ */
+
+.people-pop { width: 300px; }
+.people-search { width: 100%; }
+
+.people-list {
+  list-style: none;
+  max-height: 288px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.people-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.people-option:hover { background: var(--hover); }
+.people-option.active { background: var(--active); }
+.people-option-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.people-option-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people-option-sub { overflow: hidden; color: var(--muted-strong); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.people-option.inactive .people-option-name { color: var(--muted); }
+.people-option-tag { color: var(--muted-strong); font-size: 12px; }
+.people-option.create { color: var(--accent-text); }
+.people-empty { padding: 8px; color: var(--muted); font-size: var(--fs-meta); }
+
+/* ------------------------------------------------------------------------
+   Task detail
+   ------------------------------------------------------------------------ */
+
+.task-eyebrow {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+}
+
+.task-head { display: flex; align-items: flex-start; gap: 12px; }
+
+.task-check { flex: none; width: 18px; height: 18px; margin-top: 7px; cursor: pointer; }
+
+.task-title {
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.task-title.is-done, .task-title.is-dropped { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--done); }
+
+.task-actions { margin: 16px 0 0 30px; gap: 6px; }
+.task-actions .btn .icon { color: var(--muted); }
+.task-actions .btn.danger .icon { color: inherit; }
+
+.task-fields {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 10px 16px;
+  margin: 24px 0 0 30px;
+  font-size: 14px;
+}
+
+.task-fields dt { padding-top: 1px; color: var(--muted); font-size: var(--fs-meta); }
+
+.task-fields dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+  min-width: 0;
+}
+
+.task-status { font-weight: 500; }
+.task-status.is-done { color: var(--ok); }
+.task-status.is-dropped { color: var(--muted); }
+
+.task-updates { margin-left: 30px; }
+.task-updates .section-title .badge { height: 18px; min-width: 18px; font-size: 11px; }
+
+.task-update-day + .task-update-day { margin-top: 16px; }
+
+.task-update-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.task-update-date { font-size: 14px; font-weight: 600; }
+.task-jump { font-size: var(--fs-meta); white-space: nowrap; }
+
+.entry-list { list-style: none; margin: 0; padding: 0; }
+.task-update-day > .entry-list { padding-top: 6px; }
+.entry-list .entry-list { padding-left: 20px; }
+
+.entry-body {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 3px 0 3px 16px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.entry-body::before {
+  content: "";
+  position: absolute;
+  top: 0.85em;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.entry-body.is-task::before, .entry-body.is-heading::before { display: none; }
+.entry-body.is-task { padding-left: 0; }
+.entry-body.is-heading { padding-left: 0; font-weight: 600; }
+.entry-status { align-self: center; color: var(--muted); }
+.entry-private { display: inline-flex; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .coming-row { grid-template-columns: 84px minmax(0, 1fr) auto; }
+  .coming-rel { display: none; }
+  .task-actions, .task-fields, .task-updates { margin-left: 0; }
+}
+
+/* A narrow window (under 760 CSS px, see app.css): the day's buttons go under its date when both do not fit */
+@media (max-width: 759px) {
+  .day-header { flex-wrap: wrap; }
+}
+
+/* A very narrow window (down to 320 CSS px, WCAG 1.4.10): the date and Make task on one line, what is due under them */
+@media (max-width: 479px) {
+  .coming-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+  .coming-date { grid-column: 1; grid-row: 1; }
+  .coming-what { grid-column: 1 / -1; grid-row: 2; }
+  .coming-make, .coming-make-space { grid-column: 2; grid-row: 1; }
+}

@@ -1,0 +1,768 @@
+/* looks.css: the looks beside Classic (setting look; Settings, Appearance and notes). Linked last.
+
+   Classic is the app with no data-look attribute on <html>: app.css, editor.css, day.css and pages.css alone, and no
+   rule here applies to it: every selector in this file starts with a test of data-look (tests/test_looks.py fails
+   for one that does not). For the other five, main.js sets data-look to paper, vivid, editorial, blueprint or pixel,
+   always together with data-theme, which picks a look's day or night colors.
+
+   A look is, in this order:
+   1. its day colors under [data-look="name"]: all 35 color tokens of app.css (the 31 roles, --hover, --active,
+      --backdrop and --shadow-pop), so none is left to Classic's slate;
+   2. its night colors under [data-look="name"][data-theme="dark"]: the same 35;
+   3. the colors app.css and day.css write as plain values: the Radar's card edge, guide and tray (.radar), and a
+      toast's marks (.toast: its icon and button, its error icon, its warning icon);
+   4. its shape and type: tokens (--radius, --font-head, the small-label tokens) and only the rules it needs. The
+      note itself (a day's lines, a record's lines) keeps --font, 15 px and its line height in every look.
+   Blueprint and Pixel share three sets of rules, after Pixel's own: their square corners, their monospace capitals
+   and their check boxes.
+   The 10 category chips are shared by every look. tests/test_looks.py reads this file: it measures every pair for
+   each look in both themes (text 4.5:1; field edges, focus rings and marks 3:1) and fails for a look the setting
+   does not have, a missing theme or a missing token. No web font, no image, no file from anywhere else. */
+
+/* ------------------------------------------------------------------------
+   Every look: the plain colors of app.css, from the look's own values
+   ------------------------------------------------------------------------ */
+
+/* the dark selection color (app.css has Classic's teal) */
+[data-look][data-theme="dark"] ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* a toast's marks: Classic's toast is dark in both themes; a look's may be light at night */
+[data-look] .toast-icon, [data-look] .toast-action { color: var(--toast-mark); }
+[data-look] .toast.error .toast-icon { color: var(--toast-bad); }
+[data-look] .toast.warn .toast-icon { color: var(--toast-warn); }
+[data-look] .toast-action:hover, [data-look] .toast .icon-btn:hover { background: color-mix(in srgb, var(--toast-fg) 12%, transparent); }
+[data-look] .toast .icon-btn { color: color-mix(in srgb, var(--toast-fg) 70%, transparent); }
+[data-look] .toast .icon-btn:hover { color: var(--toast-fg); }
+/* the focus ring of a toast's buttons, in the toast's mark color: a look's accent can be under 3:1 on its toast */
+[data-look] .toast :focus-visible { outline-color: var(--toast-mark); }
+
+/* ------------------------------------------------------------------------
+   Every look: where its shape and type tokens land. A look that leaves a token out keeps Classic's value, which is
+   the fallback here, so these rules change nothing by themselves.
+   ------------------------------------------------------------------------ */
+
+/* Headings: page titles, a day's title, a record's name, section headings, the brand (--font-head, and
+   --head-figures for a heading font whose figures need a word) */
+[data-look] :is(.page-title, .day-title, .task-title, .set-title, .set-subtitle, .firstrun-title, .modal-title,
+    .popover-title, .radar-title, .rec-feed-title, .hist-month, .dp-title, .ac-cal-title, .help-title,
+    .recap-group-name, .nav-brand) {
+  font-family: var(--font-head, var(--font));
+  font-variant-numeric: var(--head-figures, normal);
+}
+
+/* Small labels: section labels, table heads, field labels, nav and menu group labels, weekday heads (--font-label,
+   --label-case, --label-track); the 13 px ones also take --fs-label */
+[data-look] :is(.section-title, .table th, .field > label, .field-label, .task-eyebrow, .task-fields dt, .per-row dt,
+    .set-fact dt, .rec-fields dt, .nav-group-title, .menu-heading, .palette-group, .dp-wd, .hist-wd, .ac-cal-wd) {
+  font-family: var(--font-label, var(--font));
+  letter-spacing: var(--label-track, normal);
+  text-transform: var(--label-case, none);
+}
+[data-look] :is(.section-title, .table th, .field > label, .field-label, .task-eyebrow, .task-fields dt, .per-row dt,
+    .set-fact dt, .rec-fields dt) {
+  font-size: var(--fs-label, var(--fs-meta));
+}
+
+/* Cards: the Radar's groups and task families, Coming up, a record's key dates, the History calendar, a person's
+   card, the first-run card (--card-shadow) */
+[data-look] :is(.radar-group, .radar-outline > .radar-node:has(> .radar-sub), .coming, .rec-feed, .hist-cal, .per-card,
+    .firstrun) {
+  box-shadow: var(--card-shadow, none);
+}
+
+/* ------------------------------------------------------------------------
+   Paper: warm off-white paper, near-black ink, a calm blue.
+   Shape and type as Classic: colors only.
+   ------------------------------------------------------------------------ */
+
+[data-look="paper"] {
+  --bg: #F9F9F7;
+  --surface: #FFFFFF;
+  --surface-2: #F3F3F0;
+  --border: #E1E0D9;
+  --control-edge: #85837C;
+  --text: #0B0B0B;
+  --muted: #66645F;
+  --faint: #898781;
+  --accent: #2A78D6;
+  --accent-hover: #1F62B5;
+  --accent-soft: #DCEAFB;
+  --on-accent: #FFFFFF;
+  --overdue: #DC2626;
+  --due-soon: #D97706;
+  --waiting: #6366F1;
+  --done: #898781;
+
+  --muted-strong: #52514E;
+  --accent-text: #1A5DB0;
+  --accent-strong: #1F62B5;
+  --accent-strong-hover: #184F95;
+  --overdue-text: #B91C1C;
+  --overdue-soft: #FEE2E2;
+  --soon-text: #B45309;
+  --soon-soft: #FEF3C7;
+  --waiting-text: #4338CA;
+  --waiting-soft: #E0E7FF;
+  --ok: #16A34A;
+  --pending: #2563EB;
+  --hover: rgba(11, 11, 11, 0.045);
+  --active: rgba(11, 11, 11, 0.08);
+  --backdrop: rgba(11, 11, 11, 0.32);
+  --toast-bg: #1A1A19;
+  --toast-fg: #F9F9F7;
+  --highlight: #FEF9C3;
+  --shadow-pop: 0 8px 24px rgba(11, 11, 11, 0.12), 0 2px 6px rgba(11, 11, 11, 0.06);
+}
+
+[data-look="paper"][data-theme="dark"] {
+  --bg: #0D0D0D;
+  --surface: #1A1A19;
+  --surface-2: #222221;
+  --border: #383835;
+  --control-edge: #8A8882;
+  --text: #F2F1ED;
+  --muted: #A3A199;
+  --faint: #6F6D68;
+  --accent: #5B9CEB;
+  --accent-hover: #86B6EF;
+  --accent-soft: rgba(57, 135, 229, 0.2);
+  --on-accent: #0D0D0D;
+  --overdue: #F87171;
+  --due-soon: #FBBF24;
+  --waiting: #A5B4FC;
+  --done: #6F6D68;
+
+  --muted-strong: #C3C2B7;
+  --accent-text: #86B6EF;
+  --accent-strong: #5B9CEB;
+  --accent-strong-hover: #86B6EF;
+  --overdue-text: #FCA5A5;
+  --overdue-soft: rgba(248, 113, 113, 0.16);
+  --soon-text: #FCD34D;
+  --soon-soft: rgba(251, 191, 36, 0.14);
+  --waiting-text: #C7D2FE;
+  --waiting-soft: rgba(129, 140, 248, 0.2);
+  --ok: #4ADE80;
+  --pending: #60A5FA;
+  --hover: rgba(242, 241, 237, 0.06);
+  --active: rgba(242, 241, 237, 0.1);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --toast-bg: #383835;
+  --toast-fg: #F9F9F7;
+  --highlight: rgba(250, 204, 21, 0.18);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+[data-look="paper"] .radar { --edge: #BDBBB1; --guide: #85837C; }
+[data-look="paper"][data-theme="dark"] .radar { --edge: #4A4A46; --tray: #131312; --guide: #6F6D68; }
+[data-look="paper"] .toast { --toast-mark: #86B6EF; --toast-bad: #FCA5A5; --toast-warn: #FCD34D; }
+
+/* ------------------------------------------------------------------------
+   Vivid: cool white, navy ink, electric blue and violet.
+   12 px corners (8 px for small parts), a soft shadow under cards, a faint color wash behind the page.
+   ------------------------------------------------------------------------ */
+
+[data-look="vivid"] {
+  --bg: #F4F6FB;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F8;
+  --border: #DDE2EE;
+  --control-edge: #7C84A3;
+  --text: #0F1430;
+  --muted: #5F6582;
+  --faint: #8E94AE;
+  --accent: #194FE3;
+  --accent-hover: #1440BD;
+  --accent-soft: #E5E8FD;
+  --on-accent: #FFFFFF;
+  --overdue: #DC2626;
+  --due-soon: #C76A1E;
+  --waiting: #9249EB;
+  --done: #8E94AE;
+
+  --muted-strong: #454B68;
+  --accent-text: #194FE3;
+  --accent-strong: #194FE3;
+  --accent-strong-hover: #1440BD;
+  --overdue-text: #B91C1C;
+  --overdue-soft: #FEE2E2;
+  --soon-text: #92400E;
+  --soon-soft: #FEF3C7;
+  --waiting-text: #6B2BC4;
+  --waiting-soft: #EFE4FD;
+  --ok: #16A34A;
+  --pending: #2563EB;
+  --hover: rgba(15, 20, 48, 0.045);
+  --active: rgba(15, 20, 48, 0.08);
+  --backdrop: rgba(15, 20, 48, 0.32);
+  --toast-bg: #0F1430;
+  --toast-fg: #F4F6FB;
+  --highlight: #FEF9C3;
+  --shadow-pop: 0 10px 30px rgba(15, 20, 48, 0.14), 0 2px 6px rgba(15, 20, 48, 0.06);
+}
+
+[data-look="vivid"][data-theme="dark"] {
+  --bg: #0B0E1C;
+  --surface: #151A2E;
+  --surface-2: #1E243D;
+  --border: #2E3554;
+  --control-edge: #7F87AB;
+  --text: #F4F6FF;
+  --muted: #9EA4C2;
+  --faint: #666C8B;
+  --accent: #7EA6FF;
+  --accent-hover: #A5C0FF;
+  --accent-soft: rgba(126, 166, 255, 0.18);
+  --on-accent: #0B0E1C;
+  --overdue: #F87171;
+  --due-soon: #FBBF24;
+  --waiting: #B58CF5;
+  --done: #666C8B;
+
+  --muted-strong: #C3C8DE;
+  --accent-text: #8DB1FF;
+  --accent-strong: #7EA6FF;
+  --accent-strong-hover: #A5C0FF;
+  --overdue-text: #FCA5A5;
+  --overdue-soft: rgba(248, 113, 113, 0.16);
+  --soon-text: #FCD34D;
+  --soon-soft: rgba(251, 191, 36, 0.14);
+  --waiting-text: #D2BBFA;
+  --waiting-soft: rgba(151, 78, 240, 0.24);
+  --ok: #4ADE80;
+  --pending: #60A5FA;
+  --hover: rgba(244, 246, 255, 0.06);
+  --active: rgba(244, 246, 255, 0.1);
+  --backdrop: rgba(4, 6, 16, 0.62);
+  --toast-bg: #2E3554;
+  --toast-fg: #F4F6FF;
+  --highlight: rgba(250, 204, 21, 0.18);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+[data-look="vivid"] .radar { --edge: #B5BED6; --guide: #7C84A3; }
+[data-look="vivid"][data-theme="dark"] .radar { --edge: #3B4368; --tray: #10142A; --guide: #666C8B; }
+[data-look="vivid"] .toast { --toast-mark: #A5C0FF; --toast-bad: #FCA5A5; --toast-warn: #FCD34D; }
+
+[data-look="vivid"] {
+  --radius: 12px;
+  --radius-sm: 8px;
+  --card-shadow: 0 1px 2px rgba(15, 20, 48, 0.05), 0 4px 12px rgba(15, 20, 48, 0.06);
+  --wash: radial-gradient(900px 480px at 0% 0%, rgba(25, 79, 227, 0.06), transparent 70%),
+    radial-gradient(800px 440px at 100% 0%, rgba(146, 73, 235, 0.05), transparent 70%);
+}
+[data-look="vivid"][data-theme="dark"] {
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px rgba(0, 0, 0, 0.3);
+  --wash: radial-gradient(900px 480px at 0% 0%, rgba(126, 166, 255, 0.05), transparent 70%),
+    radial-gradient(800px 440px at 100% 0%, rgba(181, 140, 245, 0.045), transparent 70%);
+}
+
+/* The wash: its blue from the top left and its violet from the top right, one picture fixed to the window behind the
+   nav, the page and the Radar, so the bars that stay put while a page scrolls show the same part of it. It reaches
+   the note at 3 percent at most. */
+[data-look="vivid"] :is(.nav, .main, .radar, .radar-top, .radar-rail, .banners, .set-jump) {
+  background-image: var(--wash);
+  background-attachment: fixed;
+}
+
+/* a task family's tray sits inside its card's 12 px corners */
+[data-look="vivid"] .radar-outline > .radar-node:has(> .radar-sub) > .radar-sub { border-radius: 0 0 11px 11px; }
+
+/* ------------------------------------------------------------------------
+   Editorial: warm salmon paper, ink-black type, deep teal links.
+   Serif headings, 2 px corners, hairline rules in its ink in place of card shadows, letter-spaced small
+   labels.
+   ------------------------------------------------------------------------ */
+
+[data-look="editorial"] {
+  --bg: #FCEFE3;
+  --surface: #FFF8F2;
+  --surface-2: #F4E1D1;
+  --border: #E3CDBB;
+  --control-edge: #8C7B6D;
+  --text: #1D1917;
+  --muted: #665A50;
+  --faint: #93857A;
+  --accent: #0B5D66;
+  --accent-hover: #084850;
+  --accent-soft: #D5EAEA;
+  --on-accent: #FFFFFF;
+  --overdue: #C22B3C;
+  --due-soon: #B8610A;
+  --waiting: #6366F1;
+  --done: #93857A;
+
+  --muted-strong: #4B423C;
+  --accent-text: #0B5D66;
+  --accent-strong: #0B5D66;
+  --accent-strong-hover: #084850;
+  --overdue-text: #A8192E;
+  --overdue-soft: #F9DCD9;
+  --soon-text: #92400E;
+  --soon-soft: #F6E3B4;
+  --waiting-text: #4338CA;
+  --waiting-soft: #E3E0F7;
+  --ok: #15803D;
+  --pending: #2563EB;
+  --hover: rgba(29, 25, 23, 0.05);
+  --active: rgba(29, 25, 23, 0.085);
+  --backdrop: rgba(29, 25, 23, 0.36);
+  --toast-bg: #1D1917;
+  --toast-fg: #FCEFE3;
+  --highlight: #F7E7A6;
+  --shadow-pop: 0 1px 0 rgba(29, 25, 23, 0.1), 0 8px 24px rgba(29, 25, 23, 0.14);
+}
+
+[data-look="editorial"][data-theme="dark"] {
+  --bg: #181513;
+  --surface: #221E1B;
+  --surface-2: #2D2824;
+  --border: #453D37;
+  --control-edge: #96877A;
+  --text: #F6EADC;
+  --muted: #B2A292;
+  --faint: #7D7065;
+  --accent: #7FD0D6;
+  --accent-hover: #A6E0E4;
+  --accent-soft: rgba(127, 208, 214, 0.16);
+  --on-accent: #181513;
+  --overdue: #F87171;
+  --due-soon: #FBBF24;
+  --waiting: #A5B4FC;
+  --done: #7D7065;
+
+  --muted-strong: #D9C9B8;
+  --accent-text: #7FD0D6;
+  --accent-strong: #7FD0D6;
+  --accent-strong-hover: #A6E0E4;
+  --overdue-text: #FCA5A5;
+  --overdue-soft: rgba(248, 113, 113, 0.16);
+  --soon-text: #FCD34D;
+  --soon-soft: rgba(251, 191, 36, 0.14);
+  --waiting-text: #C7D2FE;
+  --waiting-soft: rgba(129, 140, 248, 0.2);
+  --ok: #4ADE80;
+  --pending: #60A5FA;
+  --hover: rgba(246, 234, 220, 0.06);
+  --active: rgba(246, 234, 220, 0.1);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --toast-bg: #453D37;
+  --toast-fg: #F6EADC;
+  --highlight: rgba(250, 204, 21, 0.18);
+  --shadow-pop: 0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+[data-look="editorial"] .radar { --edge: #C6AD99; --guide: #8C7B6D; }
+[data-look="editorial"][data-theme="dark"] .radar { --edge: #5A5048; --tray: #1C1917; --guide: #7D7065; }
+[data-look="editorial"] .toast { --toast-mark: #A6E0E4; --toast-bad: #FCA5A5; --toast-warn: #FCD34D; }
+
+[data-look="editorial"] {
+  --radius: 2px;
+  --radius-sm: 2px;
+  --font-head: "Iowan Old Style", "Charter", Georgia, Cambria, "Times New Roman", serif;
+  --head-figures: lining-nums;         /* Georgia's figures stand level with its capitals in a date */
+  --label-track: 0.04em;
+}
+
+/* 2 px corners on the parts whose corners are plain values in the other style sheets */
+[data-look="editorial"] :is(.palette, .kbd, .brand-mark, .badge, .lib-next .badge, .ed-check, .ed-make, .ed-make-box,
+    .ed-toggle, .ed-lock, .ed-text, .ed-ref, .ed-conflict, .ed-conflict-dismiss, .tok-code, .shortcuts code, .srch mark) {
+  border-radius: 2px;
+}
+[data-look="editorial"] .radar-outline > .radar-node:has(> .radar-sub) > .radar-sub { border-radius: 0 0 1px 1px; }
+
+/* Hairline rules in its ink, where another look has a shadow: the top edge of a card and of a popover, dialog or
+   the palette, and the line under a table's head */
+[data-look="editorial"] :is(.radar-group, .radar-outline > .radar-node:has(> .radar-sub), .coming, .rec-feed, .hist-cal,
+    .per-card, .firstrun, .popover, .modal, .palette) {
+  border-top-color: var(--text);
+}
+[data-look="editorial"] .table th { border-bottom-color: var(--text); }
+
+/* ------------------------------------------------------------------------
+   Blueprint: a drawing sheet, off-white with navy line work by day, Prussian blue with pale cyan by night.
+   Square corners, a faint grid on the nav and the Radar panel. With Pixel (further down): headings, buttons and
+   small labels in monospace capitals, and square check boxes.
+   ------------------------------------------------------------------------ */
+
+[data-look="blueprint"] {
+  --bg: #F3F1E8;
+  --surface: #FBFAF5;
+  --surface-2: #ECEBE1;
+  --border: #C9D1DB;
+  --control-edge: #6F839D;
+  --text: #0D2342;
+  --muted: #4B6385;
+  --faint: #8496AE;
+  --accent: #1D5FBF;
+  --accent-hover: #184E9D;
+  --accent-soft: #D5E7F6;
+  --on-accent: #FFFFFF;
+  --overdue: #DC2626;
+  --due-soon: #B4540A;
+  --waiting: #6366F1;
+  --done: #8496AE;
+
+  --muted-strong: #2C4669;
+  --accent-text: #1A56A0;
+  --accent-strong: #1F3F6B;
+  --accent-strong-hover: #0D2342;
+  --overdue-text: #B0261E;
+  --overdue-soft: #FEE2E2;
+  --soon-text: #92400E;
+  --soon-soft: #FEF3C7;
+  --waiting-text: #4338CA;
+  --waiting-soft: #E0E7FF;
+  --ok: #1B7438;
+  --pending: #2563EB;
+  --hover: rgba(13, 35, 66, 0.05);
+  --active: rgba(13, 35, 66, 0.09);
+  --backdrop: rgba(13, 35, 66, 0.36);
+  --toast-bg: #0D2342;
+  --toast-fg: #FBFAF5;
+  --highlight: #FEF9C3;
+  --shadow-pop: 0 8px 24px rgba(13, 35, 66, 0.16), 0 2px 6px rgba(13, 35, 66, 0.08);
+}
+
+[data-look="blueprint"][data-theme="dark"] {
+  --bg: #113A66;
+  --surface: #0C2C52;
+  --surface-2: #15406D;
+  --border: #3B6594;
+  --control-edge: #86ABD0;
+  --text: #F2F8FF;
+  --muted: #A6C4E1;
+  --faint: #7F9FC0;
+  --accent: #A9CDEF;
+  --accent-hover: #CFE6FF;
+  --accent-soft: rgba(169, 205, 239, 0.18);
+  --on-accent: #0C2C52;
+  --overdue: #FF8A8A;
+  --due-soon: #FFD166;
+  --waiting: #C4B5FD;
+  --done: #7F9FC0;
+
+  --muted-strong: #C6DDF2;
+  --accent-text: #A8DCFF;
+  --accent-strong: #F2F8FF;
+  --accent-strong-hover: #CFE6FF;
+  --overdue-text: #FFB3B3;
+  --overdue-soft: rgba(255, 138, 138, 0.18);
+  --soon-text: #FFD98A;
+  --soon-soft: rgba(255, 209, 102, 0.16);
+  --waiting-text: #DDD6FE;
+  --waiting-soft: rgba(196, 181, 253, 0.2);
+  --ok: #74E09A;
+  --pending: #8EC5FF;
+  --hover: rgba(242, 248, 255, 0.07);
+  --active: rgba(242, 248, 255, 0.12);
+  --backdrop: rgba(3, 14, 30, 0.6);
+  --toast-bg: #F2F8FF;
+  --toast-fg: #0C2C52;
+  --highlight: rgba(255, 209, 102, 0.22);
+  --shadow-pop: 0 8px 24px rgba(3, 14, 30, 0.5), 0 2px 6px rgba(3, 14, 30, 0.35);
+}
+
+[data-look="blueprint"] .radar { --edge: #8EA3BF; --guide: #6F839D; }
+[data-look="blueprint"][data-theme="dark"] .radar { --edge: #4F7CAB; --tray: #0F3259; --guide: #7F9FC0; }
+[data-look="blueprint"] .toast { --toast-mark: #A8DCFF; --toast-bad: #FCA5A5; --toast-warn: #FCD34D; }
+[data-look="blueprint"][data-theme="dark"] .toast { --toast-mark: #1A56A0; --toast-bad: #B0261E; --toast-warn: #92400E; }
+
+[data-look="blueprint"] {
+  --radius: 0px;
+  --radius-sm: 0px;
+  --font-head: var(--mono);
+  --font-label: var(--mono);
+  --fs-label: 11.5px;
+  --label-case: uppercase;
+  --label-track: 0.06em;
+  --grid: linear-gradient(rgba(31, 90, 170, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 90, 170, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(31, 90, 170, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 90, 170, 0.045) 1px, transparent 1px);
+}
+[data-look="blueprint"][data-theme="dark"] {
+  --grid: linear-gradient(rgba(169, 210, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(169, 210, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(169, 210, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(169, 210, 255, 0.045) 1px, transparent 1px);
+}
+
+/* The grid, 100 px major and 20 px minor, on the nav and the Radar panel only: never behind note text, a table, a
+   field or a card (each has its own ground) */
+[data-look="blueprint"] :is(.nav, .radar, .radar-top, .radar-rail) {
+  background-image: var(--grid);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+
+/* By task, a task with nothing listed under it is a row with no card: it takes the page's plain ground, so no grid
+   line runs behind its text and chips. The grid still shows at the panel's sides and between the cards. */
+[data-look="blueprint"] .radar-outline > .radar-node:not(:has(> .radar-sub)) { background: var(--bg); }
+
+/* ------------------------------------------------------------------------
+   Pixel: warm paper by day, an 8-bit night scene by night. No pixel font: the note stays easy to read.
+   Square corners, 2 px outlines, hard offset shadows, no transitions. With Blueprint (further down): headings,
+   buttons and small labels in monospace capitals, and square check boxes.
+   ------------------------------------------------------------------------ */
+
+[data-look="pixel"] {
+  --bg: #F7F0DA;
+  --surface: #FFFDF3;
+  --surface-2: #F0E7CB;
+  --border: #8A7D66;
+  --control-edge: #1B1D30;
+  --text: #0C0D1A;
+  --muted: #4A4458;
+  --faint: #8A7D66;
+  --accent: #007A60;
+  --accent-hover: #006650;
+  --accent-soft: #CDEBDD;
+  --on-accent: #FFFDF3;
+  --overdue: #AA2222;
+  --due-soon: #BB7700;
+  --waiting: #6633CC;
+  --done: #8A7D66;
+
+  --muted-strong: #2C2940;
+  --accent-text: #006666;
+  --accent-strong: #1B1D30;
+  --accent-strong-hover: #2C2940;
+  --overdue-text: #8F1A1A;
+  --overdue-soft: #F6D5CC;
+  --soon-text: #7A4E00;
+  --soon-soft: #F7E2A8;
+  --waiting-text: #4F26A3;
+  --waiting-soft: #E3D9F7;
+  --ok: #448833;
+  --pending: #3366CC;
+  --hover: rgba(12, 13, 26, 0.06);
+  --active: rgba(12, 13, 26, 0.11);
+  --backdrop: rgba(12, 13, 26, 0.4);
+  --toast-bg: #1B1D30;
+  --toast-fg: #FBF6E6;
+  --highlight: #FBE98F;
+  --shadow-pop: 0 0 0 1px #1B1D30, 4px 4px 0 1px #C2AE84;
+}
+
+[data-look="pixel"][data-theme="dark"] {
+  --bg: #141629;
+  --surface: #21243B;
+  --surface-2: #2C3049;
+  --border: #626890;
+  --control-edge: #A9B0CC;
+  --text: #FFFBF0;
+  --muted: #A9AFCC;
+  --faint: #7A80A3;
+  --accent: #33CCDD;
+  --accent-hover: #77E0EC;
+  --accent-soft: rgba(17, 170, 187, 0.22);
+  --on-accent: #10111E;
+  --overdue: #FF5577;
+  --due-soon: #FBBF24;
+  --waiting: #B39AF2;
+  --done: #7A80A3;
+
+  --muted-strong: #C8CDE3;
+  --accent-text: #55D6E4;
+  --accent-strong: #FFFBF0;
+  --accent-strong-hover: #C8CDE3;
+  --overdue-text: #FF99AA;
+  --overdue-soft: rgba(255, 0, 68, 0.2);
+  --soon-text: #FCD34D;
+  --soon-soft: rgba(251, 191, 36, 0.14);
+  --waiting-text: #D0C2F7;
+  --waiting-soft: rgba(153, 102, 238, 0.24);
+  --ok: #77CC66;
+  --pending: #66AAFF;
+  --hover: rgba(255, 251, 240, 0.07);
+  --active: rgba(255, 251, 240, 0.12);
+  --backdrop: rgba(5, 6, 13, 0.66);
+  --toast-bg: #FFFBF0;
+  --toast-fg: #10111E;
+  --highlight: rgba(250, 204, 21, 0.18);
+  --shadow-pop: 0 0 0 1px #A9B0CC, 4px 4px 0 1px #05060D;
+}
+
+[data-look="pixel"] .radar { --edge: #1B1D30; --guide: #8A7D66; }
+[data-look="pixel"][data-theme="dark"] .radar { --edge: #A9B0CC; --tray: #1A1D33; --guide: #7A80A3; }
+[data-look="pixel"] .toast { --toast-mark: #77E0EC; --toast-bad: #FCA5A5; --toast-warn: #FCD34D; }
+[data-look="pixel"][data-theme="dark"] .toast { --toast-mark: #006666; --toast-bad: #8F1A1A; --toast-warn: #7A4E00; }
+
+[data-look="pixel"] {
+  --radius: 0px;
+  --radius-sm: 0px;
+  --font-head: var(--mono);
+  --font-label: var(--mono);
+  --fs-label: 11.5px;
+  --label-case: uppercase;
+  --label-track: 0.06em;
+  --t: 0ms;                            /* no transitions */
+  --hard: #C2AE84;                     /* the hard shadow, offset with no blur */
+  --card-shadow: 0 0 0 1px var(--control-edge), 3px 3px 0 1px var(--hard);
+}
+[data-look="pixel"][data-theme="dark"] { --hard: #05060D; }
+
+/* 2 px outlines in the outline color (--control-edge): the part's own 1 px border, and a 1 px ring around it, so no
+   part changes size. Cards take theirs from --card-shadow, popovers from --shadow-pop. A record's note composer is
+   one box: the borderless field inside it takes no ring of its own. */
+[data-look="pixel"] :is(.btn:not(.ghost), .coming, .rec-feed, .hist-cal, .per-card, .firstrun, .popover, .modal, .palette,
+    .skip-link),
+[data-look="pixel"] :is(.input, .select, .rec-composer):hover {
+  border-color: var(--control-edge);
+}
+[data-look="pixel"] :is(.input:not(.rec-composer-input), .select, .rec-composer) { box-shadow: 0 0 0 1px var(--control-edge); }
+
+/* A button stands on a hard shadow and goes down onto it when pressed; one that cannot be pressed has neither:
+   disabled, or held back with aria-disabled (Save before any edit, a button whose request is out). Inside a record's
+   note composer, which is one box, Add keeps its edge and stands on no shadow of its own. A search date that is set
+   keeps its accent edge. */
+[data-look="pixel"] .btn:not(.ghost) { box-shadow: 0 0 0 1px var(--control-edge), 2px 2px 0 1px var(--hard); }
+[data-look="pixel"] .btn:not(.ghost):active { box-shadow: 0 0 0 1px var(--control-edge); transform: translate(2px, 2px); }
+[data-look="pixel"] .rec-composer .btn:not(.ghost) { box-shadow: 0 0 0 1px var(--control-edge); transform: none; }
+[data-look="pixel"] .btn:not(.ghost):is(:disabled, [aria-disabled="true"]) { border-color: var(--border); box-shadow: 0 0 0 1px var(--border); }
+[data-look="pixel"] .btn.srch-date.is-set { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 2px 2px 0 1px var(--hard); }
+
+/* nothing fades or slides in */
+[data-look="pixel"] :is(.popover, .palette, .palette-backdrop, .modal, .modal-backdrop, .toast) { animation: none; }
+
+/* ------------------------------------------------------------------------
+   Blueprint and Pixel: square corners on everything but the round marks (status and category dots, the note's
+   bullets, a person's initials). !important, because the parts set their corners in rules of every weight.
+   ------------------------------------------------------------------------ */
+
+:is([data-look="blueprint"], [data-look="pixel"]) :not(.dot, .cat-dot, .hist-dot, .ed-bullet, .ppl-avatar),
+:is([data-look="blueprint"], [data-look="pixel"]) :not(.pg-bullet, .entry-body)::before,
+:is([data-look="blueprint"], [data-look="pixel"]) ::after {
+  border-radius: 0 !important;
+}
+
+/* A square switch reads on or off by its color too: the accent when on. :where() keeps the rule as light as
+   pages.css's own, so the forced-colors rule of app.css still wins in a Windows contrast theme. */
+:where([data-look="blueprint"], [data-look="pixel"]) input[type="checkbox"].pg-switch:checked { background: var(--accent); }
+
+/* Capitals in monospace are wider than the words were: Settings, Categories takes the 4 px side padding it has in a
+   narrow column, so its table still fits the column at 1440x900 with no sideways scroll */
+:is([data-look="blueprint"], [data-look="pixel"]) .set-cats :is(th, td) { padding-right: 4px; padding-left: 4px; }
+
+/* ------------------------------------------------------------------------
+   Blueprint and Pixel: monospace capitals, as the approved preview drew them. Headings take
+   --mono through --font-head. Text in the app's own words, and dates, are also set in capitals; a name someone
+   typed keeps the case it was typed in (Lumenfold never reads LUMENFOLD): a record's name, a person's name, a task's title,
+   a renewal row's title, a recap group's name, and the titles that hold a name (Remap and Overwrite dialogs, Link a
+   row to). Only selectors tell the two apart here, so where they cannot, the text keeps its case.
+   ------------------------------------------------------------------------ */
+
+/* What a heading in capitals is set at: its size, about nine tenths of the size it was built with (capitals read
+   larger than the words did), to the pixel, and the height its line was built with (size times line height), which
+   it keeps, so nothing under a heading moves. Only the next rule reads these: a heading that holds a name keeps
+   its own size. */
+:is([data-look="blueprint"], [data-look="pixel"]) :is(.day-title, .page-title) { --caps-size: 22px; --caps-line: calc(24px * 1.25); }
+:is([data-look="blueprint"], [data-look="pixel"]) :is(.set-title, .firstrun-title) { --caps-size: 15px; --caps-line: calc(17px * 1.3); }
+:is([data-look="blueprint"], [data-look="pixel"]) .modal-title { --caps-size: 14px; --caps-line: calc(16px * 1.3); }
+:is([data-look="blueprint"], [data-look="pixel"]) .nav-brand { --caps-size: 14px; --caps-line: calc(15px * 1.55); }
+:is([data-look="blueprint"], [data-look="pixel"]) :is(.radar-title, .hist-month) { --caps-size: 14px; --caps-line: calc(15px * 1.3); }
+:is([data-look="blueprint"], [data-look="pixel"]) :is(.popover-title, .dp-title) { --caps-size: 13px; --caps-line: calc(14px * 1.45); }
+:is([data-look="blueprint"], [data-look="pixel"]) :is(.set-subtitle, .help-title) { --caps-size: 13px; --caps-line: calc(14px * 1.3); }
+:is([data-look="blueprint"], [data-look="pixel"]) .ac-cal-title { --caps-size: 12px; --caps-line: calc(13px * 1.45); }
+
+/* Headings in the app's words or a date: the brand, a day's title, the titles of Library, People, History, Recap,
+   Search and Settings (not a record's or a person's page), Settings' sections, the Radar, the first-run card, dialogs
+   (not the two whose title names a vendor or a file: the one that asks to confirm, and Remap, told by its field),
+   popovers (not Link a row to a name), Help, and the months of History, the date picker and the editor's date list */
+:is([data-look="blueprint"], [data-look="pixel"]) :is(.nav-brand, .day-title,
+    .page-header:not(.rec-header, .per-header) .page-title, .set-title, .set-subtitle, .radar-title, .firstrun-title,
+    .modal:not(.modal-confirm, :has([id="remap-path"])) > .modal-title, :not(.rec-link) > .popover-head > .popover-title,
+    .help-title, .hist-month, .dp-title, .ac-cal-title) {
+  font-size: var(--caps-size);
+  line-height: var(--caps-line);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* These join the small labels (the label tokens): a button with words on it, at the height and padding it has, so
+   no row moves (not Settings' jump bar, which works as tabs); the heads of the Radar's cards that the app names
+   (Overdue, Today, Next 7 days and so on, not a category's name) and of Coming up, with their colors and counts;
+   and the fiscal quarter beside a day's title. Clear and a person's name, in the Waiting on picker, keeps its case. */
+:is([data-look="blueprint"], [data-look="pixel"]) :is(.btn:not(.set-jump > .btn),
+    .radar-group:not(.is-category) .radar-group-title, .coming-toggle, .coming-count, .coming-past, .day-fy) {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+}
+:is([data-look="blueprint"], [data-look="pixel"]) .people-pop .popover-foot .btn { text-transform: none; }
+/* Three rows of buttons are about as long as their column at 1440x900 or 1280x800 (a task's actions, Settings'
+   folder buttons, Search's filters): their capitals take no letter spacing and 6 px sides, so each row breaks
+   where it did. */
+:is([data-look="blueprint"], [data-look="pixel"]) :is(.task-actions, .set-folder-buttons, .srch-filters) .btn.small {
+  padding-right: 6px;
+  padding-left: 6px;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------------------
+   Blueprint and Pixel: check boxes drawn here. The browser's own are rounded and, at night, a neutral gray on these
+   blue and navy cards. Square, at the size app.css gives them, on --surface with the field edge (--control-edge,
+   3:1 or more); ticked, the look's accent with a check mark, and a dash for a dropped task's mixed box; half as
+   strong when it cannot be changed. No image. A Windows contrast theme keeps the browser's own (the last block).
+   ------------------------------------------------------------------------ */
+
+:is([data-look="blueprint"], [data-look="pixel"]) input[type="checkbox"]:not(.pg-switch) {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;                  /* for its mark */
+  border: 1.5px solid var(--control-edge);    /* the stroke of the note's own check box (editor.css) */
+  background: var(--surface);
+}
+:is([data-look="blueprint"], [data-look="pixel"]) input[type="checkbox"]:not(.pg-switch):is(:checked, :indeterminate) {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+:is([data-look="blueprint"], [data-look="pixel"]) input[type="checkbox"]:not(.pg-switch):is(:checked, :indeterminate)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 9px;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;           /* the two strokes of a check mark, turned 45 degrees */
+  transform: translate(-50%, -58%) rotate(45deg);
+}
+:is([data-look="blueprint"], [data-look="pixel"]) input[type="checkbox"]:not(.pg-switch):indeterminate::before {
+  width: 8px;
+  height: 2px;
+  border-width: 0 0 2px;
+  transform: translate(-50%, -50%);
+}
+:is([data-look="blueprint"], [data-look="pixel"]) input[type="checkbox"]:not(.pg-switch):disabled { opacity: 0.5; }
+
+/* A primary button that cannot be pressed, at night: faded by half (app.css), its near-white slab with dark words
+   still reads as one that can. A quiet ground, muted words and the plain edge instead, at full strength. */
+:is([data-look="blueprint"], [data-look="pixel"])[data-theme="dark"] .btn.primary:is(:disabled, [aria-disabled="true"]) {
+  opacity: 1;
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------------
+   Forced colors (a Windows contrast theme): the system's colors are in charge, as in app.css and day.css. A look's
+   wash or grid goes; its shadows and rings are dropped by the browser.
+   ------------------------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  [data-look] :is(.nav, .main, .radar, .radar-top, .radar-rail, .banners, .set-jump) { background-image: none; }
+  /* A check box is the browser's own again, as in Classic, in any state: these two are as heavy as the rules above
+     for a ticked box, its mark and a box that cannot be changed, and come after them. */
+  :is([data-look="blueprint"], [data-look="pixel"]) input[type="checkbox"]:not(.pg-switch):is(:enabled, :disabled) {
+    -webkit-appearance: auto;
+    appearance: auto;
+    border: 0;
+    background: none;
+    opacity: 1;
+  }
+  :is([data-look="blueprint"], [data-look="pixel"]) input[type="checkbox"]:not(.pg-switch):is(:checked, :indeterminate)::before {
+    content: none;
+  }
+}

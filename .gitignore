@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+logs/
+_acceptance/
+*.db
+*.db-wal
+*.db-shm
+scripts/shots/
+_demo/
+private_terms.txt

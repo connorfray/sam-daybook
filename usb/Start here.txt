@@ -1,0 +1,36 @@
+SAM Daybook: start here
+
+SAM Daybook is a notes and tasks app for SAM work. It runs on your PC, needs no admin rights and no internet, and works fully without Claude.
+
+Set it up
+1. For a .zip file: right-click it, choose Extract All, and open the new folder.
+2. Double-click "Set up SAM Daybook".
+3. It copies SAM Daybook to your PC and adds icons to your desktop and Start menu. Your notes stay on your PC.
+4. SAM Daybook opens. Type your name and click Start.
+5. Close the Set up window. From now on, open SAM Daybook from its desktop icon.
+
+SAM Daybook is not signed, so Windows may show "Windows protected your PC". If you downloaded it from the SAM Daybook download page, choose More info, then Run anyway.
+
+To update, quit SAM Daybook and run Set up from the new version. Your notes stay.
+
+Write your first note
+- Type a line and press Enter. Each day has its own page.
+- Start a line with [ ] and a space to make a task. It stays on the Radar, on the right, until checked off.
+- Add due:fri for a due date, and wait:[Pat Lee] for the person you are waiting on.
+- Type @ and a name to tag a vendor or topic (pick Create for a new one). Its Library page collects every tagged line.
+- Help and shortcuts is in the ... menu at the bottom left.
+
+Optional, later
+In Settings, Paths, add your renewals tracker and Vendors folder.
+
+Claude
+Claude can read copies of your notes but cannot change them: open the folder Claude reads (Settings, Paths) in Cowork or Claude Code. Claude Desktop needs a folder extension.
+
+Stop it
+Closing the window keeps SAM Daybook running. To stop it, open the ... menu at the bottom left, then Quit SAM Daybook.
+
+If something goes wrong
+- Nothing opens: wait 10 seconds, then double-click the desktop icon again.
+- Your notes, logs and daily backups are in %LOCALAPPDATA%\SAM Daybook. Settings, App shows the last backup.
+- To remove SAM Daybook: quit it, delete %LOCALAPPDATA%\Programs\SAM Daybook and its icons on the desktop, in %APPDATA%\Microsoft\Windows\Start Menu\Programs and its Startup folder. Your notes stay in %LOCALAPPDATA%\SAM Daybook and the folder Claude reads (Documents\SAM Daybook by default) until you delete them.
+- Paste a folder above into File Explorer's address bar.
