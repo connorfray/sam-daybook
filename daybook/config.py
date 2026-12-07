@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional, Sequence, Tuple
 
-from daybook import places     # absolute, so scripts/pin_settings.py can load this file by its path
+from daybook import places     # absolute, so this file also loads by its path (tests/test_places.py does)
 
 
 def app_dir_from(file: str) -> Path:
@@ -62,8 +62,7 @@ DEMO_PEOPLE_FILE = "People_File_DEMO.md"
 
 # A new database starts with no source paths and no name: each user sets their own in Settings, and a
 # stored setting always wins over these defaults. Nor does it assume an organization: no ServiceNow address, a fiscal
-# year that starts in January, and no organization name (an app folder from before has them as stored rows, written
-# once by scripts/pin_settings.py pin-org).
+# year that starts in January, and no organization name. Each is set in Settings and stored as a settings row.
 DEFAULT_SETTINGS: Dict[str, Any] = {
     **dict.fromkeys(PATH_KEYS, ""),
     "port": 8770,

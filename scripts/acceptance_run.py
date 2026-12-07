@@ -56,7 +56,6 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -73,6 +72,7 @@ import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
@@ -362,12 +362,21 @@ PROFILE_FOLDERS = ("data_dir", "logs_dir")
 SETTINGS_FILES = ("tracker_path", "matrix_path", "people_seed_path")
 
 
-def load_pin_settings():
-    """scripts/pin_settings.py beside this file, loaded by its path."""
-    spec = importlib.util.spec_from_file_location("pin_settings", Path(__file__).resolve().parent / "pin_settings.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def stored_settings(db_path: Path, defaults: Dict[str, Any], keys: Iterable[str]) -> Dict[str, Any]:
+    """For each of keys the value stored in db_path's settings table (JSON, as Settings.get reads it), else the
+    default.
+
+    Read-only: the database is opened with a mode=ro URI, so this never writes or creates it.
+    """
+    keys = tuple(keys)
+    uri = Path(os.path.abspath(db_path)).as_uri() + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    try:
+        marks = ", ".join("?" * len(keys))
+        found = dict(conn.execute(f"SELECT key, value FROM settings WHERE key IN ({marks})", keys).fetchall())
+    finally:
+        conn.close()
+    return {key: json.loads(found[key]) if key in found else deepcopy(defaults.get(key)) for key in keys}
 
 
 def paths_never_touch(real_dbs: Iterable[Any] = ()) -> List[Path]:
@@ -378,7 +387,7 @@ def paths_never_touch(real_dbs: Iterable[Any] = ()) -> List[Path]:
     of real_dbs (--real-db), whose logs folder is the logs folder beside its data folder. The app folder's
     database may be missing (a worktree has none): its folders are still added. The code defaults for the
     source paths are blank, so they are the values stored in each database, read with
-    pin_settings.effective (a read-only open that never creates the file); a blank path adds nothing.
+    stored_settings (a read-only open that never creates the file); a blank path adds nothing.
     Refuse when a --real-db is not a file, or a database that is there cannot be read.
     """
     real = daybook_config.real_profile()
@@ -387,7 +396,6 @@ def paths_never_touch(real_dbs: Iterable[Any] = ()) -> List[Path]:
     for db in real_dbs or ():
         db = Path(db)
         databases.append((db, db.parent, db.parent.parent / "logs", True))
-    effective = load_pin_settings().effective
     for db, data_dir, logs_dir, named in databases:
         found += [data_dir, logs_dir]
         if not db.is_file():
@@ -395,7 +403,7 @@ def paths_never_touch(real_dbs: Iterable[Any] = ()) -> List[Path]:
                 raise Refuse(f"--real-db {db} is not a file")
             continue
         try:
-            stored = effective(db, real.default_settings())
+            stored = stored_settings(db, real.default_settings(), daybook_config.PATH_KEYS)
         except (OSError, sqlite3.Error, ValueError) as exc:
             raise Refuse(f"the stored paths in {db} could not be read ({type(exc).__name__}: {exc})") from None
         found += [Path(stored[key].strip()) for key in daybook_config.PATH_KEYS

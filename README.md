@@ -160,8 +160,8 @@ SAM Daybook is part of a small family of local tools for software asset manageme
 
 ## How it was built
 
-The code was written by Claude Code (Anthropic's coding agent) under the owner's direction and to the owner's specification (`SPEC.md`), then tested as described above.
+The code was written by Claude Code (Anthropic's coding agent) under the direction of Connor Fray and to his specification (`SPEC.md`), then tested as described above.
 
 ## License
 
-No license has been chosen yet, so no LICENSE file is included. Until one is added, all rights are reserved.
+MIT, copyright Connor Fray. See [LICENSE](LICENSE).

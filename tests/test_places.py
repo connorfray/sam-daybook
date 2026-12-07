@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def load_config_copy():
-    """daybook/config.py run again as a module of its own, the way scripts/pin_settings.py reads an app
+    """daybook/config.py run again as a module of its own, the way a script reads another app
     folder's defaults. Its real_profile() is a fresh function, not the one conftest blocks; the test that
     uses it points its APP_DIR at tmp_path first."""
     name = "config_copy_for_test_places"

@@ -22,7 +22,7 @@ SAM Daybook began as a private tool built for one team. This file records the ch
 
 11. **Removed:** the internal plan, the acceptance and USB acceptance records, the release notes tied to private storage, and the third-party skills folder. None is needed to use or build the app.
 12. **Kept, after scrubbing:** `SPEC.md` (rewritten from a first-person build brief into a product specification; section numbers are unchanged because the code cites them), `docs/CONTRACTS.md`, the USB and .zip build (`scripts/build_usb.py`, `build_runtime.py`, `bundle_check.py`, `usb/`), which is generic, and the acceptance run (`scripts/acceptance_run.py`, `setup_acceptance.py`, `time_shortcut.ps1`).
-13. **Kept, but a candidate for removal:** `scripts/pin_settings.py` with `tests/test_pin_settings.py`. It stores a copy's old code defaults as settings before an upgrade changes them. It was a one-time migration aid; it stays because its tests are part of the suite. Its organization step now uses example values (`VALUES_ORG`, `EXAMPLE_SERVICENOW`) that a user must edit.
+13. **Removed later:** `scripts/pin_settings.py` and `tests/test_pin_settings.py`. It stored a copy's old code defaults as settings before an upgrade changed them, a one-time migration aid that a new install never needs. The acceptance run used one of its functions to read a database's stored paths; it now has its own read-only `stored_settings`.
 14. **Comments name no plan.** References to the private plan (task numbers, decision numbers, review rounds, dated amendments) were taken out of comments, docstrings and docs. Dates that remain are test data under the pinned test clock.
 15. **Lint tests were generalized, not deleted.** The copy lint now checks developer jargon only. The check that no shipped file names an organization now looks for the fixture company's name. The check for personal text in shipped files now looks for the builder's private terms and the fixture company's people.
 
@@ -41,9 +41,7 @@ An integration check found that this demo and SAM Runway's named the same 15 tit
 
 ## Open for the owner
 
-- **License.** None chosen, so there is no LICENSE file and the README says all rights are reserved.
-- **`pin_settings.py`** (item 13): keep or delete with its tests.
 - **Old data** (items 6 and 8): only matters if a database or tracker from the private copy is ever brought to this version.
 - **Signing.** A copy built with `build_usb.py` is not signed.
 - **Screenshots.** `docs/screenshots` show the demo before its notes and tracker were rewritten (item 20). Retake them from the demo profile when convenient.
-- **The shared company folder has no history.** `sam-demo-company/company.json` is not in any repository; the copies in the two demos are.
+- **Sibling folder names.** The tests that compare with SAM Runway and the shared company look for the folders `renewal-runway` and `sam-demo-company` beside this one (see `docs/FAMILY.md`). A clone under the GitHub name `sam-runway` is not found, and those tests skip.

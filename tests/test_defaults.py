@@ -1,6 +1,6 @@
 """New-install defaults: a new database has no personal paths, no name and no seed topics.
 
-A copy that relied on older code defaults keeps them as stored settings rows (scripts/pin_settings.py), so
+A user's own values are stored settings rows, so
 the code defaults can be blank. The fresh_* fixtures are a new user's first launch: every source path "",
 no name, no seed topics. Nothing here opens a network path: a UNC path is checked as text.
 """
