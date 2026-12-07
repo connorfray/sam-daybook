@@ -2,6 +2,8 @@
 
 SAM Daybook (this repository) and SAM Runway are sibling tools. Their demos describe one fictional company, Larkfield Group, and one software portfolio. Built on the same day, both show every title with the same term end, notice date, amounts and status. This file says how that is kept true and records the last cross-check.
 
+Paths below start with each repository's local folder name: `renewal-runway` is SAM Runway (github.com/connorfray/sam-runway), `sam-daybook` is SAM Daybook (github.com/connorfray/sam-daybook) and `sam-demo-company` holds the shared company (github.com/connorfray/sam-demo-company). This repository's tests look for the other two beside it under those folder names and skip when they are absent.
+
 ## What is shared
 
 | File | Master | Copies, byte for byte |
