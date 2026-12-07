@@ -352,7 +352,7 @@ def test_an_out_folder_off_this_pc_is_refused(tmp_path, monkeypatch, kind, where
 
 
 def test_an_out_folder_outside_the_temp_folder_is_refused(tmp_path, monkeypatch):
-    """Builds go in the temp folder (the Working rules keep proof folders there), so no other spelling of a synced
+    """Builds go in the temp folder, so no other spelling of a synced
     folder (a SharePoint library OneDrive keeps in sync, Claude's own folder) can take one."""
     temp = tmp_path / "Temp"
     temp.mkdir()
