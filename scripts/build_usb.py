@@ -23,7 +23,7 @@ The steps, in order:
    With --zip, the .zip the same way (zip_refusal): one that exists, does not end in .zip, is inside --out, inside
    OneDrive, on a network or removable drive, or not in the temp folder, or whose folder does not exist. Then a
    working tree with changes git has not committed (git status --porcelain lines other than "?? .claude/" and, while
-   .venv is the link to the dev venv that the Working rules allow, "?? .venv"): the bundle carries the last commit
+   .venv is the link to the dev venv of a worktree, "?? .venv"): the bundle carries the last commit
    only, so the tests must run on what it carries.
 2. Unless --skip-tests: PYTEST, then fe_harness.py check all --strict. A failure stops the build (exit 1). Then
    --out is checked again, and the build makes it itself, so a folder that appeared meanwhile is never written into.
@@ -141,7 +141,7 @@ ALLOW = ("daybook", "web", "Start SAM Daybook.cmd")     # what goes in SAM Daybo
 STICK_FILES = ("usb/Set up SAM Daybook.cmd", "usb/Start here.txt")   # what goes at the top, from HEAD
 STICK_FOLDER = "usb/"                                   # taken off the front of STICK_FILES
 FORBIDDEN_PORTS = (8765, 8766, 8770)                    # the apps in use on this PC
-DEFAULT_PORT = 8823                                     # the bundle smoke's port (Working rules)
+DEFAULT_PORT = 8823                                     # the bundle smoke's port
 UNTRACKED_CLAUDE = "?? .claude/"                        # git status lines a build allows
 UNTRACKED_VENV_LINK = "?? .venv"                        # only while .venv is a link
 LOCAL_APP_DATA = "L\u00f4cal AppData"                   # a space and a non-ASCII letter, as in a user name
