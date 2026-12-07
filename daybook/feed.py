@@ -7,6 +7,10 @@ open, and never written:
     tracker  renewals tracker workbook, sheet "Renewals" (primary)
     matrix   contract matrix, sheet "Deadlines" (secondary)
 
+The tracker may be in SAM Daybook's own format or in SAM Runway's, as is: the
+Runway header names and file name pattern are listed once, below
+(TRACKER_ALIASES, TRACKER_ALIAS_PATTERNS, TRACKER_GLOBS).
+
 refresh() caches the rows in feed_rows (rows a refresh no longer sees get
 active=0) and ties them to categories in feed_links: "auto" rows come from
 name and alias matches; manual "link" and "unlink" rows win over auto and
@@ -40,7 +44,9 @@ log = logging.getLogger("daybook.feed")
 
 TRACKER_SHEET = "Renewals"
 MATRIX_SHEET = "Deadlines"
-TRACKER_GLOB = "Renewals_Tracker*.xlsx"
+TRACKER_GLOB = "Renewals_Tracker*.xlsx"                         # SAM Daybook's own file name
+RUNWAY_TRACKER_GLOB = "CURRENT*Renewals*Tracker*.xlsx"    # SAM Runway's working sheet
+TRACKER_GLOBS = (TRACKER_GLOB, RUNWAY_TRACKER_GLOB)             # either one is a tracker file in a folder
 
 TRACKER_COLUMNS = [
     "Renewal Status", "Quarter Due", "Business Owner", "Title", "Reseller", "PO", "PO Issued?",
@@ -49,6 +55,22 @@ TRACKER_COLUMNS = [
     "Notes / Next Steps", "Ticket Updated?",
 ]
 TRACKER_REQUIRED = ("Title", "End Date")
+# SAM Runway's tracker is read as is. Every other header it uses is one of TRACKER_COLUMNS already;
+# these are the ones it names differently. A column keeps the SAM Daybook name in `fields` whichever
+# header the sheet has, and when a sheet has both, the SAM Daybook header is the one read.
+TRACKER_ALIASES: Dict[str, Tuple[str, ...]] = {
+    "Quarter Due": ("FY Qtr Due",),
+    "Business Owner": ("Service Owner",),
+    "Buyer": ("Procurement Assignee",),
+    "Contract Owner": ("SAM Owner",),
+    "Intake Ticket": ("Procurement Case #",),
+    "Ticket Updated?": ("Updated in SN?",),
+}
+# Headers that change from year to year, matched on the header text with its spaces collapsed:
+# Runway names the renewal amount after the fiscal year ("FY27 $", "FY2027 $").
+TRACKER_ALIAS_PATTERNS: Dict[str, Tuple["re.Pattern[str]", ...]] = {
+    "Renewal $": (re.compile(r"FY ?(?:\d{2}|\d{4}) ?\$", re.IGNORECASE),),
+}
 TRACKER_KEY_COLUMNS = ("Renewal Status", "PO Issued?", "Notice Required for Non-renewal?",
                        "Non-renewal Notice By")   # behavior depends on these
 TRACKER_DATES = ("Start Date", "End Date", "Non-renewal Notice By")
@@ -148,16 +170,39 @@ def _sheet(wb, name: str):
     raise SourceFormatError(f"sheet {name} not found")
 
 
+def tracker_alias(header: Any) -> Optional[str]:
+    """The tracker column a SAM Runway header stands for ('SAM Owner' -> 'Contract Owner',
+    'FY27 $' -> 'Renewal $'), or None when the header is not an alias."""
+    key = _loose(header)
+    if not key:
+        return None
+    for column, names in TRACKER_ALIASES.items():
+        if any(key == _loose(name) for name in names):
+            return column
+    text = collapse_ws(str(header))
+    for column, patterns in TRACKER_ALIAS_PATTERNS.items():
+        if any(rx.fullmatch(text) for rx in patterns):
+            return column
+    return None
+
+
 def _find_header(rows: Sequence[Sequence[Any]], columns: Sequence[str], required: Sequence[str],
-                 sheet: str) -> Tuple[int, Dict[str, int]]:
-    """Header row by names within the first 30 rows: (row index, {column: cell index})."""
+                 sheet: str, alias: Optional[Callable[[Any], Optional[str]]] = None) -> Tuple[int, Dict[str, int]]:
+    """Header row by names within the first 30 rows: (row index, {column: cell index}). alias(cell)
+    names the column another header stands for; a column's own header wins over an alias of it."""
     need = [_loose(c) for c in required]
     for i, row in enumerate(rows[:30]):
         found: Dict[str, int] = {}
+        aliased: Dict[str, int] = {}
         for j, cell in enumerate(row):
             key = _loose(cell)
             if key and key not in found:
                 found[key] = j
+            column = alias(cell) if alias and key else None
+            if column and _loose(column) not in aliased:
+                aliased[_loose(column)] = j
+        for key, j in aliased.items():
+            found.setdefault(key, j)
         if all(k in found for k in need):
             return i, {c: found[_loose(c)] for c in columns if _loose(c) in found}
     raise SourceFormatError(f"no header row with {', '.join(required)} on sheet {sheet}")
@@ -170,7 +215,7 @@ def _fields(raw: Sequence[Any], cols: Dict[str, int], date_cols: Sequence[str]) 
 def parse_tracker(wb) -> Tuple[List[Row], List[str]]:
     """Rows of sheet Renewals, plus the key columns the sheet lacks."""
     rows = xlsx_read.sheet_rows(_sheet(wb, TRACKER_SHEET))
-    head, cols = _find_header(rows, TRACKER_COLUMNS, TRACKER_REQUIRED, TRACKER_SHEET)
+    head, cols = _find_header(rows, TRACKER_COLUMNS, TRACKER_REQUIRED, TRACKER_SHEET, tracker_alias)
     out: List[Row] = []
     counts: Dict[str, int] = {}
     for raw in rows[head + 1:]:
@@ -216,7 +261,8 @@ def parse_matrix(wb) -> Tuple[List[Row], List[str]]:
 # ---------------------------------------------------------------------------
 
 def _is_tracker_name(name: str) -> bool:
-    return fnmatch.fnmatchcase(name.casefold(), TRACKER_GLOB.casefold())
+    """A tracker file by its name: SAM Daybook's own pattern or SAM Runway's (TRACKER_GLOBS)."""
+    return any(fnmatch.fnmatchcase(name.casefold(), glob.casefold()) for glob in TRACKER_GLOBS)
 
 
 def _is_conflict_copy(name: str, path: Path) -> bool:

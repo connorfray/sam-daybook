@@ -59,7 +59,7 @@ All are set in Settings, Paths. None is needed, and the app only ever reads the 
 
 | Source | What it gives |
 |---|---|
-| Renewals tracker (an .xlsx with a sheet named `Renewals`) | End dates and non-renewal notice dates. Required columns: `Title` and `End Date`. Also read when present: `Renewal Status`, `PO Issued?`, `Notice Required for Non-renewal?`, `Non-renewal Notice By`, and others shown as details. Rows match a vendor when its name or an alias is in the Title. |
+| Renewals tracker (an .xlsx with a sheet named `Renewals`) | End dates and non-renewal notice dates. Required columns: `Title` and `End Date`. Also read when present: `Renewal Status`, `PO Issued?`, `Notice Required for Non-renewal?`, `Non-renewal Notice By`, and others shown as details. Rows match a vendor when its name or an alias is in the Title. A SAM Runway tracker is read as is: its header names (`Service Owner`, `FY Qtr Due`, `FY27 $`, `Procurement Assignee`, `SAM Owner`, `Procurement Case #`, `Updated in SN?`) count as the app's own (`Business Owner`, `Quarter Due`, `Renewal $`, `Buyer`, `Contract Owner`, `Intake Ticket`, `Ticket Updated?`), and its file name (`CURRENT*Renewals*Tracker*.xlsx`) is known beside `Renewals_Tracker*.xlsx`. |
 | Contract matrix (an .xlsx with sheets `Deadlines` and `Contacts`) | Other deadlines (quote expiry, PO cut, payment due, true-up report) and vendor contacts for the people list. |
 | People file (Markdown with a table: name, then role) | Your own colleagues, for `wait:`. |
 | Vendors folder (one subfolder per vendor) | Each subfolder becomes a vendor. The app keeps one `<Vendor>_Notes.md` in each, beside that vendor's contracts. |
@@ -156,7 +156,7 @@ About 1,200 tests run against temp folders with a pinned clock and never touch t
 
 ## The SAM family
 
-SAM Daybook is part of a small family of local tools for software asset management. Its sibling, SAM Runway, is a local renewals dashboard that reads the same tracker workbook and vendor folders. The demos of the family share one made-up company, Larkfield Group.
+SAM Daybook is part of a small family of local tools for software asset management. Its sibling, SAM Runway, is a local renewals dashboard that reads the same tracker workbook and vendor folders; SAM Daybook reads Runway's tracker format as is. The demos of the family share one made-up company, Larkfield Group.
 
 ## How it was built
 
